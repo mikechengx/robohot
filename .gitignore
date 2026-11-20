@@ -1,0 +1,11 @@
+.env
+data/robohot.db
+__pycache__/
+site/public/
+_site/
+site/index.html
+.venv/
+data/p0.db
+data/items.json
+data/highlights.json
+.pytest_cache/

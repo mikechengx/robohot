@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RoboHot 知识 · 机器人基础模型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F5F2; --surface:#FFFFFF; --ink:#1D242B; --muted:#5C6670; --faint:#8A939B;
+  --line:#DCE0DB; --soft:#E9ECE7;
+  --accent:#F2B705; --accent-ink:#7A5B00; --accent-wash:#FDF3CF;
+  --cap:#0F8577; --skill:#3762C9; --view:#B0407A; --ext:#7D8790;
+  --header-h:56px;
+  --font: "IBM Plex Sans","Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14181B; --surface:#1B2024; --ink:#E6EAE7; --muted:#A1AAB1; --faint:#7A848C;
+    --line:#2D343A; --soft:#232A2F;
+    --accent:#F5C22B; --accent-ink:#F5C22B; --accent-wash:#3A3216;
+    --cap:#3DBBA9; --skill:#7C9CF0; --view:#E07AAE; --ext:#8D979F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14181B; --surface:#1B2024; --ink:#E6EAE7; --muted:#A1AAB1; --faint:#7A848C;
+  --line:#2D343A; --soft:#232A2F;
+  --accent:#F5C22B; --accent-ink:#F5C22B; --accent-wash:#3A3216;
+  --cap:#3DBBA9; --skill:#7C9CF0; --view:#E07AAE; --ext:#8D979F;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--header-h) + 12px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.7}
+html[lang="zh-CN"] body{font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei","IBM Plex Sans",system-ui,sans-serif}
+.en-inline,.t .te,.abbr,.h1-en,.brand,.seg button{font-family:"IBM Plex Sans",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+img,svg{max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;height:var(--header-h);display:flex;align-items:center;gap:12px;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:8px;text-decoration:none;font-weight:600;letter-spacing:-.01em}
+.brand-mark{width:14px;height:14px;background:var(--accent);border-radius:3px;align-self:center;box-shadow:inset 0 0 0 2px var(--ink)}
+.brand small{font-weight:400;color:var(--muted);font-size:14px}
+.spacer{flex:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:none;border:0;padding:4px 12px;font-size:14px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.iconbtn{background:none;border:1px solid var(--line);border-radius:8px;height:32px;min-width:32px;padding:0 8px;cursor:pointer;color:var(--muted);font-size:14px}
+.menu-btn{display:none}
+
+/* layout */
+.layout{display:grid;grid-template-columns:272px minmax(0,1fr);max-width:1320px;margin:0 auto}
+aside.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--header-h));height:calc(100vh - var(--header-h) - env(safe-area-inset-top,0px));overflow-y:auto;padding:20px 16px 40px;border-right:1px solid var(--line)}
+.search{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+.nav-quick{display:flex;flex-direction:column;margin:16px 0 8px}
+.nav-quick a,.tree a{display:block;text-decoration:none;padding:5px 10px;border-radius:6px;font-size:14px;line-height:1.45}
+.nav-quick a:hover,.tree a:hover{background:var(--soft)}
+.nav-quick a[aria-current="page"],.tree a[aria-current="page"]{background:var(--accent-wash);box-shadow:inset 3px 0 0 var(--accent)}
+.tree{list-style:none;margin:8px 0 0;padding:0}
+.tree .mod{padding:7px 10px 3px;font-size:14px;font-weight:600}
+.tree .mod.off{color:var(--faint);font-weight:400;display:flex;justify-content:space-between}
+.tree .mod.off .soon{font-size:12px;white-space:nowrap;margin-left:8px}
+.tree .mod .mid{font-family:"IBM Plex Sans",system-ui,sans-serif;font-weight:600;margin-right:6px}
+.topnav{display:flex;gap:2px;margin-left:8px}
+.topnav a{text-decoration:none;font-size:15px;padding:6px 10px;border-radius:6px;color:var(--muted)}
+.topnav a[aria-current="page"]{color:var(--ink);background:var(--accent-wash);box-shadow:inset 0 -2px 0 var(--accent)}
+.topnav a:hover{color:var(--ink)}
+@media (max-width:560px){.topnav a{padding:6px 7px}}
+.tree .grp{padding:8px 10px 2px 18px;font-size:13px;color:var(--muted)}
+.tree .leaf a{padding-left:28px}
+.en-inline{color:var(--faint);font-size:.82em;margin-left:.35em;font-weight:400}
+.hidden{display:none!important}
+
+main{min-width:0;padding:36px 48px 80px}
+.page{max-width:760px}
+.page.wide{max-width:none}
+.crumb{font-size:14px;color:var(--muted);margin-bottom:12px}
+.crumb a{text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.2;margin:0;letter-spacing:-.02em;font-weight:700}
+.h1-en{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 0;color:var(--muted);font-size:17px}
+.abbr{font-size:13px;font-weight:600;border:1.5px solid var(--ink);border-radius:5px;padding:0 7px;color:var(--ink)}
+.lead{font-size:20px;line-height:1.6;margin:24px 0 8px;font-weight:500}
+h2{font-size:20px;margin:48px 0 12px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:8px}
+h2 .en-inline{font-size:13px}
+p{margin:0 0 12px}
+.analogy{border-left:3px solid var(--accent);background:var(--surface);padding:14px 18px;border-radius:0 8px 8px 0;margin:28px 0 0}
+.analogy strong{display:block;font-size:14px;color:var(--muted);font-weight:500;margin-bottom:4px}
+
+/* term annotation */
+.t{white-space:normal}
+.t .te{color:var(--faint);font-size:.78em;margin-left:.25em;font-weight:400;font-style:italic}
+
+/* steps */
+ol.steps{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+ol.steps li{padding:16px;border-right:1px solid var(--line);position:relative}
+ol.steps li:last-child{border-right:0}
+.step-n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--surface);font-size:12px;align-items:center;justify-content:center;font-weight:600;margin-bottom:8px}
+.step-t{font-weight:600;display:block;margin-bottom:4px}
+.step-d{font-size:14px;color:var(--muted);line-height:1.6}
+details.rigor{margin-top:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+details.rigor summary{cursor:pointer;padding:12px 16px;font-weight:500;list-style:none}
+details.rigor summary::-webkit-details-marker{display:none}
+details.rigor summary::before{content:"+";display:inline-block;width:18px;font-weight:600}
+details.rigor[open] summary::before{content:"−"}
+details.rigor .body{padding:0 16px 16px 34px;font-size:15px}
+
+/* timeline */
+ol.tl{list-style:none;padding:0;margin:8px 0 0;border-left:2px solid var(--line)}
+ol.tl li{position:relative;padding:0 0 14px 20px}
+ol.tl li::before{content:"";position:absolute;left:-6px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--ink)}
+ol.tl li:last-child::before{background:var(--accent)}
+.tl-y{font-weight:600;margin-right:10px;font-variant-numeric:tabular-nums}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:13px;background:var(--soft)}
+tr:last-child td{border-bottom:0}
+ul.pits{padding-left:1.2em;margin:8px 0 0}
+ul.pits li{margin-bottom:6px}
+
+/* graph */
+.graph-box{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.graph-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{width:14px;height:14px}
+.graph-svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.gnode{cursor:pointer}
+.gnode text{font-family:var(--font);fill:var(--ink)}
+.gnode:focus{outline:none}
+.gnode:focus-visible .halo,.gnode.sel .halo{stroke:var(--accent);stroke-width:3}
+.gedge{fill:none}
+.rel-label{font-size:11px;fill:var(--muted);font-family:var(--font)}
+.info{border-top:1px solid var(--line);padding:14px 16px;min-height:72px;font-size:14px}
+.info .k{color:var(--muted);font-size:13px}
+.info h3{margin:2px 0 4px;font-size:16px}
+.info p{margin:0 0 8px;color:var(--ink)}
+.btn{display:inline-block;background:var(--ink);color:var(--surface);border:0;border-radius:8px;padding:6px 14px;font-size:14px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.rels{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:16px}
+.rel-group h4{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px;font-size:13px;cursor:pointer;text-decoration:none;color:var(--ink)}
+.chip i{width:8px;height:8px;border-radius:2px;display:inline-block}
+
+/* quiz */
+.quiz-q{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:16px;margin-bottom:12px}
+.quiz-q p{font-weight:500}
+.quiz-q label{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:15px}
+.quiz-q label:hover{background:var(--soft)}
+.quiz-q input{margin-top:6px;accent-color:var(--ink)}
+.fb{margin-top:8px;font-size:14px;padding:8px 12px;border-radius:8px}
+.fb.ok{background:color-mix(in srgb,var(--cap) 14%,transparent)}
+.fb.no{background:color-mix(in srgb,var(--view) 14%,transparent)}
+
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:56px;padding-top:20px;border-top:1px solid var(--line)}
+.pager a{text-decoration:none;max-width:48%}
+.pager small{display:block;color:var(--muted);font-size:13px}
+.pager .nx{text-align:right;margin-left:auto}
+
+/* overview */
+.ov-hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center}
+.ov-hero .lead{font-weight:400;font-size:19px}
+.layers{margin:28px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.layers li{display:grid;grid-template-columns:44px 1fr;gap:8px;font-size:15px}
+.layers b{font-variant-numeric:tabular-nums}
+.ov-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:48px}
+.ov-group h3{margin:0 0 4px;font-size:18px}
+.ov-group .gd{color:var(--muted);font-size:14px;margin-bottom:10px}
+.ov-group a{display:block;text-decoration:none;padding:10px 0;border-top:1px solid var(--line)}
+.ov-group a:hover .ov-name{text-decoration:underline}
+.ov-name{font-weight:600}
+.ov-one{display:block;font-size:14px;color:var(--muted);line-height:1.55;margin-top:2px}
+
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+.scrim{display:none}
+
+@media (max-width: 1080px){
+  main{padding:28px 28px 72px}
+  .ov-hero{grid-template-columns:1fr}
+}
+@media (max-width: 900px){
+  .layout{grid-template-columns:1fr}
+  .menu-btn{display:inline-block}
+  aside.side{position:fixed;top:calc(env(safe-area-inset-top,0px) + var(--header-h));left:0;bottom:0;height:auto;width:min(300px,86vw);background:var(--bg);z-index:15;transform:translateX(-102%);transition:transform .2s ease;border-right:1px solid var(--line)}
+  body.nav-open aside.side{transform:none}
+  body.nav-open .scrim{display:block;position:fixed;inset:0;z-index:14;background:rgba(0,0,0,.3)}
+  ol.steps{grid-template-columns:1fr}
+  ol.steps li{border-right:0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:30px 1fr;column-gap:8px}
+  ol.steps li:last-child{border-bottom:0}
+  ol.steps .step-n{grid-row:span 2;margin:2px 0 0}
+  .ov-groups{grid-template-columns:1fr}
+}
+@media (max-width: 560px){
+  .top{padding:0 12px;gap:8px}
+  .brand small{display:none}
+  main{padding:22px 16px 64px}
+  .lead{font-size:18px}
+  h2{margin-top:40px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="iconbtn menu-btn" id="menuBtn" aria-label="目录" aria-expanded="false">☰</button>
+  <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true"></span>RoboHot</a>
+  <nav class="topnav"><a href="index.html" id="navNews">新闻</a><a href="#overview" aria-current="page" id="brandSub">知识</a></nav>
+  <span class="spacer"></span>
+  <div class="seg" role="group" aria-label="Language">
+    <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+  <button class="iconbtn" id="themeBtn" type="button"></button>
+</header>
+<div class="layout">
+  <aside class="side" id="side" aria-label="Contents">
+    <input class="search" id="search" type="search">
+    <nav class="nav-quick" id="quick"></nav>
+    <ul class="tree" id="tree"></ul>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div class="scrim" id="scrim"></div>
+
+<script>
+/* ============ DATA ============ */
+const MODULES=[
+ {id:'m1',zh:'机器人学基础',en:'Robotics Fundamentals'},
+ {id:'m2',zh:'学习方法',en:'Learning Methods'},
+ {id:'m3',zh:'机器人基础模型',en:'Robot Foundation Models',live:true},
+ {id:'m4',zh:'仿真',en:'Simulation'},
+ {id:'m5',zh:'仿真到现实',en:'Sim-to-Real'},
+ {id:'m6',zh:'数据',en:'Data'},
+ {id:'m7',zh:'硬件与本体',en:'Hardware & Embodiment'},
+ {id:'m8',zh:'产业与生态',en:'Industry & Ecosystem'}
+];
+const GROUPS=[
+ {id:'g-vla',zh:'视觉-语言-动作模型',en:'Vision-Language-Action Models',abbr:'VLA',
+  dzh:'机器人如何用一个模型同时“看、听、动”',den:'How one model lets a robot see, listen and act'},
+ {id:'g-wm',zh:'世界模型',en:'World Models',
+  dzh:'机器人如何在行动前预测后果',den:'How a robot predicts consequences before acting'},
+ {id:'g-eval',zh:'评测',en:'Evaluation',
+  dzh:'怎样判断一个机器人模型到底行不行',den:'How to tell whether a robot model actually works'}
+];
+
+const C=[
+{id:'vla',g:'g-vla',abbr:'VLA',
+ zh:{name:'视觉-语言-动作模型',en:'Vision-Language-Action Model',
+  one:'看着摄像头画面、听懂语言指令，直接输出机器人动作的大模型。',
+  analogy:'以前做机器人像组装流水线：一个程序负责“看”，一个负责“想”，一个负责“动”，每换一个任务就要重新拼。VLA 更像一个熟练工人：眼睛看着桌面，耳朵听你说“把杯子放进水槽”，手就跟着动了，三件事在同一个大脑里完成。',
+  problem:'传统方案要为每个任务单独编程或训练，换个物体、换个场景就失效。VLA 借用在互联网图文上预训练过的[[视觉语言模型|VLM]]，把“常识”和“看懂场景”的能力带进机器人控制，让一个模型用语言指挥就能完成大量不同任务。',
+  how:[['输入','多路相机图像、语言指令，加上机器人自身状态（[[本体感知|Proprioception]]，如关节角度）。'],['理解','[[视觉语言模型主干|VLM Backbone]]把图像和文字编码成统一的表示。'],['生成动作','[[动作专家|Action Expert]]据此输出接下来一小段动作，称为[[动作块|Action Chunk]]。'],['执行与循环','底层控制器把动作变成电机指令；执行后拍下新画面，再进入下一轮。']],
+  rigor:'<p>形式上，VLA 学习一个策略 π(a<sub>t:t+H</sub> | o<sub>t</sub>, ℓ, s<sub>t</sub>)：o<sub>t</sub> 是图像观测，ℓ 是语言指令，s<sub>t</sub> 是本体状态，输出未来 H 步的动作块。</p><p>训练以[[模仿学习|Imitation Learning]]为主：在大规模[[遥操作|Teleoperation]]示教数据上，让预测动作尽量接近人类示教的动作。</p><p>动作生成有两大路线：把连续动作离散成 token，用语言模型“下一个 token 预测”的方式逐个生成（RT-2、OpenVLA）；或用[[扩散|Diffusion]] / [[流匹配|Flow Matching]]直接生成连续动作（π0 等）。后者通常控制频率更高、动作更平滑。</p>',
+  confuse:[['VLM 与 VLA','VLM 看图后输出文字；VLA 看图后输出机器人动作。VLA 通常以 VLM 为主干。'],['VLA 与世界动作模型','VLA 直接从画面映射到动作；世界动作模型还会预测未来画面。'],['VLA 与模块化方案','模块化方案把感知、规划、控制分开写；VLA 端到端学习，从像素直接到动作。']],
+  pits:['仿真基准上成功率高，不等于真机好用，一定要看真机结果。','大模型推理慢，控制频率跟不上会让动作卡顿，常用动作块和异步执行缓解。','微调数据的相机视角、动作空间和预训练不一致时，效果会骤降。','听懂了新指令，不代表能在新的物理环境里做成。'],
+  quiz:[['VLA 和 VLM 最本质的区别是什么？',['VLA 输出的是机器人动作','VLA 参数更多','VLA 只能处理图像','VLA 不需要训练'],0,'VLM 输出文字，VLA 输出动作，这是两者的根本区别。'],['为什么很多 VLA 一次输出一段动作块，而不是一步一个动作？',['减少推理次数，让动作更连贯','为了节省显存','因为相机帧率太低','为了支持多种语言'],0,'一次预测多步动作，可以降低推理频率要求，也能减少误差累积，让动作更平滑。']]},
+ en:{name:'Vision-Language-Action Model',
+  one:'A large model that watches camera images, understands a spoken or written instruction, and outputs robot actions directly.',
+  analogy:'Classic robotics was an assembly line: one program to see, one to think, one to move, rewired for every new task. A VLA is more like a skilled worker who looks at the table, hears “put the cup in the sink”, and simply does it, with all three happening in one brain.',
+  problem:'Traditional pipelines are programmed or trained per task and break when the object or scene changes. A VLA borrows a vision-language model pretrained on internet images and text, bringing common sense and scene understanding into robot control, so one model can handle many tasks through language.',
+  how:[['Input','Multiple camera images, a language instruction, and the robot’s own state (proprioception, such as joint angles).'],['Understand','The VLM backbone encodes images and text into one shared representation.'],['Generate actions','The action expert turns that representation into the next short sequence of actions, an action chunk.'],['Execute and repeat','A low-level controller converts actions into motor commands; a new image is captured and the loop continues.']],
+  rigor:'<p>Formally, a VLA learns a policy π(a<sub>t:t+H</sub> | o<sub>t</sub>, ℓ, s<sub>t</sub>), where o<sub>t</sub> is the image observation, ℓ the instruction and s<sub>t</sub> the proprioceptive state, producing an action chunk for the next H steps.</p><p>Training is mostly imitation learning: on large teleoperated demonstration datasets, the model learns to match human actions.</p><p>There are two main ways to produce actions: discretize them into tokens and generate them autoregressively like a language model (RT-2, OpenVLA), or generate continuous actions with diffusion or flow matching (π0 and others). The latter usually supports higher control rates and smoother motion.</p>',
+  confuse:[['VLM vs VLA','A VLM looks at images and outputs text; a VLA outputs robot actions. VLAs are usually built on a VLM.'],['VLA vs world action model','A VLA maps images straight to actions; a world action model also predicts future frames.'],['VLA vs modular pipelines','Modular pipelines hand-build perception, planning and control separately; a VLA learns end to end, from pixels to actions.']],
+  pits:['High simulation scores do not guarantee real-robot performance; always check real results.','Large models are slow; if the control rate drops, motion stutters. Action chunking and asynchronous execution help.','Fine-tuning data with different camera views or action spaces than pretraining can collapse performance.','Understanding a new instruction is not the same as succeeding in a new physical setting.'],
+  quiz:[['What is the core difference between a VLA and a VLM?',['A VLA outputs robot actions','A VLA has more parameters','A VLA only handles images','A VLA needs no training'],0,'A VLM outputs text; a VLA outputs actions. That is the fundamental difference.'],['Why do many VLAs output a chunk of actions instead of one action per step?',['Fewer inference calls and smoother motion','To save GPU memory','Because cameras are slow','To support more languages'],0,'Predicting several steps at once relaxes latency requirements and reduces compounding errors.']]},
+ tl:[['2022','RT-1','Robotics Transformer：用大规模真机数据训练的 Transformer 策略，VLA 的前身','Robotics Transformer: a Transformer policy trained on large-scale real robot data, a precursor to VLAs'],['2023','RT-2','首次把预训练 VLM 直接微调为输出动作 token','First to fine-tune a pretrained VLM to output action tokens'],['2024','Octo · OpenVLA','开源通用策略与 VLA，推动社区复现','Open generalist policies and VLAs that made community replication possible'],['2024','π0','以流匹配动作专家生成连续动作','Continuous actions from a flow-matching action expert'],['2025','GR00T N1 · Gemini Robotics','面向人形与通用操作的双系统 VLA','Dual-system VLAs aimed at humanoids and general manipulation'],['2026','π0.7 · GR00T 2 · MolmoAct2 · LingBot-VLA','走向跨本体、开源与世界模型融合','Toward cross-embodiment, open releases and fusion with world models']]},
+
+{id:'vlm-backbone',g:'g-vla',abbr:'VLM',
+ zh:{name:'视觉语言模型主干',en:'VLM Backbone',
+  one:'VLA 中负责“看懂画面、听懂指令”的部分，通常直接沿用在互联网图文上预训练好的多模态大模型。',
+  analogy:'像一个读过海量图册和百科的新员工：还没上过产线，但已经认识杯子、抽屉、“红色”“左边”这些概念。机器人训练只需要再教它“怎么动手”。',
+  problem:'机器人示教数据很贵，规模远小于互联网数据，不可能从零学会识别世界上所有物体。借用 VLM 的预训练知识，就能把互联网规模的视觉与语言常识迁移到机器人身上。',
+  how:[['图像编码','[[视觉编码器|Vision Encoder]]把每路相机图像切成小块，转成视觉 token。'],['文本编码','指令被切分成文本 token。'],['融合理解','语言模型让两类 token 相互注意，形成对“场景 + 任务”的整体理解。'],['交给动作端','中间表示交给[[动作专家|Action Expert]]，或直接输出动作 token。']],
+  rigor:'<p>常见主干包括 PaliGemma、Qwen-VL 系列等开源 VLM。</p><p>机器人训练面临一个两难：全量微调能更好地适配动作，但可能让模型丢掉原有的语义知识，即[[灾难性遗忘|Catastrophic Forgetting]]；冻结主干能保住知识，但适配不足。</p><p>常见折中：训练时混入原始图文数据联合训练；只训练部分层；或让动作专家单向读取 VLM 特征，减少对主干的破坏。</p>',
+  confuse:[['视觉编码器与 VLM 主干','视觉编码器只负责把图像变成特征；VLM 主干还包含语言模型，负责图文融合与推理。'],['冻结与微调','冻结保住知识但适配弱；微调适配强但可能遗忘。']],
+  pits:['主干越大推理越慢，端侧部署困难。','互联网图片多为第三人称视角，与机器人腕部相机差别很大。','只用机器人数据微调，模型可能“忘记”如何理解复杂指令。'],
+  quiz:[['VLA 为什么要用预训练 VLM 作主干？',['机器人数据少，借用互联网规模的图文知识','VLM 推理速度最快','VLM 能直接控制电机','为了减少相机数量'],0,'机器人数据稀缺，预训练 VLM 带来了大量现成的视觉和语言常识。'],['全量微调主干的主要风险是什么？',['灾难性遗忘原有语义知识','显卡温度过高','动作频率变高','模型无法读取图像'],0,'只用机器人数据训练，可能冲掉模型原本的通用知识。']]},
+ en:{name:'VLM Backbone',
+  one:'The part of a VLA that understands images and instructions, usually a multimodal model pretrained on internet image-text data.',
+  analogy:'Like a new hire who has read countless picture books and encyclopedias: never worked on a line, but already knows what a cup, a drawer, “red” and “to the left” mean. Robot training only needs to teach the hands.',
+  problem:'Robot demonstrations are expensive and far smaller than internet data, so a robot cannot learn to recognize every object from scratch. A pretrained VLM transfers internet-scale visual and language knowledge to the robot.',
+  how:[['Encode images','A vision encoder splits each camera image into patches and turns them into visual tokens.'],['Encode text','The instruction becomes text tokens.'],['Fuse','The language model lets both kinds of tokens attend to each other, building an understanding of scene and task.'],['Hand off','The representation goes to the action expert, or the model emits action tokens directly.']],
+  rigor:'<p>Common backbones include open VLMs such as PaliGemma and the Qwen-VL family.</p><p>Training faces a dilemma: full fine-tuning adapts better to actions but can erase semantic knowledge (catastrophic forgetting); freezing the backbone keeps knowledge but adapts poorly.</p><p>Typical compromises: co-train with the original image-text data, train only some layers, or let the action expert read VLM features one-way so the backbone is disturbed less.</p>',
+  confuse:[['Vision encoder vs VLM backbone','A vision encoder only turns images into features; a VLM backbone also includes a language model for fusion and reasoning.'],['Freeze vs fine-tune','Freezing keeps knowledge but adapts weakly; fine-tuning adapts well but may forget.']],
+  pits:['Bigger backbones run slower and are hard to deploy on the robot.','Internet photos are mostly third-person; wrist cameras look very different.','Fine-tuning on robot data alone can make the model forget how to follow complex instructions.'],
+  quiz:[['Why use a pretrained VLM as a VLA backbone?',['Robot data is scarce, so borrow internet-scale knowledge','VLMs are the fastest models','VLMs drive motors directly','To use fewer cameras'],0,'Pretrained VLMs bring ready-made visual and language knowledge.'],['What is the main risk of fully fine-tuning the backbone?',['Catastrophic forgetting of semantic knowledge','GPU overheating','Higher action frequency','The model can no longer read images'],0,'Training only on robot data can wash out general knowledge.']]},
+ tl:null},
+
+{id:'action-expert',g:'g-vla',abbr:null,
+ zh:{name:'动作专家',en:'Action Expert',
+  one:'VLA 中专门负责把“理解”变成连续、平滑的机器人动作的那部分网络。',
+  analogy:'如果 VLM 主干是大脑皮层，负责判断“去拿杯子”，动作专家就像小脑和脊髓，把这个念头变成每块肌肉精确到毫秒的发力。',
+  problem:'像写文字那样一个 token 一个 token 地生成动作，速度慢，也难表达高频、连续、[[多峰|Multimodal]]的动作分布（同一个任务往往有多种合理做法）。独立的动作专家可以用更适合连续控制的生成方法。',
+  how:[['读取','通过注意力读取 VLM 主干的中间特征和机器人状态。'],['从噪声出发','先随机采样一段“噪声动作”。'],['逐步去噪','用[[流匹配|Flow Matching]]或[[扩散|Diffusion]]，经过若干步把噪声变成合理的动作块。'],['输出','得到未来若干步的关节角度或[[末端执行器|End-Effector]]位姿指令。']],
+  rigor:'<p>以流匹配为例：训练时在真实动作 a 与噪声 ε 之间插值 a<sub>τ</sub> = τa + (1−τ)ε，让网络预测速度场 v = a − ε；推理时从 ε 出发，沿预测的速度场积分少量步数得到动作。</p><p>相比离散 token，这种方式天然支持连续值和多峰分布，步数少、速度快，适合数十赫兹量级的控制。π0 采用了这种结构。</p><p>也有工作把离散 token 预训练与连续动作专家结合，兼顾训练效率和推理质量。</p>',
+  confuse:[['动作专家与扩散策略','[[扩散策略|Diffusion Policy]]是一种独立的策略学习方法；动作专家是 VLA 里的组件，常借用扩散或流匹配技术。'],['动作专家与底层控制器','动作专家输出目标动作；底层控制器（如 PID）负责让电机实际跟上这些目标。']],
+  pits:['去噪步数太少动作会抖动，太多则延迟升高。','动作归一化方式和预训练不一致，输出会整体偏移。','忽视夹爪动作的离散特性，容易出现“抓不紧、放不开”。'],
+  quiz:[['动作专家最常用哪类生成方法？',['流匹配或扩散','决策树','K 近邻','规则引擎'],0,'流匹配和扩散擅长生成连续、多峰的动作分布。'],['为什么说机器人动作分布是“多峰”的？',['同一任务存在多种合理做法','电机有多个','相机有多个视角','动作有多个单位'],0,'比如绕过障碍可以从左也可以从右，平均起来反而会撞上。']]},
+ en:{name:'Action Expert',
+  one:'The part of a VLA that turns understanding into continuous, smooth robot actions.',
+  analogy:'If the VLM backbone is the cortex deciding “grab the cup”, the action expert is the cerebellum and spinal cord, turning that intent into millisecond-precise muscle commands.',
+  problem:'Generating actions token by token, like text, is slow and struggles with high-frequency, continuous and multimodal action distributions (a task often has several valid solutions). A dedicated action expert uses generators suited to continuous control.',
+  how:[['Read','Attends to the VLM backbone’s intermediate features and the robot state.'],['Start from noise','Samples a noisy action sequence.'],['Denoise','Uses flow matching or diffusion to turn noise into a plausible action chunk in a few steps.'],['Output','Joint angles or end-effector poses for the next several steps.']],
+  rigor:'<p>With flow matching, training interpolates between a real action a and noise ε, a<sub>τ</sub> = τa + (1−τ)ε, and the network predicts the velocity v = a − ε. At inference it integrates the predicted velocity from ε over a few steps.</p><p>Unlike discrete tokens, this handles continuous values and multiple modes naturally, and is fast enough for control at tens of hertz. π0 uses this design.</p><p>Some work combines discrete-token pretraining with a continuous action expert to balance training efficiency and inference quality.</p>',
+  confuse:[['Action expert vs diffusion policy','Diffusion Policy is a standalone policy-learning method; an action expert is a VLA component that often borrows diffusion or flow matching.'],['Action expert vs low-level controller','The action expert outputs target actions; a low-level controller (such as PID) makes the motors track them.']],
+  pits:['Too few denoising steps cause jitter; too many add latency.','Mismatched action normalization shifts every output.','Treating the gripper like a continuous joint leads to weak grasps or failed releases.'],
+  quiz:[['Which generators do action experts most often use?',['Flow matching or diffusion','Decision trees','K-nearest neighbors','Rule engines'],0,'Both are good at continuous, multimodal distributions.'],['Why is the action distribution called “multimodal”?',['A task has several valid solutions','The robot has several motors','There are several cameras','Actions have several units'],0,'You can pass an obstacle on the left or right; averaging the two crashes into it.']]},
+ tl:null},
+
+{id:'action-representation',g:'g-vla',abbr:null,
+ zh:{name:'动作表示',en:'Action Representation',
+  one:'决定机器人动作“用什么形式写下来”：离散 token、连续数值，还是一整段动作块。',
+  analogy:'像记录一支舞：可以用编号记（第 3 号动作、第 7 号动作），可以记连续的关节角度曲线，也可以一次记下完整的一个八拍。',
+  problem:'表示方式直接影响模型能否学得动、推理快不快、动作是否平滑，也决定了不同机器人的数据能不能放在一起训练。',
+  how:[['选动作空间','关节角度、[[末端执行器|End-Effector]]位姿，或速度。'],['归一化','把不同量纲的数值缩放到统一范围。'],['编码','离散成 token，或保持连续值。'],['分块','一次预测未来 H 步，组成[[动作块|Action Chunk]]。']],
+  rigor:'<p>离散化：每个维度按分位数切成 256 个区间（RT-2、OpenVLA 的做法），简单但精度受限、序列较长。</p><p>压缩 token：先对动作序列做频域变换再量化（如 FAST），能显著缩短 token 序列、加快训练。</p><p>连续表示：配合扩散或流匹配直接生成。</p><p>[[动作分块|Action Chunking]]由 ACT 推广，可减少误差累积，再配合[[时间集成|Temporal Ensembling]]或异步执行，让相邻动作块衔接平滑。</p>',
+  confuse:[['关节空间与末端空间','关节空间直接控制每个关节，精确但依赖具体机器人；末端空间描述手的位置姿态，更通用但需要逆运动学。'],['动作块与轨迹规划','动作块是模型学出来的短时动作序列；轨迹规划通常是按优化目标计算出来的。']],
+  pits:['不同数据集的坐标系、单位、旋转表示不统一，混在一起训练前必须对齐。','夹爪开合是近似二值的动作，按连续值处理容易出问题。','动作块太长，环境变化时反应迟钝；太短又容易抖动。'],
+  quiz:[['动作分块的主要好处是什么？',['减少误差累积、动作更连贯','让模型参数更少','不再需要相机','不再需要训练数据'],0,'一次预测一段动作，减少了逐步预测时的误差累积。'],['RT-2、OpenVLA 的动作表示方式是？',['把每个动作维度离散成区间 token','用自然语言描述动作','直接输出电机电流','只输出目标图像'],0,'它们把每个维度切成 256 个区间，像文字 token 一样生成。']]},
+ en:{name:'Action Representation',
+  one:'How robot actions are written down: discrete tokens, continuous values, or whole action chunks.',
+  analogy:'Like notating a dance: by move numbers (move 3, move 7), as continuous joint-angle curves, or one full eight-count at a time.',
+  problem:'The representation decides whether the model can learn, how fast it runs, how smooth motion is, and whether data from different robots can be trained together.',
+  how:[['Pick a space','Joint angles, end-effector poses, or velocities.'],['Normalize','Scale values with different units into a shared range.'],['Encode','Discretize into tokens, or keep continuous values.'],['Chunk','Predict the next H steps at once as an action chunk.']],
+  rigor:'<p>Discretization: each dimension is split into 256 quantile bins (as in RT-2 and OpenVLA). Simple, but limited precision and long sequences.</p><p>Compressed tokens: transform action sequences to the frequency domain before quantizing (for example FAST), shortening sequences and speeding training.</p><p>Continuous: generate directly with diffusion or flow matching.</p><p>Action chunking, popularized by ACT, reduces compounding error; temporal ensembling or asynchronous execution smooths the seams between chunks.</p>',
+  confuse:[['Joint space vs end-effector space','Joint space is precise but robot-specific; end-effector space describes the hand pose, is more general, but needs inverse kinematics.'],['Action chunks vs trajectory planning','Chunks are learned short action sequences; trajectories are usually computed by optimization.']],
+  pits:['Datasets differ in frames, units and rotation formats; align them before mixing.','Gripper open/close is nearly binary; treating it as continuous causes trouble.','Long chunks react slowly to change; short ones jitter.'],
+  quiz:[['What is the main benefit of action chunking?',['Less compounding error and smoother motion','Fewer parameters','No cameras needed','No training data needed'],0,'Predicting a sequence at once avoids step-by-step error buildup.'],['How do RT-2 and OpenVLA represent actions?',['Each dimension discretized into binned tokens','Natural-language descriptions','Raw motor currents','Target images only'],0,'Each dimension is split into 256 bins and generated like text tokens.']]},
+ tl:null},
+
+{id:'cross-embodiment',g:'g-vla',abbr:null,
+ zh:{name:'跨本体',en:'Cross-Embodiment',
+  one:'让一个模型同时学会控制多种形态不同的机器人，并把在一种机器人上学到的本领迁移到另一种上。',
+  analogy:'会开轿车的人，换开 SUV 只需适应一会儿，因为“开车”的本领是相通的。跨本体就是让机器人模型也拥有这种“换车就能开”的能力。',
+  problem:'每种机器人单独采数据、单独训练，成本极高。如果数据可以跨本体共享，所有机器人的数据都能喂给同一个模型，形成规模效应。',
+  how:[['汇集数据','单臂、双臂、移动底盘、人形等多种机器人的数据放进同一个训练集。'],['处理差异','统一或区分不同的动作空间与相机配置。'],['共享主干','大部分参数共享，学到通用的“操作常识”。'],['少量适配','新机器人只需少量示教数据微调即可上手。']],
+  rigor:'<p>主要难点是[[动作空间|Action Space]]异构：自由度、控制方式各不相同。</p><p>常见做法：把动作补零到统一最大维度并加掩码；为每种本体设可学习的[[本体嵌入|Embodiment Embedding]]或软提示（如 X-VLA 的 soft prompt）；或改用末端位姿等更通用的动作空间。</p><p>Open X-Embodiment 数据集汇集了二十多家机构、二十多种机器人的数据，是这个方向的重要基础。更进一步的思路是从[[人类第一视角视频|Egocentric Human Video]]学习，把人手也当成一种“本体”。</p>',
+  confuse:[['跨本体与跨任务','跨任务是同一台机器人做不同的事；跨本体是不同的机器人做事。'],['跨本体与 Sim2Real','Sim2Real 跨越的是仿真与真实的差距；跨本体跨越的是机器人形态的差距。']],
+  pits:['数据配比失衡，某一种机器人数据过多会主导模型。','相机安装位置差异常被低估。','“支持多本体”不等于“新本体零样本可用”，通常仍需少量微调。'],
+  quiz:[['跨本体最大的技术难点是什么？',['动作空间和传感器配置各不相同','机器人颜色不同','语言不同','电池容量不同'],0,'自由度、控制方式、相机布置的差异让数据难以直接合并。'],['Open X-Embodiment 是什么？',['汇集多种机器人数据的开放数据集','一款人形机器人','一个物理引擎','一种控制算法'],0,'它把多家机构、多种机器人的数据统一成一个数据集。']]},
+ en:{name:'Cross-Embodiment',
+  one:'Training one model to control robots of different shapes, and transferring skills learned on one robot to another.',
+  analogy:'Someone who can drive a sedan adapts to an SUV in minutes, because driving skill transfers. Cross-embodiment gives robot models the same “new car, same driver” ability.',
+  problem:'Collecting data and training separately for every robot is very expensive. If data can be shared across embodiments, every robot’s data feeds one model, creating economies of scale.',
+  how:[['Pool data','Single-arm, bimanual, mobile and humanoid data go into one training set.'],['Handle differences','Unify or tag differing action spaces and camera setups.'],['Share the trunk','Most parameters are shared, learning general manipulation sense.'],['Adapt lightly','A new robot needs only a small amount of demonstration data to fine-tune.']],
+  rigor:'<p>The core difficulty is heterogeneous action spaces: different degrees of freedom and control modes.</p><p>Common approaches: zero-pad actions to a maximum dimension with masks; learn an embodiment embedding or soft prompt per robot (as in X-VLA); or switch to a more universal space such as end-effector poses.</p><p>The Open X-Embodiment dataset, pooling data from more than twenty institutions and robot types, is a key foundation. A further idea is learning from egocentric human video, treating the human hand as one more embodiment.</p>',
+  confuse:[['Cross-embodiment vs cross-task','Cross-task is one robot doing different jobs; cross-embodiment is different robots.'],['Cross-embodiment vs Sim2Real','Sim2Real bridges simulation and reality; cross-embodiment bridges robot body differences.']],
+  pits:['Imbalanced data mixtures let one robot dominate the model.','Camera placement differences are often underestimated.','“Multi-embodiment support” rarely means zero-shot on a new robot; some fine-tuning is usually needed.'],
+  quiz:[['What is the biggest challenge in cross-embodiment learning?',['Differing action spaces and sensor setups','Different robot colors','Different languages','Different battery sizes'],0,'DoF, control modes and camera layouts make data hard to merge.'],['What is Open X-Embodiment?',['An open dataset pooling many robots’ data','A humanoid robot','A physics engine','A control algorithm'],0,'It unifies data from many institutions and robots into one dataset.']]},
+ tl:null},
+
+{id:'dual-system',g:'g-vla',abbr:null,
+ zh:{name:'双系统架构',en:'System 1 / System 2',
+  one:'把机器人的“大脑”拆成两层：慢而深思的规划层，加上快而直觉的执行层。',
+  analogy:'借用心理学的“快思考与慢思考”：决定“先洗菜再切菜”是慢思考；拿刀切菜时的手上动作是快思考，不需要每一刀都想一遍。',
+  problem:'大模型擅长推理和规划，但太慢，跟不上实时控制；小而快的策略能实时控制，却不擅长多步骤的长任务。分成两层后各司其职。',
+  how:[['System 2 规划','大模型以较低频率理解任务、拆分子目标。'],['下发子目标','用语言或[[隐向量|Latent Vector]]告诉执行层下一步做什么。'],['System 1 执行','VLA 或动作策略以数十到上百赫兹输出动作。'],['监控与重规划','规划层检查进度，必要时重新规划。']],
+  rigor:'<p>两层之间的接口是关键设计：语言子任务可解释、好调试，但信息有限；隐向量信息丰富，但难以排查问题。</p><p>NVIDIA GR00T N1、Figure 的 Helix 等都采用了类似的双系统设计。</p><p>新方向包括在规划层引入[[测试时计算|Test-Time Compute]]，或先用[[世界模型|World Model]]评估多个子任务候选再执行，以提升[[长程任务|Long-Horizon Tasks]]的成功率。</p>',
+  confuse:[['双系统与端到端','端到端是一个模型从输入到动作；双系统是两个模型分工，但两层都可以是学出来的。'],['双系统与传统任务规划','传统任务规划多用手写规则或符号搜索；双系统的规划层通常是大模型。']],
+  pits:['两层频率不匹配，执行层拿到的子目标可能已经过时。','接口太窄，执行层得不到足够信息。','只评估最终成功率，难以定位是规划错还是执行错。'],
+  quiz:[['为什么需要双系统架构？',['大模型慢、小策略缺规划，分层可兼顾','为了用两块显卡','为了支持两种语言','为了控制两条手臂'],0,'规划层负责想清楚，执行层负责做得快。'],['System 1 的典型运行频率大约是？',['数十到上百赫兹','每小时一次','每天一次','每秒 0.01 次'],0,'执行层需要实时控制，频率通常在数十到上百赫兹。']]},
+ en:{name:'System 1 / System 2',
+  one:'Splitting the robot brain into two layers: a slow, deliberate planner and a fast, intuitive executor.',
+  analogy:'Borrowed from “thinking fast and slow”: deciding to wash the vegetables before chopping is slow thinking; the knife strokes are fast thinking, no deliberation per cut.',
+  problem:'Large models reason and plan well but are too slow for real-time control; small fast policies control in real time but struggle with long multi-step tasks. Two layers divide the work.',
+  how:[['System 2 plans','A large model understands the task and breaks it into subgoals at a low rate.'],['Pass subgoals','Language or a latent vector tells the executor what to do next.'],['System 1 acts','A VLA or action policy outputs actions at tens to hundreds of hertz.'],['Monitor and replan','The planner checks progress and replans when needed.']],
+  rigor:'<p>The interface between layers is the key design choice: language subtasks are interpretable and easy to debug but carry limited information; latent vectors carry more but are hard to inspect.</p><p>NVIDIA GR00T N1 and Figure’s Helix use similar dual-system designs.</p><p>Newer directions add test-time compute to the planner, or score candidate subtasks with a world model before acting, to raise long-horizon success.</p>',
+  confuse:[['Dual-system vs end-to-end','End-to-end is one model from input to action; dual-system splits work across two, though both can be learned.'],['Dual-system vs classical task planning','Classical planners use hand-written rules or symbolic search; the dual-system planner is usually a large model.']],
+  pits:['Rate mismatch: the executor may act on stale subgoals.','Too narrow an interface starves the executor of information.','Measuring only final success hides whether planning or execution failed.'],
+  quiz:[['Why use a dual-system architecture?',['Big models are slow and small policies can’t plan; layering gets both','To use two GPUs','To support two languages','To control two arms'],0,'The planner thinks; the executor moves fast.'],['Roughly how fast does System 1 run?',['Tens to hundreds of hertz','Once an hour','Once a day','0.01 times per second'],0,'Real-time control needs tens to hundreds of hertz.']]},
+ tl:null},
+
+{id:'world-model',g:'g-wm',abbr:null,
+ zh:{name:'世界模型',en:'World Model',
+  one:'能预测“如果我这样做，世界接下来会变成什么样”的模型。',
+  analogy:'下棋高手落子前会在脑中推演几步。世界模型就是机器人脑中的“推演沙盘”。',
+  problem:'只会模仿动作的策略，遇到没见过的情况容易出错。如果能在行动前预测后果，机器人就能挑选更好的动作、在“想象”中练习，甚至用它来做评测。',
+  how:[['观测当前','读取当前画面和机器人状态。'],['输入候选动作','给出一段打算执行的动作。'],['预测未来','生成未来若干帧画面，或[[潜空间|Latent Space]]中的未来状态。'],['评估与选择','比较不同动作的预测结果，挑最好的去执行。']],
+  rigor:'<p>实现路线大致三类：[[视频生成式|Video Generation]]，直接预测未来像素帧，直观但计算重；潜空间式，在压缩表示里预测未来，效率高；以及借助图像编辑模型的轻量方案。</p><p>主要用途：类似[[模型预测控制|MPC]]的规划；生成合成训练数据；作为策略评测器，替代一部分真机测试。</p><p>核心挑战是物理一致性：画面看起来逼真，不代表物理上正确。可交互的世界模型（如 Genie 系列）也在被探索用作机器人训练环境。</p>',
+  confuse:[['世界模型与物理仿真器','仿真器按手写的物理方程计算；世界模型从数据中学出来，更灵活但不保证物理正确。'],['世界模型与世界动作模型','世界模型给定动作预测后果；世界动作模型还要自己输出动作。']],
+  pits:['预测得越远，误差累积越大。','视觉上逼真不等于物理正确，接触和受力尤其容易出错。','用世界模型评测时，要验证它的打分与真机结果是否一致。'],
+  quiz:[['世界模型与物理仿真器的主要区别是？',['世界模型从数据中学习，仿真器基于手写物理规则','世界模型只能处理文字','仿真器不需要电脑','两者完全相同'],0,'一个是学出来的，一个是按方程算出来的。'],['长时间预测的主要问题是？',['误差会逐步累积','画面会变成黑白','动作会变快','模型会自动关机'],0,'每一步的小误差叠加起来，越往后越不可靠。']]},
+ en:{name:'World Model',
+  one:'A model that predicts “if I do this, what will the world look like next?”',
+  analogy:'A chess master plays out a few moves in their head before committing. A world model is the robot’s mental sandbox.',
+  problem:'Policies that only imitate fail in unfamiliar situations. If a robot can predict consequences before acting, it can choose better actions, practice in imagination, and even use the model for evaluation.',
+  how:[['Observe','Read the current image and robot state.'],['Propose actions','Feed in a candidate action sequence.'],['Predict','Generate future frames, or future states in a latent space.'],['Choose','Compare predicted outcomes and execute the best.']],
+  rigor:'<p>Three broad routes: video generation, predicting future pixels (intuitive but heavy); latent models, predicting in a compressed space (efficient); and lightweight approaches built on image-editing models.</p><p>Uses: MPC-style planning, generating synthetic training data, and serving as a policy evaluator that replaces some real-robot testing.</p><p>The core challenge is physical consistency: realistic-looking frames are not necessarily physically correct. Interactive world models such as the Genie family are also being explored as robot training environments.</p>',
+  confuse:[['World model vs physics simulator','A simulator computes hand-written physics; a world model is learned from data, more flexible but not guaranteed correct.'],['World model vs world action model','A world model predicts outcomes given actions; a world action model also produces the actions.']],
+  pits:['Errors compound the further ahead you predict.','Visual realism is not physical correctness, especially for contact and force.','When used for evaluation, check that its scores agree with real-robot results.'],
+  quiz:[['Main difference between a world model and a physics simulator?',['A world model is learned; a simulator follows hand-written physics','World models only handle text','Simulators need no computer','They are the same'],0,'One is learned, the other computed from equations.'],['Main problem with long-horizon prediction?',['Errors compound over time','Frames turn black and white','Actions speed up','The model shuts down'],0,'Small errors add up step by step.']]},
+ tl:null},
+
+{id:'wam',g:'g-wm',abbr:'WAM',
+ zh:{name:'世界动作模型',en:'World Action Model',
+  one:'在同一个模型里同时预测“未来画面会怎样”和“机器人该怎么动”。',
+  analogy:'像一个边想象边动手的工匠：脑中浮现出“拧下这颗螺丝后零件的样子”，手同时朝那个画面去做。',
+  problem:'普通 VLA 直接从画面映射到动作，学到的更多是相关性。WAM 被迫理解动作会带来什么后果，有望在新任务、新环境上泛化得更好，还能利用大量没有动作标签的视频数据。',
+  how:[['视频模型打底','以视频生成模型为底座，继承它对物理世界动态的理解。'],['联合建模','同时生成未来视频帧和动作序列。'],['用视频预训练','人类和其他机器人的视频，即使没有动作标签也能利用。'],['实时推理','输出动作，视频预测可以只在内部隐式进行。']],
+  rigor:'<p>2026 年这条路线明显升温。NVIDIA 的 DreamZero 以视频生成模型为底座，同时预测未来帧和动作；Isaac GR00T 2 也采用世界动作模型思路，强调从人类或其他机器人视频中迁移技能，并用少量示教快速适应新任务。</p><p>同时也有研究质疑“是否必须生成完整视频”：LaWAM 在潜空间预测未来，ImageWAM 借助图像编辑模型，以降低算力和延迟。</p><p>核心权衡：视频预测带来更强的泛化和数据利用率，但推理成本更高。</p>',
+  confuse:[['WAM 与 VLA','VLA 只输出动作；WAM 还预测未来画面，相当于“带想象的 VLA”。'],['WAM 与世界模型','世界模型给定动作预测后果；WAM 自己输出动作。']],
+  pits:['推理开销大，实时控制有压力，常需要蒸馏或轻量化版本。','用无动作标签视频时，人与机器人的形态差异仍需处理。','论文中的泛化数字多为自报，留意测试协议。'],
+  quiz:[['WAM 比 VLA 多做了什么？',['同时预测未来画面','同时控制两台机器人','同时说两种语言','同时使用两种电池'],0,'WAM 在输出动作的同时预测未来会发生什么。'],['WAM 的一大数据优势是？',['能利用没有动作标签的视频','不需要任何数据','只需要文字数据','只需要仿真数据'],0,'网络上大量人类视频没有动作标签，WAM 也能从中学习物理规律。']]},
+ en:{name:'World Action Model',
+  one:'One model that predicts both what the future will look like and how the robot should move.',
+  analogy:'Like a craftsperson who pictures the part after the screw comes out, and whose hands move toward that picture at the same time.',
+  problem:'A plain VLA maps images to actions and mostly learns correlations. A WAM must understand what its actions will cause, which promises better generalization to new tasks and scenes, and lets it use vast unlabeled video.',
+  how:[['Start from video','Build on a video-generation model and inherit its sense of physical dynamics.'],['Model jointly','Generate future frames and action sequences together.'],['Pretrain on video','Human and other-robot videos help even without action labels.'],['Act in real time','Output actions; video prediction can stay implicit inside the model.']],
+  rigor:'<p>This route heated up in 2026. NVIDIA’s DreamZero builds on a video-generation model to predict future frames and actions together; Isaac GR00T 2 also follows the world-action-model idea, emphasizing skill transfer from human or other-robot video and fast adaptation from a few demonstrations.</p><p>Other work questions whether full video is needed: LaWAM predicts in latent space, and ImageWAM uses image-editing models, both to cut compute and latency.</p><p>The core trade-off: video prediction brings stronger generalization and data use, at higher inference cost.</p>',
+  confuse:[['WAM vs VLA','A VLA outputs only actions; a WAM also predicts future frames, like a VLA with imagination.'],['WAM vs world model','A world model predicts outcomes of given actions; a WAM produces the actions itself.']],
+  pits:['Inference is heavy; real-time control often needs distilled or lighter versions.','With unlabeled video, the human-robot body gap still has to be handled.','Generalization numbers are often self-reported; check the protocol.'],
+  quiz:[['What does a WAM do beyond a VLA?',['Also predicts future frames','Controls two robots','Speaks two languages','Uses two batteries'],0,'It predicts what will happen while producing actions.'],['A key data advantage of WAMs?',['They can use video without action labels','They need no data','They need only text','They need only simulation'],0,'Most human video online has no action labels, yet WAMs can learn physics from it.']]},
+ tl:[['2025','视频生成模型成熟','大规模视频生成模型展现出对物理动态的理解','Large video generators show a grasp of physical dynamics'],['2026','DreamZero','以视频生成模型为底座，同时预测未来帧与动作','Builds on a video generator to predict frames and actions together'],['2026','LaWAM · ImageWAM','探索不生成完整视频的轻量路线','Lighter routes that skip full video generation'],['2026','Isaac GR00T 2','NVIDIA 发布基于世界动作模型思路的新一代机器人基础模型','NVIDIA’s next robot foundation model built on the world-action idea']]},
+
+{id:'sim-benchmark',g:'g-eval',abbr:null,
+ zh:{name:'仿真基准',en:'Simulation Benchmark',
+  one:'在仿真环境中用统一的任务和打分规则测试机器人策略，让不同方法可以公平比较。',
+  analogy:'就像标准化考试：同一张试卷、同一个评分标准，才能比较不同学生的水平。',
+  problem:'真机测试慢、贵、难以复现。仿真基准让任何人都能在完全相同的条件下重复实验。',
+  how:[['定义任务集','如“打开抽屉”“把碗放进篮子”。'],['固定环境','统一场景、物体和相机位置。'],['运行策略','每个任务重复运行多次。'],['统计成功率','汇总成分数，并按泛化维度拆开报告。']],
+  rigor:'<p>代表性基准：LIBERO，用多组任务考察空间、物体、目标与长程泛化，许多 VLA 已经接近满分；SimplerEnv，尽量匹配真机设置，用来近似预测真机表现；RoboCasa，大规模家庭厨房场景。</p><p>读分数时要注意：基准接近饱和后，分差意义变小；仿真分与真机表现的相关程度因基准而异；有的结果是在基准自带数据上专门微调过的。</p>',
+  confuse:[['仿真基准与真机评测','仿真基准便宜、可复现；真机评测贵，但更接近真实部署。'],['仿真基准与仿真训练','训练环境用来学；基准环境用来考，两者应尽量分开。']],
+  pits:['反复针对同一基准调参，会过拟合基准。','不同论文的评测协议（试验次数、初始状态）常常不同，分数不能直接比。','接近满分的基准已经很难区分强弱。'],
+  quiz:[['看到某模型在 LIBERO 上接近满分，最该警惕什么？',['基准可能已饱和，且模型可能针对它专门微调','模型一定不能用','分数一定是假的','LIBERO 只测语言能力'],0,'高分值得参考，但要结合是否专门微调、真机表现一起看。'],['SimplerEnv 的设计目标是？',['让仿真结果尽量反映真机表现','让仿真跑得更快','只测试人形机器人','替代所有真机测试'],0,'它尽量还原真机设置，使仿真分数与真机结果更相关。']]},
+ en:{name:'Simulation Benchmark',
+  one:'Testing robot policies in simulation with shared tasks and scoring rules, so methods can be compared fairly.',
+  analogy:'Like a standardized exam: same paper, same grading, so students can be compared.',
+  problem:'Real-robot testing is slow, expensive and hard to reproduce. Benchmarks let anyone rerun experiments under identical conditions.',
+  how:[['Define tasks','For example “open the drawer” or “put the bowl in the basket”.'],['Fix the setting','Same scenes, objects and camera placements.'],['Run policies','Repeat each task many times.'],['Score','Aggregate success rates and report them by generalization axis.']],
+  rigor:'<p>Representative benchmarks: LIBERO, testing spatial, object, goal and long-horizon generalization, where many VLAs are near the ceiling; SimplerEnv, which mirrors real setups to approximate real-robot results; and RoboCasa, with large-scale household kitchens.</p><p>When reading scores: near-saturated benchmarks shrink meaningful gaps; sim-to-real correlation varies by benchmark; some results are fine-tuned on the benchmark’s own data.</p>',
+  confuse:[['Benchmark vs real-world evaluation','Benchmarks are cheap and reproducible; real-world evaluation is costly but closer to deployment.'],['Benchmark vs training environment','Training environments are for learning, benchmarks for testing; keep them apart.']],
+  pits:['Tuning repeatedly against one benchmark overfits it.','Protocols (number of trials, initial states) differ across papers, so scores aren’t directly comparable.','Near-perfect benchmarks no longer separate strong from weak.'],
+  quiz:[['A model scores near-perfect on LIBERO. What should you watch for most?',['Saturation, and benchmark-specific fine-tuning','The model must be useless','The score must be fake','LIBERO tests only language'],0,'High scores are informative, but check fine-tuning and real-robot results too.'],['What is SimplerEnv designed for?',['Making sim scores track real-robot results','Faster simulation','Humanoids only','Replacing all real tests'],0,'It mirrors real setups so sim scores correlate better with reality.']]},
+ tl:null},
+
+{id:'real-eval',g:'g-eval',abbr:null,
+ zh:{name:'真机评测',en:'Real-World Evaluation',
+  one:'在真实机器人、真实环境里测试策略，是判断模型能不能“真干活”的最终标准。',
+  analogy:'驾校模拟器考得再好，最后还是要上路考试。',
+  problem:'仿真无法完全还原真实的光照、材质、接触和意外情况，真机结果才最接近实际部署表现。',
+  how:[['写清协议','任务、物体、摆放位置、成功标准提前定好。'],['区分分布','见过的场景和没见过的场景分开测。'],['多次重复','每项测试足够多次，报告成功率和[[置信区间|Confidence Interval]]。'],['记录失败','分析失败的类型，而不只是看总分。']],
+  rigor:'<p>真机评测难以复现，近年的改进包括：分布式众包评测，多个实验室在各自真机上按同一协议测试并汇总排名（如 RoboArena 类做法）；两个策略的 A/B 盲测；用世界模型或仿真对真机表现做预筛。</p><p>除成功率外，还应关注完成时间、[[人工干预次数|Interventions]]、[[平均无故障时间|MTBF]]等更接近商用的指标。</p>',
+  confuse:[['成功率与吞吐量','成功率看“做没做成”；吞吐量看“单位时间做了多少”，商用更看重后者。'],['演示视频与评测','演示视频展示最好的一次；评测要报告所有尝试的统计结果。']],
+  pits:['只放最好的视频，存在挑选偏差。','测试物体和训练物体高度重合，高估泛化能力。','试验次数太少，成功率波动很大。'],
+  quiz:[['真机评测为什么要区分见过和没见过的场景？',['衡量泛化，而不是记忆','为了节省电费','为了拍更好看的视频','为了减少相机数量'],0,'只测见过的场景，无法知道模型能否应对新情况。'],['哪个指标更接近商用需求？',['人工干预次数和连续运行时长','模型参数量','论文页数','训练用的显卡型号'],0,'商用关心的是能否长时间稳定干活、少要人管。']]},
+ en:{name:'Real-World Evaluation',
+  one:'Testing policies on real robots in real environments, the final word on whether a model can actually do the job.',
+  analogy:'However well you do in a driving simulator, you still take the road test.',
+  problem:'Simulation cannot fully reproduce real lighting, materials, contact and surprises. Real-robot results are closest to deployment performance.',
+  how:[['Write a protocol','Fix tasks, objects, placements and success criteria in advance.'],['Split distributions','Test seen and unseen settings separately.'],['Repeat','Run enough trials; report success rates with confidence intervals.'],['Log failures','Analyze failure types, not just the total score.']],
+  rigor:'<p>Real-world evaluation is hard to reproduce. Recent improvements include distributed crowd-sourced evaluation, where many labs test on their own robots under one protocol and pool rankings (RoboArena-style); blind A/B comparisons between policies; and pre-screening with world models or simulation.</p><p>Beyond success rate, track completion time, number of human interventions and mean time between failures, which are closer to commercial needs.</p>',
+  confuse:[['Success rate vs throughput','Success rate asks “did it work”; throughput asks “how much per hour”. Commercial users care more about the latter.'],['Demo videos vs evaluation','A demo shows the best run; an evaluation reports statistics over all attempts.']],
+  pits:['Showing only the best video is selection bias.','Test objects overlapping heavily with training objects overstate generalization.','Too few trials make success rates noisy.'],
+  quiz:[['Why separate seen and unseen settings in real evaluation?',['To measure generalization, not memorization','To save electricity','To film better videos','To use fewer cameras'],0,'Testing only seen settings says nothing about new situations.'],['Which metric is closest to commercial needs?',['Interventions and continuous run time','Parameter count','Paper length','GPU model used'],0,'Businesses care about long, stable operation with little supervision.']]},
+ tl:null}
+];
+
+const EXT={
+ 'imitation-learning':{type:'ext',m:'m2',zh:'模仿学习',en:'Imitation Learning',dzh:'从人类示教中学习策略的方法，VLA 训练的主要方式。',den:'Learning policies from human demonstrations; the main way VLAs are trained.'},
+ 'flow-matching':{type:'ext',m:'m2',zh:'流匹配',en:'Flow Matching',dzh:'学习把噪声“流动”成数据的生成方法，常用于动作专家。',den:'A generative method that learns to flow noise into data; common in action experts.'},
+ 'diffusion-policy':{type:'ext',m:'m2',zh:'扩散策略',en:'Diffusion Policy',dzh:'用扩散模型生成机器人动作的策略学习方法。',den:'A policy-learning method that generates actions with diffusion models.'},
+ 'rl-finetune':{type:'ext',m:'m2',zh:'在线强化学习微调',en:'Online RL Fine-tuning',dzh:'在预训练策略基础上，通过真实练习继续提升成功率和速度。',den:'Improving a pretrained policy through real practice to raise success and speed.'},
+ 'video-generation':{type:'ext',m:'m3',zh:'视频生成模型',en:'Video Generation Model',dzh:'能生成连续视频帧的模型，是很多世界模型的底座。',den:'Models that generate video frames; the base of many world models.'},
+ 'teleop':{type:'ext',m:'m6',zh:'遥操作数据',en:'Teleoperation Data',dzh:'人通过 VR、主从臂等设备操控机器人采集的示教数据。',den:'Demonstrations collected by humans controlling robots via VR or leader arms.'},
+ 'llm-planning':{type:'ext',m:'m1',zh:'大模型任务规划',en:'LLM Task Planning',dzh:'用大语言模型把复杂任务拆成可执行的步骤。',den:'Using large language models to break complex tasks into executable steps.'},
+ 'sim-engine':{type:'ext',m:'m4',zh:'物理引擎',en:'Physics Engine',dzh:'按物理方程计算运动与接触的软件，如 MuJoCo、PhysX、Newton。',den:'Software that computes motion and contact from physics, such as MuJoCo, PhysX, Newton.'},
+ 'human-video':{type:'ext',m:'m2',zh:'人类第一视角视频',en:'Egocentric Human Video',dzh:'从人的视角拍摄的操作视频，正成为机器人学习的重要数据来源。',den:'First-person videos of people working, an increasingly important data source.'},
+ 'cap-lang':{type:'capability',zh:'听懂语言指令做事',en:'Language-Conditioned Manipulation',dzh:'用自然语言告诉机器人做什么，它就能完成。',den:'Tell the robot what to do in plain language and it does it.'},
+ 'cap-generalize':{type:'capability',zh:'跨本体泛化',en:'Cross-Embodiment Generalization',dzh:'在一种机器人上学到的本领，能用到另一种机器人上。',den:'Skills learned on one robot carry over to another.'},
+ 'cap-long':{type:'capability',zh:'长程多步骤任务',en:'Long-Horizon Tasks',dzh:'连续完成十几分钟、几十个步骤的任务，比如收拾厨房。',den:'Completing tasks with many steps over many minutes, like tidying a kitchen.'},
+ 'cap-dex':{type:'capability',zh:'灵巧操作',en:'Dexterous Manipulation',dzh:'精细、快速、连续的手部动作，如插拔、拧螺丝、叠衣服。',den:'Fine, fast, continuous hand motion such as insertion, screwing, folding.'},
+ 'cap-novel':{type:'capability',zh:'新任务快速适应',en:'Fast Adaptation to New Tasks',dzh:'面对没练过的任务，零样本或只看几次示教就能做。',den:'Handling unseen tasks zero-shot or from a few demonstrations.'},
+ 'cap-self':{type:'capability',zh:'自我改进',en:'Self-Improvement',dzh:'在实际练习中从失败里学习，越做越好。',den:'Learning from failures during practice and getting better.'},
+ 'sk-finetune':{type:'skill',zh:'用 LeRobot 微调开源 VLA',en:'Fine-tune an open VLA with LeRobot',dzh:'准备数据、配置训练、在自己的机器人上微调并评估。',den:'Prepare data, configure training, fine-tune and evaluate on your own robot.'},
+ 'sk-data':{type:'skill',zh:'多本体数据清洗与对齐',en:'Multi-embodiment data curation',dzh:'统一坐标系、单位、动作空间，设计数据配比。',den:'Unify frames, units and action spaces; design data mixtures.'},
+ 'sk-sim':{type:'skill',zh:'搭建仿真评测',en:'Build simulation evaluations',dzh:'在 MuJoCo、Isaac Lab 中复现基准、设计新测试。',den:'Reproduce benchmarks and design new tests in MuJoCo or Isaac Lab.'},
+ 'sk-deploy':{type:'skill',zh:'端侧部署与延迟优化',en:'On-device deployment & latency tuning',dzh:'量化、蒸馏、异步执行，让模型在机器人上跑得够快。',den:'Quantize, distill and run asynchronously so models are fast enough on the robot.'},
+ 'sk-vlm':{type:'skill',zh:'理解多模态大模型',en:'Understand multimodal LLMs',dzh:'掌握视觉编码器、图文对齐、指令微调的基本原理。',den:'Know vision encoders, image-text alignment and instruction tuning.'},
+ 'vp-realdata':{type:'viewpoint',zh:'真机数据决定上限',en:'Real-world data sets the ceiling',dzh:'支持者认为真实机器人数据不可替代，Sergey Levine 等研究者在访谈中强调了这一点；反方认为仿真合成数据和人类视频可以规模化补足。',den:'Supporters, including researchers such as Sergey Levine in interviews, argue real robot data is irreplaceable; others argue synthetic sim data and human video can scale to fill the gap.'},
+ 'vp-wam':{type:'viewpoint',zh:'先预测未来，再行动',en:'Predict the future, then act',dzh:'支持者认为预测后果能带来更强泛化；质疑者认为生成完整视频代价太高，在潜空间预测就够了。',den:'Supporters say predicting consequences generalizes better; skeptics say full video is too costly and latent prediction suffices.'},
+ 'vp-e2e':{type:'viewpoint',zh:'端到端还是分层',en:'End-to-end or hierarchical',dzh:'一派主张一个模型从像素到动作；另一派主张大模型规划、小模型执行，更可控、更易调试。',den:'One camp wants a single pixels-to-actions model; the other prefers a big planner over a small executor for control and debuggability.'},
+ 'vp-benchmark':{type:'viewpoint',zh:'真机评测正在取代榜单',en:'Real-robot tests over leaderboards',dzh:'在 2026 年深圳的具身智能真机黑客松上，自变量机器人的甘如饴等业内人士提出：真机评测正在取代仿真榜单成为新标准。反方认为仿真基准仍是低成本、可复现的必要工具。',den:'At a 2026 real-robot hackathon in Shenzhen, X Square Robot’s Gan Ruyi and others argued real-robot evaluation is replacing simulation leaderboards; others hold that benchmarks remain a cheap, reproducible necessity.'},
+ 'vp-open':{type:'viewpoint',zh:'开源即共识',en:'Open source as consensus',dzh:'阿里达摩院的田明认为开源能扩大生态、加速技术收敛；反方担心开源会削弱数据与模型壁垒。',den:'Alibaba DAMO Academy’s Tian Ming argues open source grows the ecosystem and speeds convergence; others worry it erodes data and model moats.'}
+};
+
+const EDGES=[
+ ['vlm-backbone','vla','part'],['action-expert','vla','part'],['action-representation','vla','part'],
+ ['imitation-learning','vla','prereq'],['teleop','vla','prereq'],
+ ['flow-matching','action-expert','part'],['diffusion-policy','action-expert','prereq'],['action-representation','action-expert','prereq'],
+ ['vla','wam','evolve'],['vla','cross-embodiment','evolve'],['world-model','wam','prereq'],
+ ['video-generation','world-model','part'],['video-generation','wam','part'],['human-video','wam','prereq'],['human-video','cross-embodiment','prereq'],
+ ['vla','dual-system','part'],['llm-planning','dual-system','part'],
+ ['vla','rl-finetune','prereq'],
+ ['world-model','sim-engine','contrast'],['sim-engine','sim-benchmark','prereq'],['sim-benchmark','real-eval','contrast'],
+ ['vla','cap-lang','enable'],['cross-embodiment','cap-generalize','enable'],['dual-system','cap-long','enable'],
+ ['action-expert','cap-dex','enable'],['wam','cap-novel','enable'],['world-model','cap-novel','enable'],['rl-finetune','cap-self','enable'],
+ ['vla','sk-finetune','require'],['cross-embodiment','sk-data','require'],['sim-benchmark','sk-sim','require'],
+ ['dual-system','sk-deploy','require'],['action-expert','sk-deploy','require'],['vlm-backbone','sk-vlm','require'],['real-eval','sk-deploy','require'],
+ ['vp-realdata','vla','debate'],['vp-realdata','cross-embodiment','debate'],['vp-wam','wam','debate'],['vp-wam','world-model','debate'],
+ ['vp-e2e','dual-system','debate'],['vp-e2e','vla','debate'],['vp-benchmark','sim-benchmark','debate'],['vp-benchmark','real-eval','debate'],['vp-open','vla','debate']
+];
+
+const UI={
+ zh:{sub:'知识',search:'搜索概念或术语',overview:'模块总览',glossary:'术语表',soon:'即将上线',
+  analogy:'打个比方',problem:'它解决了什么问题',how:'怎么工作',rigor:'展开严谨版：原理与细节',timeline:'发展脉络',confuse:'容易混淆',
+  pits:'常见坑',graph:'关联图谱',quiz:'自测',l1:'一层关联',l2:'展开二层',prev:'上一个',next:'下一个',open:'打开概念页',
+  graphHint:'点击节点查看详情。图中按重要度显示部分节点，完整关系见下方列表。',pick:'选择一个节点，查看它是什么、和当前概念是什么关系。',
+  ok:'答对了。',no:'再想想。',theme:{auto:'外观：跟随系统',light:'外观：浅色',dark:'外观：深色'},
+  types:{concept:'概念',ext:'其他模块的概念',capability:'能力',skill:'技能',viewpoint:'观点'},
+  typesEn:{concept:'Concept',ext:'Concept',capability:'Capability',skill:'Skill',viewpoint:'Viewpoint'},
+  vpNote:'平台只呈现各方论据与出处，不替你下结论。',inModule:'所属模块：',
+  ovLead:'这一模块讲清楚：机器人怎样用一个大模型，同时“看、听、想、动”，以及怎么判断这样的模型到底行不行。',
+  layersTitle:'怎么读',layers:[['L1','领域：先看全貌，比如本模块'],['L2','主题：一组相关概念，比如 VLA'],['L3','概念：每个都有独立页面，从一句话讲到严谨原理']],
+  gl:{title:'术语表',lead:'本模块出现的全部术语，中文、英文、缩写都能搜。',zh:'中文',en:'English',abbr:'缩写',where:'出现在',filter:'筛选术语'},
+  rel:{prereq:{in:'前置知识',out:'学完可以继续'},part:{in:'组成部分',out:'属于'},evolve:{in:'演进自',out:'演进为'},contrast:{in:'对比',out:'对比'},enable:{in:'由此实现',out:'实现的能力'},require:{in:'需要它的概念',out:'需要的技能'},debate:{in:'相关观点',out:'争论对象'}},
+  relShort:{prereq:'前置',part:'组成',evolve:'演进',contrast:'对比',enable:'实现',require:'需要',debate:'争论'},
+  empty:'没有找到匹配的概念。试试英文或缩写，比如 VLA、WAM。'},
+ en:{sub:'Knowledge',search:'Search concepts or terms',overview:'Module overview',glossary:'Glossary',soon:'Coming soon',
+  analogy:'An analogy',problem:'What problem it solves',how:'How it works',rigor:'Show the rigorous version',timeline:'How it evolved',confuse:'Easily confused with',
+  pits:'Common pitfalls',graph:'Relationship map',quiz:'Check yourself',l1:'First-degree links',l2:'Show second degree',prev:'Previous',next:'Next',open:'Open concept page',
+  graphHint:'Select a node for details. The map shows the most important links; the full list is below.',pick:'Select a node to see what it is and how it relates to this concept.',
+  ok:'Correct.',no:'Not quite.',theme:{auto:'Theme: system',light:'Theme: light',dark:'Theme: dark'},
+  types:{concept:'Concept',ext:'Concept in another module',capability:'Capability',skill:'Skill',viewpoint:'Viewpoint'},typesEn:null,
+  vpNote:'We present each side’s arguments and sources; the conclusion is yours.',inModule:'Module: ',
+  ovLead:'This module explains how robots use one large model to see, listen, think and act, and how to judge whether such a model really works.',
+  layersTitle:'How to read it',layers:[['L1','Field: the big picture, like this module'],['L2','Topic: a group of related concepts, like VLA'],['L3','Concept: each has its own page, from one sentence to the rigorous details']],
+  gl:{title:'Glossary',lead:'Every term in this module, searchable in Chinese, English or by abbreviation.',zh:'中文',en:'English',abbr:'Abbr.',where:'Appears in',filter:'Filter terms'},
+  rel:{prereq:{in:'Prerequisites',out:'Leads to'},part:{in:'Components',out:'Part of'},evolve:{in:'Evolved from',out:'Evolves into'},contrast:{in:'Contrasts with',out:'Contrasts with'},enable:{in:'Enabled by',out:'Enables'},require:{in:'Needed by',out:'Skills needed'},debate:{in:'Viewpoints',out:'Debates'}},
+  relShort:{prereq:'prereq',part:'part of',evolve:'evolves',contrast:'vs',enable:'enables',require:'needs',debate:'debate'},
+  empty:'No matching concepts. Try a Chinese name or an abbreviation such as VLA or WAM.'}
+};
+
+/* ============ STATE ============ */
+let LANG='zh', THEME='auto', depth2=false, selected=null;
+try{LANG=localStorage.getItem('rh-lang')||'zh';THEME=localStorage.getItem('rh-theme')||'auto'}catch(e){}
+if(LANG!=='zh'&&LANG!=='en')LANG='zh';
+const byId=Object.fromEntries(C.map(c=>[c.id,c]));
+function node(id){
+  if(byId[id]){const c=byId[id];return {id,type:'concept',zh:c.zh.name,en:c.en.name,abbr:c.abbr,dzh:c.zh.one,den:c.en.one,m:'m3'}}
+  if(EXT[id])return Object.assign({id},EXT[id]);
+  const g=GROUPS.find(x=>x.id===id); if(g)return {id,type:'group',zh:g.zh,en:g.en,dzh:g.dzh,den:g.den};
+  if(id==='m3')return {id,type:'module',zh:'机器人基础模型',en:'Robot Foundation Models'};
+  return null;
+}
+const T=()=>UI[LANG];
+const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+function md(s){ // [[zh|en]] -> annotated term (zh) or plain
+  return String(s).replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g,(m,a,b)=>LANG==='zh'?`<span class="t">${a}<span class="te">${b}</span></span>`:b);
+}
+const nm=n=>LANG==='zh'?n.zh:n.en;
+const enNote=n=>LANG==='zh'?`<span class="en-inline">${esc(n.en)}</span>`:'';
+
+/* ============ CHROME ============ */
+function applyTheme(){
+  if(THEME==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',THEME);
+  document.getElementById('themeBtn').innerHTML=`<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="${THEME==='dark'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.6"/>${THEME==='auto'?'<path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/>':''}</svg>`;
+  document.getElementById('themeBtn').setAttribute('aria-label',T().theme[THEME]);
+  document.getElementById('themeBtn').title=T().theme[THEME];
+}
+document.getElementById('themeBtn').onclick=()=>{THEME={auto:'light',light:'dark',dark:'auto'}[THEME];try{localStorage.setItem('rh-theme',THEME)}catch(e){};applyTheme()};
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{LANG=b.dataset.lang;try{localStorage.setItem('rh-lang',LANG)}catch(e){};renderAll()});
+const menuBtn=document.getElementById('menuBtn');
+function setNav(open){document.body.classList.toggle('nav-open',open);menuBtn.setAttribute('aria-expanded',open)}
+menuBtn.onclick=()=>setNav(!document.body.classList.contains('nav-open'));
+document.getElementById('scrim').onclick=()=>setNav(false);
+document.getElementById('search').addEventListener('input',renderTree);
+
+function route(){const h=(location.hash||'').slice(1);return h||'overview'}
+
+function renderTree(){
+  const q=document.getElementById('search').value.trim().toLowerCase();
+  const r=route();
+  document.getElementById('quick').innerHTML=
+    `<a href="#overview" ${r==='overview'?'aria-current="page"':''}>${T().overview}</a><a href="#glossary" ${r==='glossary'?'aria-current="page"':''}>${T().glossary}</a>`;
+  const match=c=>!q||[c.zh.name,c.en.name,c.abbr||'',c.zh.one,c.en.one].join(' ').toLowerCase().includes(q);
+  let h='',any=false;
+  MODULES.forEach(m=>{
+    const mname=`<span class="mid">${m.id.toUpperCase()}</span>${esc(LANG==='zh'?m.zh:m.en)}${LANG==='zh'?`<span class="en-inline">${m.en}</span>`:''}`;
+    if(!m.live){ if(!q) h+=`<li class="mod off"><span>${mname}</span><span class="soon">${T().soon}</span></li>`; return;}
+    h+=`<li class="mod">${mname}</li>`;
+    GROUPS.forEach(g=>{
+      const items=C.filter(c=>c.g===g.id&&match(c)); if(!items.length)return; any=true;
+      h+=`<li class="grp">${esc(LANG==='zh'?g.zh:g.en)}</li>`;
+      items.forEach(c=>{h+=`<li class="leaf"><a href="#${c.id}" ${r===c.id?'aria-current="page"':''}>${esc(c[LANG].name)}${c.abbr&&LANG==='zh'?`<span class="en-inline">${c.abbr}</span>`:''}</a></li>`});
+    });
+  });
+  if(q&&!any)h+=`<li class="grp">${T().empty}</li>`;
+  document.getElementById('tree').innerHTML=h;
+  document.querySelectorAll('#tree a,#quick a').forEach(a=>a.addEventListener('click',()=>setNav(false)));
+}
+
+/* ============ GRAPH ============ */
+function neighbors(id){
+  const out=[];
+  EDGES.forEach(([a,b,r])=>{if(a===id)out.push({id:b,rel:r,dir:'out'});else if(b===id)out.push({id:a,rel:r,dir:'in'})});
+  return out;
+}
+const TYPE_ORDER={concept:0,ext:1,capability:2,skill:3,viewpoint:4,group:0};
+function typeColor(t){return {concept:'var(--ink)',ext:'var(--ext)',capability:'var(--cap)',skill:'var(--skill)',viewpoint:'var(--view)',group:'var(--ink)',module:'var(--accent)'}[t]}
+function shape(t,x,y,r,isCenter){
+  const col=typeColor(t);
+  if(isCenter)return `<circle class="halo" cx="${x}" cy="${y}" r="${r+5}" fill="none" stroke="transparent"/><circle cx="${x}" cy="${y}" r="${r}" fill="var(--accent)" stroke="var(--ink)" stroke-width="2.5"/>`;
+  const halo=`<circle class="halo" cx="${x}" cy="${y}" r="${r+6}" fill="none" stroke="transparent"/>`;
+  if(t==='concept'||t==='group')return halo+`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`;
+  if(t==='ext')return halo+`<circle cx="${x}" cy="${y}" r="${r-1}" fill="var(--surface)" stroke="${col}" stroke-width="2" stroke-dasharray="3 2"/>`;
+  if(t==='capability')return halo+`<rect x="${x-r+1}" y="${y-r+1}" width="${2*r-2}" height="${2*r-2}" rx="2" fill="${col}"/>`;
+  if(t==='skill')return halo+`<path d="M${x} ${y-r-1}L${x+r+1} ${y}L${x} ${y+r+1}L${x-r-1} ${y}Z" fill="${col}"/>`;
+  if(t==='viewpoint')return halo+`<path d="M${x} ${y-r-1}L${x+r+1} ${y+r-1}L${x-r-1} ${y+r-1}Z" fill="${col}"/>`;
+  return halo+`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`;
+}
+function edgeStyle(rel){
+  return {prereq:['var(--muted)',1.4,''],part:['var(--ink)',2.2,''],evolve:['var(--accent-ink)',2.2,''],contrast:['var(--muted)',1.4,'2 4'],
+    enable:['var(--cap)',1.6,''],require:['var(--skill)',1.6,''],debate:['var(--view)',1.6,'6 4']}[rel]||['var(--muted)',1.2,''];
+}
+function trunc(s,n){return [...s].length>n?[...s].slice(0,n-1).join('')+'…':s}
+
+function drawGraph(el,center,ring1,ring2,edges,opt){
+  opt=opt||{};const w=el.clientWidth||700, narrow=w<(opt.allLabels?420:560);
+  let W=narrow?440:900,H=narrow?520:680,r1=narrow?118:165,r2=narrow?205:272,fs=narrow?13:13.5;
+  if(opt.allLabels){W=640;H=540;r1=100;r2=190;fs=13.5}
+  const cx=W/2,cy=H/2;
+  const pos={};pos[center.id]={x:cx,y:cy,a:-Math.PI/2};
+  ring1.forEach((n,i)=>{const a=-Math.PI/2+i*2*Math.PI/ring1.length;pos[n.id]={x:cx+r1*Math.cos(a),y:cy+r1*Math.sin(a),a}});
+  if(ring2.length){
+    const gap=Math.min(2*Math.PI/ring2.length,0.34);
+    const items=ring2.map(n=>{const sib=ring2.filter(m=>m.parent===n.parent);const k=sib.indexOf(n);
+      return {n,a:pos[n.parent].a+(k-(sib.length-1)/2)*gap}}).sort((p,q)=>p.a-q.a);
+    for(let it=0;it<80;it++){let moved=false;
+      for(let i=0;i<items.length;i++){const A=items[i],B=items[(i+1)%items.length];
+        let d=B.a-A.a;if(i===items.length-1)d+=2*Math.PI;
+        if(d<gap-1e-6&&items.length>1){const push=(gap-d)/2;A.a-=push;B.a+=push;moved=true}}
+      if(!moved)break}
+    items.forEach(o=>{pos[o.n.id]={x:cx+r2*Math.cos(o.a),y:cy+r2*Math.sin(o.a),a:o.a}});
+  }
+  let s=`<svg class="graph-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T().graph)}"><defs>`;
+  ['prereq','part','evolve','contrast','enable','require','debate'].forEach(r=>{const [c]=edgeStyle(r);s+=`<marker id="ar-${r}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="${c}"/></marker>`});
+  s+='</defs>';
+  edges.forEach(e=>{
+    const A=pos[e.a],B=pos[e.b]; if(!A||!B)return;
+    const [c,wd,da]=edgeStyle(e.rel); const outer=e.outer;
+    const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,pad=e.b===center.id?22:13,padA=e.a===center.id?22:13;
+    const x1=A.x+dx/L*padA,y1=A.y+dy/L*padA,x2=B.x-dx/L*pad,y2=B.y-dy/L*pad;
+    s+=`<line class="gedge" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${outer?wd*0.7:wd}" ${da?`stroke-dasharray="${da}"`:''} opacity="${outer?0.55:0.9}" ${e.rel==='contrast'||!e.rel?'':`marker-end="url(#ar-${e.rel})"`}/>`;
+    if(!outer&&!narrow&&e.rel){const mx=(x1+x2)/2,my=(y1+y2)/2;s+=`<text class="rel-label" x="${mx}" y="${my-4}" text-anchor="middle" paint-order="stroke" stroke="var(--surface)" stroke-width="4">${esc(T().relShort[e.rel])}</text>`}
+  });
+  const all=[center,...ring1,...ring2];
+  all.forEach(n=>{
+    const p=pos[n.id];const isC=n.id===center.id;const r=isC?15:(n.ring===2?7:10);
+    const label=nm(n);const short=trunc(label,narrow?(LANG==='zh'?6:12):(LANG==='zh'?9:20));
+    let tx=p.x,ty=p.y+r+16,anchor='middle';
+    if(!isC){const cs=Math.cos(p.a),sn=Math.sin(p.a);const off=r+8;
+      if(cs>0.35){anchor='start';tx=p.x+off;ty=p.y+5}else if(cs<-0.35){anchor='end';tx=p.x-off;ty=p.y+5}else{tx=p.x;ty=sn<0?p.y-off-2:p.y+off+11}}
+    const showLabel=opt.allLabels||!(narrow&&n.ring===2);
+    s+=`<g class="gnode${selected===n.id?' sel':''}" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(label+' / '+n.en)}"><title>${esc(n.zh+' · '+n.en)}</title>${shape(n.type==='module'?'concept':n.type,p.x,p.y,r,isC)}`;
+    if(showLabel)s+=`<text x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="${isC?fs+2:(n.ring===2?fs-1.5:fs)}" font-weight="${isC?700:(n.ring===2?400:500)}" paint-order="stroke" stroke="var(--surface)" stroke-width="4" ${n.ring===2?'fill-opacity=".75"':''}>${esc(isC?label:short)}</text>`;
+    s+='</g>';
+  });
+  s+='</svg>';
+  el.innerHTML=s;
+}
+function legendHTML(){
+  const items=[['concept',T().types.concept],['ext',T().types.ext],['capability',T().types.capability],['skill',T().types.skill],['viewpoint',T().types.viewpoint]];
+  return `<div class="legend">${items.map(([t,l])=>`<span><svg viewBox="0 0 24 24">${shape(t,12,12,8,false).replace(/<circle class="halo"[^>]*\/>/,'')}</svg>${esc(l)}</span>`).join('')}</div>`;
+}
+function infoHTML(id,centerId){
+  const n=node(id); if(!n)return `<p class="k">${T().pick}</p>`;
+  const tLabel=T().types[n.type]||'';const tEn=LANG==='zh'&&T().typesEn&&T().typesEn[n.type]?`<span class="en-inline">${T().typesEn[n.type]}</span>`:'';
+  let rel='';
+  if(centerId&&id!==centerId){const e=EDGES.find(([a,b])=>(a===centerId&&b===id)||(b===centerId&&a===id));
+    if(e){const dir=e[0]===centerId?'out':'in';rel=`${T().rel[e[2]][dir]}`}}
+  const mod=n.m&&n.type==='ext'?MODULES.find(m=>m.id===n.m):null;
+  let h=`<div class="k">${esc(tLabel)}${tEn}${rel?`　·　${esc(rel)}`:''}</div><h3>${esc(nm(n))}${LANG==='zh'?`<span class="en-inline">${esc(n.en)}</span>`:''}</h3><p>${esc(LANG==='zh'?n.dzh||'':n.den||'')}</p>`;
+  if(mod)h+=`<p class="k">${T().inModule}${esc(LANG==='zh'?mod.zh:mod.en)}（${T().soon}）</p>`.replace('（',LANG==='zh'?'（':' (').replace('）',LANG==='zh'?'）':')');
+  if(n.type==='viewpoint')h+=`<p class="k">${T().vpNote}</p>`;
+  if(n.type==='concept'&&id!==centerId)h+=`<a class="btn" href="#${id}">${T().open}</a>`;
+  return h;
+}
+function bindGraph(box,centerId){
+  box.querySelectorAll('.gnode').forEach(g=>{
+    const act=()=>{selected=g.dataset.id;box.querySelectorAll('.gnode').forEach(x=>x.classList.toggle('sel',x===g));box.querySelector('.info').innerHTML=infoHTML(selected,centerId)};
+    g.addEventListener('click',act);
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}});
+  });
+}
+function conceptGraph(box,id){
+  const center=Object.assign(node(id),{ring:0});
+  const nb=neighbors(id);
+  const seen=new Set([id]);
+  const ring1=[];nb.sort((a,b)=>TYPE_ORDER[node(a.id).type]-TYPE_ORDER[node(b.id).type]).forEach(x=>{if(!seen.has(x.id)&&ring1.length<12){seen.add(x.id);ring1.push(Object.assign(node(x.id),{ring:1,rel:x.rel,dir:x.dir}))}});
+  {const cs=ring1.filter(n=>n.type==='concept'),os=ring1.filter(n=>n.type!=='concept');ring1.length=0;
+   const ratio=os.length/Math.max(cs.length,1);let j=0;cs.forEach(c=>{ring1.push(c);for(let k=0;k<Math.round(ratio)&&j<os.length;k++)ring1.push(os[j++])});while(j<os.length)ring1.push(os[j++]);}
+  const edges=ring1.map(n=>n.dir==='out'?{a:id,b:n.id,rel:n.rel}:{a:n.id,b:id,rel:n.rel});
+  const ring2=[];
+  if(depth2){ring1.forEach(p=>{neighbors(p.id).forEach(x=>{if(!seen.has(x.id)&&ring2.length<14){seen.add(x.id);ring2.push(Object.assign(node(x.id),{ring:2,parent:p.id}));edges.push(x.dir==='out'?{a:p.id,b:x.id,rel:x.rel,outer:true}:{a:x.id,b:p.id,rel:x.rel,outer:true})}})})}
+  drawGraph(box.querySelector('.gwrap'),center,ring1,ring2,edges);
+  bindGraph(box,id);
+}
+function overviewGraph(box){
+  const center=Object.assign(node('m3'),{ring:0});
+  const ring1=GROUPS.map(g=>Object.assign(node(g.id),{ring:1}));
+  const ring2=C.map(c=>Object.assign(node(c.id),{ring:2,parent:c.g}));
+  const edges=[...ring1.map(g=>({a:g.id,b:'m3',rel:null})),...ring2.map(c=>({a:c.id,b:c.parent,rel:null,outer:true}))];
+  const wrap=box.querySelector('.gwrap');
+  // overview: show ring2 labels even on narrow
+  drawGraph(wrap,center,ring1,ring2,edges,{allLabels:true});
+  if((wrap.clientWidth||700)<620){ // add labels for concepts on mobile via list below; keep dots
+  }
+  bindGraph(box,null);
+}
+
+/* ============ PAGES ============ */
+function sec(title,en,body){return `<h2>${title}${LANG==='zh'&&en?`<span class="en-inline">${en}</span>`:''}</h2>${body}`}
+function renderConcept(c){
+  const L=c[LANG],t=T();
+  const g=GROUPS.find(x=>x.id===c.g);
+  const idx=C.indexOf(c),prev=C[idx-1],next=C[idx+1];
+  let h=`<article class="page">
+   <div class="crumb"><a href="#overview">M3 ${LANG==='zh'?'机器人基础模型':'Robot Foundation Models'}</a> › ${esc(LANG==='zh'?g.zh:g.en)}</div>
+   <h1>${esc(L.name)}</h1>
+   <div class="h1-en">${LANG==='zh'?`<span>${esc(c.zh.en)}</span>`:''}${c.abbr?`<span class="abbr">${c.abbr}</span>`:''}</div>
+   <p class="lead">${md(L.one)}</p>
+   <div class="analogy"><strong>${t.analogy}</strong>${md(L.analogy)}</div>
+   ${sec(t.problem,'Why it matters',`<p>${md(L.problem)}</p>`)}
+   ${sec(t.how,'How it works',`<ol class="steps">${L.how.map((s,i)=>`<li><span class="step-n">${i+1}</span><span class="step-t">${md(s[0])}</span><span class="step-d">${md(s[1])}</span></li>`).join('')}</ol>
+     <details class="rigor"><summary>${t.rigor}</summary><div class="body">${md(L.rigor)}</div></details>`)}`;
+  if(c.tl)h+=sec(t.timeline,'Timeline',`<ol class="tl">${c.tl.map(r=>`<li><span class="tl-y">${r[0]}</span><b>${esc(r[1])}</b><br><span>${esc(LANG==='zh'?r[2]:r[3])}</span></li>`).join('')}</ol>`);
+  h+=sec(t.confuse,'Don’t mix up',`<div class="tbl-wrap"><table><tbody>${L.confuse.map(r=>`<tr><th scope="row" style="width:30%;background:none;color:var(--ink);font-size:14px">${md(r[0])}</th><td>${md(r[1])}</td></tr>`).join('')}</tbody></table></div>`);
+  h+=sec(t.pits,'Pitfalls',`<ul class="pits">${L.pits.map(p=>`<li>${md(p)}</li>`).join('')}</ul>`);
+  h+=sec(t.graph,'Knowledge graph',`<div class="graph-box" id="gbox">
+      <div class="graph-bar"><div class="seg" role="group"><button type="button" data-d="1" aria-pressed="${!depth2}">${t.l1}</button><button type="button" data-d="2" aria-pressed="${depth2}">${t.l2}</button></div>${legendHTML()}</div>
+      <div class="gwrap"></div>
+      <div class="info"><p class="k">${t.pick}</p></div>
+    </div><p class="note">${t.graphHint}</p><div class="rels" id="rels"></div>`);
+  h+=sec(t.quiz,'Quiz',L.quiz.map((q,qi)=>`<div class="quiz-q" data-a="${q[2]}"><p>${qi+1}. ${esc(q[0])}</p>${q[1].map((o,oi)=>`<label><input type="radio" name="q${qi}" value="${oi}"><span>${esc(o)}</span></label>`).join('')}<div class="fb hidden" data-why="${esc(q[3])}"></div></div>`).join(''));
+  h+=`<nav class="pager">${prev?`<a href="#${prev.id}"><small>${t.prev}</small>${esc(prev[LANG].name)}</a>`:''}${next?`<a class="nx" href="#${next.id}"><small>${t.next}</small>${esc(next[LANG].name)}</a>`:''}</nav></article>`;
+  const main=document.getElementById('main');main.innerHTML=h;
+  // relations list
+  const groups={};
+  neighbors(c.id).forEach(x=>{const k=x.rel+'|'+x.dir;(groups[k]=groups[k]||[]).push(x.id)});
+  const order=['prereq|in','part|in','part|out','evolve|in','evolve|out','prereq|out','contrast|in','contrast|out','enable|out','require|out','debate|in'];
+  document.getElementById('rels').innerHTML=order.filter(k=>groups[k]).map(k=>{const [r,d]=k.split('|');
+    return `<div class="rel-group"><h4>${esc(t.rel[r][d])}</h4><div class="chips">${groups[k].map(id=>{const n=node(id);
+      const sw=`<i style="background:${typeColor(n.type)}"></i>`;
+      return n.type==='concept'?`<a class="chip" href="#${id}">${sw}${esc(nm(n))}</a>`:`<button type="button" class="chip" data-id="${id}">${sw}${esc(nm(n))}</button>`}).join('')}</div></div>`}).join('');
+  const box=document.getElementById('gbox');
+  document.querySelectorAll('#rels button.chip').forEach(b=>b.onclick=()=>{selected=b.dataset.id;box.querySelector('.info').innerHTML=infoHTML(selected,c.id);box.querySelectorAll('.gnode').forEach(g=>g.classList.toggle('sel',g.dataset.id===selected));box.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})});
+  box.querySelectorAll('.graph-bar button').forEach(b=>b.onclick=()=>{depth2=b.dataset.d==='2';box.querySelectorAll('.graph-bar button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));conceptGraph(box,c.id)});
+  conceptGraph(box,c.id);
+  if(selected&&node(selected))box.querySelector('.info').innerHTML=infoHTML(selected,c.id);
+  // quiz
+  main.querySelectorAll('.quiz-q').forEach(q=>q.querySelectorAll('input').forEach(inp=>inp.onchange=()=>{
+    const ok=+inp.value===+q.dataset.a;const fb=q.querySelector('.fb');fb.classList.remove('hidden','ok','no');fb.classList.add(ok?'ok':'no');
+    fb.innerHTML=`<b>${ok?t.ok:t.no}</b> ${ok?esc(fb.dataset.why):''}`;}));
+}
+function renderOverview(){
+  const t=T();
+  let h=`<article class="page wide"><div class="ov-hero"><div>
+    <h1>${LANG==='zh'?'机器人基础模型':'Robot Foundation Models'}</h1>
+    <div class="h1-en">${LANG==='zh'?'<span>Robot Foundation Models</span>':''}<span class="abbr">M3</span></div>
+    <p class="lead">${t.ovLead}</p>
+    <h2 style="margin-top:28px">${t.layersTitle}</h2>
+    <ul class="layers">${t.layers.map(l=>`<li><b>${l[0]}</b><span>${l[1]}</span></li>`).join('')}</ul>
+   </div>
+   <div class="graph-box" id="gbox"><div class="graph-bar">${legendHTML()}</div><div class="gwrap"></div><div class="info"><p class="k">${t.pick}</p></div></div>
+   </div>
+   <div class="ov-groups">${GROUPS.map(g=>`<section class="ov-group"><h3>${esc(LANG==='zh'?g.zh:g.en)}${LANG==='zh'?`<span class="en-inline">${g.en}</span>`:''}</h3><div class="gd">${esc(LANG==='zh'?g.dzh:g.den)}</div>
+     ${C.filter(c=>c.g===g.id).map(c=>`<a href="#${c.id}"><span class="ov-name">${esc(c[LANG].name)}</span>${LANG==='zh'?`<span class="en-inline">${esc(c.zh.en)}</span>`:''}<span class="ov-one">${esc(c[LANG].one)}</span></a>`).join('')}</section>`).join('')}</div></article>`;
+  document.getElementById('main').innerHTML=h;
+  overviewGraph(document.getElementById('gbox'));
+}
+function glossaryEntries(){
+  const map=new Map();
+  const add=(zh,en,abbr,where)=>{const k=en.toLowerCase();if(!map.has(k))map.set(k,{zh,en,abbr:abbr||'',where:new Set()});const e=map.get(k);if(abbr&&!e.abbr)e.abbr=abbr;if(where)e.where.add(where)};
+  C.forEach(c=>{add(c.zh.name,c.zh.en,c.abbr,c.id);
+    const txt=JSON.stringify(c.zh);(txt.match(/\[\[[^|\]]+\|[^\]]+\]\]/g)||[]).forEach(m=>{const [,a,b]=m.match(/\[\[([^|\]]+)\|([^\]]+)\]\]/);
+      const ab=/^[A-Z0-9]{2,5}$/.test(b)?b:'';add(a,ab?({VLM:'Vision-Language Model',MPC:'Model Predictive Control',MTBF:'Mean Time Between Failures'}[b]||b):b,ab,c.id)})});
+  Object.entries(EXT).forEach(([id,e])=>{if(e.type==='ext')add(e.zh,e.en,'',null)});
+  [['世界动作模型','World Action Model','WAM'],['仿真到现实迁移','Sim-to-Real Transfer','Sim2Real'],['自由度','Degrees of Freedom','DoF']].forEach(r=>add(r[0],r[1],r[2],null));
+  return [...map.values()].sort((a,b)=>a.en.localeCompare(b.en));
+}
+function renderGlossary(){
+  const t=T().gl;const list=glossaryEntries();
+  document.getElementById('main').innerHTML=`<article class="page"><h1>${t.title}</h1>${LANG==='zh'?'<div class="h1-en"><span>Glossary</span></div>':''}<p class="lead" style="font-weight:400">${t.lead}</p>
+   <input class="search" id="gq" type="search" placeholder="${t.filter}" aria-label="${t.filter}" style="max-width:360px;margin:8px 0 16px">
+   <div class="tbl-wrap"><table><thead><tr><th>${t.zh}</th><th>${t.en}</th><th>${t.abbr}</th><th>${t.where}</th></tr></thead><tbody id="gbody"></tbody></table></div></article>`;
+  const body=document.getElementById('gbody');
+  const draw=q=>{q=q.toLowerCase();body.innerHTML=list.filter(e=>!q||(e.zh+e.en+e.abbr).toLowerCase().includes(q)).map(e=>`<tr><td>${esc(e.zh)}</td><td>${esc(e.en)}</td><td>${e.abbr?`<span class="abbr">${esc(e.abbr)}</span>`:''}</td><td>${[...e.where].map(id=>`<a href="#${id}">${esc(byId[id][LANG].name)}</a>`).join('、')}</td></tr>`).join('')||`<tr><td colspan="4">${T().empty}</td></tr>`};
+  draw('');document.getElementById('gq').addEventListener('input',e=>draw(e.target.value));
+}
+
+function renderAll(){
+  document.documentElement.lang=LANG==='zh'?'zh-CN':'en';
+  document.querySelectorAll('.seg button[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===LANG)));
+  document.getElementById('brandSub').textContent=T().sub;
+  document.getElementById('navNews').textContent=LANG==='zh'?'新闻':'News';
+  const s=document.getElementById('search');s.placeholder=T().search;s.setAttribute('aria-label',T().search);
+  menuBtn.setAttribute('aria-label',LANG==='zh'?'目录':'Contents');
+  applyTheme();renderTree();
+  const r=route();
+  if(byId[r])renderConcept(byId[r]);else if(r==='glossary')renderGlossary();else renderOverview();
+  const name=byId[r]?byId[r][LANG].name:(r==='glossary'?T().glossary:(LANG==='zh'?'机器人基础模型':'Robot Foundation Models'));
+  document.title=`${name} · RoboHot`;
+}
+window.addEventListener('hashchange',()=>{selected=null;renderAll();window.scrollTo(0,0);document.getElementById('main').focus({preventScroll:true})});
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const r=route();const box=document.getElementById('gbox');if(!box)return;if(byId[r])conceptGraph(box,r);else if(r!=='glossary')overviewGraph(box)},150)});
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+# 方案 B：一台服务器上跑 RSSHub + 爬虫 + 网页
+# 用法：cp .env.example .env，填好密钥后 docker compose up -d
+services:
+  rsshub:
+    image: diygod/rsshub:latest
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      CACHE_EXPIRE: 600
+      # 订阅 X 账号时需要：TWITTER_AUTH_TOKEN: ${TWITTER_AUTH_TOKEN}
+    ports:
+      - "127.0.0.1:1200:1200"
+
+  crawler:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      RSSHUB_BASE: http://rsshub:1200
+    volumes:
+      - ./data:/app/data
+      - ./site:/app/site
+    depends_on: [rsshub]
+
+  web:
+    image: nginx:alpine
+    restart: unless-stopped
+    volumes:
+      - ./site/public:/usr/share/nginx/html:ro
+    ports:
+      - "8080:80"

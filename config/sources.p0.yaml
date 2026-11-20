@@ -1,0 +1,10 @@
+# P0 小规模试跑：5 个信源，覆盖五个类别与中英文，用来检查初筛与摘要质量。
+# 用法：python run.py all --config config/sources.p0.yaml --db data/p0.db
+# 关键词沿用 config/sources.yaml；信源条目从那里原样复制。
+
+sources:
+  - {name: The Robot Report, type: rss, lane: robotics, url: "https://www.therobotreport.com/feed/", lang: en, weight: 1.1}
+  - {name: Humanoids Daily, type: rss, lane: robotics, url: "https://www.humanoidsdaily.com/feed.xml", lang: en, weight: 1.2}
+  - {name: Hugging Face Daily Papers, type: hf_papers, lane: robotics, url: "https://huggingface.co/api/daily_papers", lang: en, weight: 1.0, filter: true}
+  - {name: CNBC Technology, type: rss, lane: tech, url: "https://www.cnbc.com/id/19854910/device/rss/rss.html", lang: en, weight: 1.1, max_items: 30}
+  - {name: 36氪, type: rss, lane: tech, url: "https://www.36kr.com/feed", lang: zh, weight: 1.0, max_items: 40}

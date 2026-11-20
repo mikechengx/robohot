@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RoboHot 机器人热点</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F5F2; --surface:#FFFFFF; --ink:#1D242B; --muted:#5C6670; --faint:#8A939B;
+  --line:#DCE0DB; --soft:#E9ECE7; --accent:#F2B705; --accent-ink:#7A5B00; --accent-wash:#FDF3CF;
+  --society:#B0407A; --industry:#3762C9; --capital:#0F8577; --academic:#7A5B00; --tech:#4A5560;
+  --header-h:56px; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14181B; --surface:#1B2024; --ink:#E6EAE7; --muted:#A1AAB1; --faint:#7A848C;
+    --line:#2D343A; --soft:#232A2F; --accent:#F5C22B; --accent-ink:#F5C22B; --accent-wash:#3A3216;
+    --society:#E07AAE; --industry:#7C9CF0; --capital:#3DBBA9; --academic:#F5C22B; --tech:#B7C0C7; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14181B; --surface:#1B2024; --ink:#E6EAE7; --muted:#A1AAB1; --faint:#7A848C;
+  --line:#2D343A; --soft:#232A2F; --accent:#F5C22B; --accent-ink:#F5C22B; --accent-wash:#3A3216;
+  --society:#E07AAE; --industry:#7C9CF0; --capital:#3DBBA9; --academic:#F5C22B; --tech:#B7C0C7; color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--header-h) + 12px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans","Noto Sans SC",system-ui,sans-serif;font-size:16px;line-height:1.65}
+html[lang="zh-CN"] body{font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei","IBM Plex Sans",system-ui,sans-serif}
+.en-inline,.brand,.seg button,.num{font-family:"IBM Plex Sans",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;height:var(--header-h);display:flex;align-items:center;gap:14px;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:600}
+.brand-mark{width:14px;height:14px;background:var(--accent);border-radius:3px;box-shadow:inset 0 0 0 2px var(--ink)}
+.topnav{display:flex;gap:2px;margin-left:8px}
+.topnav a{text-decoration:none;font-size:15px;padding:6px 10px;border-radius:6px;color:var(--muted)}
+.topnav a[aria-current="page"]{color:var(--ink);background:var(--accent-wash);box-shadow:inset 0 -2px 0 var(--accent)}
+.topnav a:hover{color:var(--ink)}
+.spacer{flex:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-shrink:0}
+.seg button{background:none;border:0;padding:4px 12px;font-size:14px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.iconbtn{background:none;border:1px solid var(--line);border-radius:8px;height:32px;min-width:32px;padding:0 8px;cursor:pointer;color:var(--muted);display:inline-flex;align-items:center;justify-content:center}
+
+.wrap{max-width:1200px;margin:0 auto;padding:28px 28px 80px}
+.en-inline{color:var(--faint);font-size:.8em;margin-left:.35em;font-weight:400}
+
+/* hero: four lenses */
+.hero-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.hero-head h1{font-size:clamp(24px,3.2vw,32px);margin:0;letter-spacing:-.02em;line-height:1.25}
+.updated{font-size:13px;color:var(--muted)}
+.lenses{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;border:1px solid var(--line);border-radius:12px;background:var(--line);overflow:hidden}
+.lens{padding:16px 16px 18px;border:0;text-align:left;background:var(--surface);cursor:pointer;display:flex;flex-direction:column;gap:6px;position:relative}
+.lens::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c)}
+.lens[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 7%,var(--surface))}
+.lens:hover{background:color-mix(in srgb,var(--c) 5%,var(--surface))}
+.lens-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lens-name{font-weight:700;font-size:17px}
+.lens-count{font-size:13px;color:var(--muted);white-space:nowrap}
+.lens-count b{font-size:20px;color:var(--ink);font-weight:600;margin-right:2px}
+.lens-text{font-size:14px;line-height:1.6;color:var(--ink)}
+
+/* layout */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:36px;margin-top:28px;align-items:start}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:14px;cursor:pointer;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.tab[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);font-weight:500}
+.tab i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.search{flex:1;min-width:160px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--muted);cursor:pointer}
+.chk input{accent-color:var(--ink)}
+
+.day{margin-top:26px}
+.day-h{display:flex;align-items:baseline;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line);position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--header-h));background:var(--bg);z-index:5;padding-top:8px}
+.day-h h2{font-size:16px;margin:0}
+.day-h span{font-size:13px;color:var(--muted)}
+.card{padding:18px 0;border-bottom:1px solid var(--line)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:var(--muted)}
+.cat{display:inline-flex;align-items:center;gap:6px;font-weight:500;color:var(--ink)}
+.cat i{width:8px;height:8px;border-radius:2px}
+.score{margin-left:auto;font-size:13px;color:var(--muted)}
+.score b{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:15px;color:var(--ink);margin-left:3px}
+.score.hi b{background:var(--accent-wash);box-shadow:inset 0 -2px 0 var(--accent);padding:0 4px;border-radius:3px}
+.fp{border:1px solid var(--ink);border-radius:4px;padding:0 5px;font-size:12px;color:var(--ink)}
+.card h3{font-size:18px;line-height:1.45;margin:8px 0 6px;font-weight:600}
+.card h3 a{text-decoration:none}
+.card h3 a:hover{text-decoration:underline;text-underline-offset:3px}
+.card p{margin:0 0 8px}
+.card.has-img{display:grid;grid-template-columns:minmax(0,1fr) 168px;column-gap:18px}
+.card.has-img>.body{min-width:0}
+.thumb{display:block;width:168px;aspect-ratio:16/10;margin-top:28px;border-radius:6px;overflow:hidden;background:var(--line)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.orig{font-size:13px;color:var(--muted);margin:-2px 0 8px;line-height:1.4}
+.mt{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 4px;margin-left:6px;vertical-align:2px;font-weight:400}
+.reason{font-size:14px;color:var(--muted)}
+.reason b{color:var(--ink);font-weight:500;margin-right:6px}
+.foot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;color:var(--muted)}
+.tag{background:var(--soft);border-radius:4px;padding:1px 7px;color:var(--muted)}
+.more{background:none;border:0;padding:0;cursor:pointer;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-size:13px}
+.srcs{list-style:none;margin:8px 0 0;padding:8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:8px;font-size:14px}
+.srcs li{padding:3px 0}
+.srcs a{text-decoration:none}
+.srcs a:hover{text-decoration:underline}
+.empty{padding:40px 0;color:var(--muted)}
+
+/* rail */
+.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--header-h) + 20px);display:flex;flex-direction:column;gap:20px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.panel h2{font-size:16px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+.panel h2 small{font-size:12px;color:var(--muted);font-weight:400}
+ol.hot{list-style:none;margin:0;padding:0;counter-reset:h}
+ol.hot li{counter-increment:h;display:grid;grid-template-columns:22px 1fr;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+ol.hot li:first-child{border-top:0}
+ol.hot li::before{content:counter(h);font-weight:700;font-family:"IBM Plex Sans",sans-serif;color:var(--faint)}
+ol.hot li:nth-child(-n+3)::before{color:var(--ink)}
+ol.hot a{text-decoration:none;font-size:14px;line-height:1.5;display:block}
+ol.hot a:hover{text-decoration:underline}
+.hot-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.bars{display:grid;gap:8px;font-size:13px}
+.bar{display:grid;grid-template-columns:64px 1fr 28px;gap:8px;align-items:center}
+.bar span:last-child{text-align:right;color:var(--muted)}
+.track{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:4px}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 0}
+.kl{display:block;text-decoration:none;font-size:14px;padding:6px 0}
+.kl:hover{text-decoration:underline}
+
+@media (max-width: 1180px){
+  .lenses{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width: 1020px){
+  .cols{grid-template-columns:1fr}
+  .rail{position:static;order:-1;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .rail .panel.src,.rail .panel.know{display:none}
+}
+@media (max-width: 760px){
+  .lenses{grid-template-columns:1fr 1fr}
+  .lens:last-child{grid-column:1 / -1}
+  .rail{grid-template-columns:1fr}
+  .rail .panel.mix{display:none}
+  ol.hot li:nth-child(n+6){display:none}
+}
+@media (max-width: 560px){
+  .top{padding:0 12px;gap:8px}
+  .topnav a{padding:6px 8px}
+  .wrap{padding:20px 14px 64px}
+  .lens{padding:14px}
+  .lens-text{font-size:13px}
+  .card h3{font-size:17px}
+  .card.has-img{grid-template-columns:minmax(0,1fr) 96px;column-gap:12px}
+  .thumb{width:96px;aspect-ratio:1;margin-top:30px}
+  .score{margin-left:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#all"><span class="brand-mark" aria-hidden="true"></span>RoboHot</a>
+  <nav class="topnav">
+    <a href="#all" aria-current="page" id="navNews"></a>
+    <a href="knowledge.html" id="navKnow"></a>
+  </nav>
+  <span class="spacer"></span>
+  <div class="seg" role="group" aria-label="Language">
+    <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+  <button class="iconbtn" id="themeBtn" type="button"></button>
+</header>
+
+<main class="wrap" id="main">
+  <section aria-labelledby="heroTitle">
+    <div class="hero-head"><h1 id="heroTitle"></h1><span class="updated" id="updated"></span></div>
+    <div class="lenses" id="lenses"></div>
+  </section>
+  <div class="cols">
+    <section aria-label="Feed">
+      <div class="toolbar">
+        <div class="tabs" id="tabs"></div>
+      </div>
+      <div class="toolbar">
+        <input class="search" id="q" type="search">
+        <label class="chk"><input type="checkbox" id="fpOnly"><span id="fpLabel"></span></label>
+        <label class="chk"><input type="checkbox" id="pickOnly"><span id="pickLabel"></span></label>
+      </div>
+      <div id="feed"></div>
+    </section>
+    <aside class="rail">
+      <div class="panel"><h2><span id="hotTitle"></span><small id="hotSub"></small></h2><ol class="hot" id="hot"></ol></div>
+      <div class="panel mix"><h2><span id="mixTitle"></span><small id="mixSub"></small></h2><div class="bars" id="bars"></div></div>
+      <div class="panel know"><h2><span id="knowTitle"></span></h2><div id="know"></div></div>
+      <div class="panel src"><h2><span id="aboutTitle"></span></h2><p class="note" id="about"></p></div>
+    </aside>
+  </div>
+</main>
+
+<script id="rh-data" type="application/json">/*RH_DATA*/</script>
+<script>
+const DATA=JSON.parse(document.getElementById('rh-data').textContent);
+const KNOW='knowledge.html';
+const CATS=[
+ {id:'society',zh:'社会看点',en:'Society'},
+ {id:'industry',zh:'行业看点',en:'Industry'},
+ {id:'capital',zh:'资本',en:'Capital'},
+ {id:'academic',zh:'学术',en:'Research'},
+ {id:'tech',zh:'科技热点',en:'Tech'}
+];
+const UI={
+ zh:{news:'新闻',know:'知识',hero:'本周机器人生态与科技热点',updated:'数据更新于',items:'条',all:'全部',search:'搜索标题、摘要、公司',fp:'只看一手信源',pick:'只看精选（评分 70+）',
+  hot:'当前热点',hotSub:'按热度，机器人优先',heat:'热度',mix:'本期构成',mixSub:'按看点',score:'AI 评分',firstParty:'一手',reason:'推荐理由',
+  moreSrc:n=>`另外 ${n} 家也报道了`,hideSrc:'收起来源',source:'来源',srcCount:'个来源',empty:'没有符合条件的资讯。试试清空搜索或取消筛选。',
+  knowTitle:'延伸阅读：知识栏',aboutTitle:'关于数据',
+  about:'由 RoboHot 爬虫从官方博客、开源仓库、arXiv、社区热榜与中英文主流科技媒体抓取，AI 聚合同一事件、写中英文摘要并打分。只展示摘要与原文链接；厂商自称的成绩会注明。热度综合 AI 评分、报道来源数、社区热度（Hacker News、Reddit、Hugging Face 点赞、GitHub 星标）和时效。',
+  week:['星期日','星期一','星期二','星期三','星期四','星期五','星期六'],theme:{auto:'外观：跟随系统',light:'外观：浅色',dark:'外观：深色'}},
+ en:{news:'News',know:'Knowledge',hero:'Robotics ecosystem and tech headlines this week',updated:'Updated',items:'items',all:'All',search:'Search titles, summaries, companies',fp:'First-party sources only',pick:'Top picks only (70+)',
+  hot:'Trending',hotSub:'by heat, robotics first',heat:'Heat',mix:'This edition',mixSub:'by lens',score:'AI score',firstParty:'First-party',reason:'Why read',
+  moreSrc:n=>`${n} more outlet${n>1?'s':''} covered this`,hideSrc:'Hide sources',source:'Source',srcCount:'sources',empty:'Nothing matches. Clear the search or turn off a filter.',
+  knowTitle:'Go deeper: knowledge base',aboutTitle:'About the data',
+  about:'Collected by the RoboHot crawler from company blogs, open-source repos, arXiv, community rankings and mainstream Chinese and English tech media. AI groups coverage of the same event, writes bilingual summaries and scores each item. Only summaries and links to originals are shown; company-reported results are labeled. Heat combines the AI score, number of outlets, community engagement (Hacker News, Reddit, Hugging Face upvotes, GitHub stars) and recency.',
+  week:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],theme:{auto:'Theme: system',light:'Theme: light',dark:'Theme: dark'}}
+};
+const TAG_EN={"政策": "Policy", "标准": "Standards", "舆论": "Public opinion", "安全": "Safety", "认证": "Certification", "军事": "Military", "伦理": "Ethics", "国家战略": "National strategy", "日本": "Japan", "数据": "Data", "国家项目": "National program", "赛事": "Events", "大众": "Public", "量产": "Mass production", "发布会": "Launch event", "公司治理": "Governance", "新品": "New product", "三星": "Samsung", "活动": "Events", "观点": "Opinion", "家庭": "Home", "物流": "Logistics", "落地": "Deployment", "新玩家": "New entrant", "制造": "Manufacturing", "工厂": "Factory", "订单": "Orders", "供应链": "Supply chain", "台湾": "Taiwan", "中国": "China", "产品": "Product", "上市": "IPO", "美国": "US", "融资": "Funding", "欧洲": "Europe", "零部件": "Components", "研报": "Analyst note", "上市公司": "Listed companies", "A股": "China A-shares", "风险": "Risk", "种子轮": "Seed", "模型": "Model", "世界动作模型": "World action model", "会议": "Conference", "仿真": "Simulation", "开源": "Open source", "运动控制": "Motion control", "研究方法": "Research methods", "数据采集": "Data collection", "灵巧手": "Dexterous hand", "硬件": "Hardware", "基准": "Benchmark", "策略": "Policy learning", "论文": "Paper", "并购": "M&A", "财报": "Earnings", "就业": "Jobs", "大模型": "Frontier models", "芯片": "Chips", "出口管制": "Export controls", "智能体": "Agents", "人事": "Leadership", "世界模型": "World model"};
+const tagL=t=>LANG==='en'&&TAG_EN[t]?TAG_EN[t]:t;
+const KNOW_LINKS=[
+ {zh:'M3 视觉-语言-动作模型',en:'M3 Vision-Language-Action Models',h:'#vla'},
+ {zh:'M3 世界动作模型',en:'M3 World Action Models',h:'#wam'},
+ {zh:'M3 仿真基准与真机评测',en:'M3 Benchmarks and real-world evaluation',h:'#sim-benchmark'},
+ {zh:'术语表（中英对照）',en:'Glossary (Chinese–English)',h:'#glossary'}
+];
+let LANG='zh',THEME='auto',CAT='all',open=new Set();
+try{LANG=localStorage.getItem('rh-lang')||'zh';THEME=localStorage.getItem('rh-theme')||'auto'}catch(e){}
+if(!UI[LANG])LANG='zh';
+const T=()=>UI[LANG];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const L=o=>o?(o[LANG]||o.zh||o.en||''):'';
+const catOf=id=>CATS.find(c=>c.id===id)||CATS[1];
+const latest=DATA.items.reduce((m,i)=>i.date>m?i.date:m,'0000');
+function heat(i){if(typeof i.heat==='number')return i.heat;const age=(Date.parse(latest)-Date.parse(i.date))/864e5;return Math.round((i.score||0)*10+(i.sources||[]).length*150+Math.log1p(i.eng||0)*60+Math.max(0,7-age)*60)}
+DATA.items.forEach(i=>i.heat=heat(i));
+
+function applyTheme(){
+  if(THEME==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',THEME);
+  const b=document.getElementById('themeBtn');
+  b.innerHTML=`<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="${THEME==='dark'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.6"/>${THEME==='auto'?'<path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/>':''}</svg>`;
+  b.setAttribute('aria-label',T().theme[THEME]);b.title=T().theme[THEME];
+}
+document.getElementById('themeBtn').onclick=()=>{THEME={auto:'light',light:'dark',dark:'auto'}[THEME];try{localStorage.setItem('rh-theme',THEME)}catch(e){};applyTheme()};
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{LANG=b.dataset.lang;try{localStorage.setItem('rh-lang',LANG)}catch(e){};renderAll()});
+['q','fpOnly','pickOnly'].forEach(id=>document.getElementById(id).addEventListener('input',renderFeed));
+
+function readHash(){const h=(location.hash||'').slice(1);CAT=CATS.some(c=>c.id===h)?h:'all'}
+function setCat(c){if(c===CAT)c='all';history.replaceState(null,'',c==='all'?'#all':'#'+c);CAT=c;renderLenses();renderTabs();renderFeed()}
+
+function fmtDate(d){const t=new Date(d+'T00:00:00');return LANG==='zh'?`${t.getMonth()+1}月${t.getDate()}日 ${T().week[t.getDay()]}`:`${T().week[t.getDay()]}, ${t.toLocaleDateString('en-US',{month:'short',day:'numeric'})}`}
+function fmtUpdated(){const d=new Date(DATA.updated);return isNaN(d)?DATA.updated:d.toLocaleString(LANG==='zh'?'zh-CN':'en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}
+
+function renderLenses(){
+  document.getElementById('lenses').innerHTML=CATS.map(c=>{const n=DATA.items.filter(i=>i.cat===c.id).length;
+    return `<button type="button" class="lens" style="--c:var(--${c.id})" data-c="${c.id}" aria-pressed="${CAT===c.id}">
+      <span class="lens-top"><span class="lens-name">${esc(LANG==='zh'?c.zh:c.en)}${LANG==='zh'?`<span class="en-inline">${c.en}</span>`:''}</span><span class="lens-count"><b class="num">${n}</b>${T().items}</span></span>
+      <span class="lens-text">${esc(L(DATA.highlights[c.id]))}</span></button>`}).join('');
+  document.querySelectorAll('.lens').forEach(b=>b.onclick=()=>setCat(b.dataset.c));
+}
+function renderTabs(){
+  const tabs=[{id:'all',zh:T().all,en:T().all},...CATS];
+  document.getElementById('tabs').innerHTML=tabs.map(c=>`<button type="button" class="tab" data-c="${c.id}" aria-pressed="${CAT===c.id}">${c.id!=='all'?`<i style="background:var(--${c.id})"></i>`:''}${esc(LANG==='zh'?c.zh:c.en)}</button>`).join('');
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setCat(b.dataset.c==='all'?'all':b.dataset.c));
+}
+function card(i){
+  const c=catOf(i.cat),src=i.sources||[],first=src[0]||{};const isOpen=open.has(i.id);
+  const showOrig=LANG==='zh'&&i.orig&&i.orig!==L(i.title);
+  return `<article class="card${i.image?' has-img':''}" id="n-${i.id}"><div class="body">
+   <div class="meta"><span class="cat"><i style="background:var(--${c.id})"></i>${esc(LANG==='zh'?c.zh:c.en)}</span><span>${esc(first.name||'')}</span>${i.first_party?`<span class="fp">${T().firstParty}</span>`:''}
+     <span class="score${i.score>=80?' hi':''}">${i.mode==='rules'?(LANG==='zh'?'评分':'Score'):T().score}<b>${i.score}</b></span></div>
+   <h3><a href="${esc(first.url||'#')}" target="_blank" rel="noopener">${esc(L(i.title))}</a>${LANG==='zh'&&i.translated?'<span class="mt" title="免费机器翻译，可能有误">机翻</span>':''}</h3>
+   ${showOrig?`<p class="orig" lang="en">${esc(i.orig)}</p>`:''}
+   ${L(i.summary)?`<p>${esc(L(i.summary))}</p>`:''}
+   ${L(i.reason)?`<p class="reason"><b>${T().reason}</b>${esc(L(i.reason))}</p>`:''}
+   <div class="foot">${(i.tags||[]).map(t=>`<span class="tag">${esc(tagL(t))}</span>`).join('')}
+     ${src.length>1?`<button type="button" class="more" data-id="${i.id}" aria-expanded="${isOpen}">${isOpen?T().hideSrc:T().moreSrc(src.length-1)}</button>`:''}
+     <span class="num">${T().heat} ${i.heat.toLocaleString()}</span></div>
+   ${isOpen?`<ul class="srcs">${src.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></li>`).join('')}</ul>`:''}
+  </div>${i.image?`<a class="thumb" href="${esc(first.url||'#')}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${esc(i.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="const a=this.closest('.card');a.classList.remove('has-img');this.parentNode.remove()"></a>`:''}
+  </article>`;
+}
+function renderFeed(){
+  const q=document.getElementById('q').value.trim().toLowerCase();
+  const fp=document.getElementById('fpOnly').checked,pick=document.getElementById('pickOnly').checked;
+  const list=DATA.items.filter(i=>(CAT==='all'||i.cat===CAT)&&(!fp||i.first_party)&&(!pick||i.score>=70)&&
+    (!q||[i.title.zh,i.title.en,i.summary.zh,i.summary.en,(i.tags||[]).join(' '),(i.sources||[]).map(s=>s.name).join(' ')].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>a.date===b.date?b.score-a.score:(a.date<b.date?1:-1));
+  const days={};list.forEach(i=>(days[i.date]=days[i.date]||[]).push(i));
+  const html=Object.keys(days).sort().reverse().map(d=>`<section class="day"><div class="day-h"><h2>${fmtDate(d)}</h2><span>${days[d].length} ${T().items}</span></div>${days[d].map(card).join('')}</section>`).join('');
+  const feed=document.getElementById('feed');feed.innerHTML=html||`<p class="empty">${T().empty}</p>`;
+  feed.querySelectorAll('.more').forEach(b=>b.onclick=()=>{const id=b.dataset.id;open.has(id)?open.delete(id):open.add(id);renderFeed()});
+}
+function renderRail(){
+  const t=T();
+  document.getElementById('hotTitle').textContent=t.hot;document.getElementById('hotSub').textContent=t.hotSub;
+  // 机器人优先：前面放机器人四类，科技热点最多占末尾 2 位（机器人条目不足时由科技热点补满 8 条）
+  const byHeat=[...DATA.items].sort((a,b)=>b.heat-a.heat),HOT_N=8,TECH_MAX=2;
+  const rob=byHeat.filter(i=>i.cat!=='tech'),tech=byHeat.filter(i=>i.cat==='tech');
+  const robN=Math.max(HOT_N-Math.min(TECH_MAX,tech.length),HOT_N-tech.length);
+  const hotList=[...rob.slice(0,robN),...tech].slice(0,HOT_N);
+  document.getElementById('hot').innerHTML=hotList.map(i=>`<li><div><a href="#n-${i.id}" data-c="${i.cat}">${esc(L(i.title))}</a><div class="hot-meta">${esc(LANG==='zh'?catOf(i.cat).zh:catOf(i.cat).en)}　${t.heat} <span class="num">${i.heat.toLocaleString()}</span>　${(i.sources||[]).length} ${t.srcCount}</div></div></li>`).join('');
+  document.querySelectorAll('#hot a').forEach(a=>a.onclick=e=>{if(CAT!=='all'&&CAT!==a.dataset.c){CAT='all';history.replaceState(null,'','#all');renderLenses();renderTabs();renderFeed()}});
+  document.getElementById('mixTitle').textContent=t.mix;document.getElementById('mixSub').textContent=t.mixSub;
+  const total=DATA.items.length||1;
+  document.getElementById('bars').innerHTML=CATS.map(c=>{const n=DATA.items.filter(i=>i.cat===c.id).length;return `<div class="bar"><span>${esc(LANG==='zh'?c.zh:c.en)}</span><span class="track"><i style="width:${n/total*100}%;background:var(--${c.id})"></i></span><span class="num">${n}</span></div>`}).join('');
+  document.getElementById('knowTitle').textContent=t.knowTitle;
+  document.getElementById('know').innerHTML=KNOW_LINKS.map(k=>`<a class="kl" href="${KNOW}${k.h}">${esc(LANG==='zh'?k.zh:k.en)}</a>`).join('');
+  document.getElementById('aboutTitle').textContent=t.aboutTitle;document.getElementById('about').textContent=t.about;
+}
+function renderAll(){
+  const t=T();
+  document.documentElement.lang=LANG==='zh'?'zh-CN':'en';
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===LANG)));
+  document.getElementById('navNews').textContent=t.news;document.getElementById('navKnow').textContent=t.know;
+  document.getElementById('heroTitle').textContent=t.hero;
+  document.getElementById('updated').textContent=`${t.updated} ${fmtUpdated()}`;
+  const q=document.getElementById('q');q.placeholder=t.search;q.setAttribute('aria-label',t.search);
+  document.getElementById('fpLabel').textContent=t.fp;document.getElementById('pickLabel').textContent=t.pick;
+  document.title=LANG==='zh'?'RoboHot 机器人热点':'RoboHot Robotics News';
+  applyTheme();renderLenses();renderTabs();renderFeed();renderRail();
+}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='all'||CATS.some(c=>c.id===h)){readHash();renderLenses();renderTabs();renderFeed()}});
+readHash();renderAll();
+</script>
+</body>
+</html>

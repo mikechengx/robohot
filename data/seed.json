@@ -1,0 +1,1428 @@
+{
+ "updated": "2026-11-20T09:00+08:00",
+ "highlights": {
+  "society": {
+   "zh": "政策与舆论同时升温：工信部发布 5 项人形机器人标准，韩国启动人形安全认证；APEC 深圳机器人刷屏海外，军用人形也被提上日程。",
+   "en": "Policy and public attention both rise: China issues five humanoid standards, Korea starts safety certification, Shenzhen’s APEC robots go viral, and military humanoids enter the agenda."
+  },
+  "industry": {
+   "zh": "量产冲刺与新玩家：小鹏 IRON 冲刺年底量产，三星、华硕入局；Optimus 将在 12 月峰会亮相；物流和晶圆厂成为真实落地场景。",
+   "en": "Production pushes and new entrants: Xpeng’s IRON nears mass production, Samsung and ASUS join, Optimus heads to a December summit, and logistics and chip fabs become real deployments."
+  },
+  "capital": {
+   "zh": "钱仍在涌入但更挑剔：Agility 成为美国首家上市人形公司，Genesis AI、Agile Robots 各获 5 亿美元；国内资金转向零部件和有明确场景的公司。",
+   "en": "Money keeps flowing but gets pickier: Agility becomes the first US-listed humanoid firm, Genesis AI and Agile Robots each raise $500M, and Chinese capital shifts to components and clear use cases."
+  },
+  "academic": {
+   "zh": "CoRL 落幕，世界动作模型成焦点：GR00T 2 发布，Isaac Lab 3.0 + Newton 提速；开源社区把人形动作追踪训练缩短到单卡几分钟。",
+   "en": "After CoRL, world action models take center stage: GR00T 2 launches, Isaac Lab 3.0 with Newton speeds up, and open source cuts humanoid tracker training to minutes on one GPU."
+  },
+  "tech": {
+   "zh": "Anthropic 上市首日大涨，OpenAI、Google 密集发布新模型，Genie 4 让可交互世界模型开放调用；美国收紧芯片出口，算力供应再受冲击。",
+   "en": "Anthropic jumps on its IPO debut, OpenAI and Google ship new models, Genie 4 opens interactive world models to developers, and tighter US chip exports squeeze compute supply."
+  }
+ },
+ "items": [
+  {
+   "id": "s1",
+   "cat": "society",
+   "date": "2026-11-18",
+   "tags": [
+    "政策",
+    "标准"
+   ],
+   "score": 82,
+   "first_party": true,
+   "title": {
+    "zh": "工信部发布 5 项人形机器人标准",
+    "en": "China’s MIIT issues five humanoid robot standards"
+   },
+   "summary": {
+    "zh": "工信部 2026 年第 30 号公告，由人形机器人与具身智能标准化技术委员会（MIIT/TC8）归口的 5 项标准正式实施，覆盖智能化能力评价、关键零部件和人形机器人训练三个方向。",
+    "en": "MIIT Notice No. 30 of 2026 puts five standards from its humanoid and embodied-AI committee (MIIT/TC8) into effect, covering intelligence evaluation, key components and humanoid training."
+   },
+   "reason": {
+    "zh": "训练与评测开始有国家标准可依，做数据、做评测的团队要第一时间对照。",
+    "en": "Training and evaluation now have national standards; data and evaluation teams should check them first."
+   },
+   "sources": [
+    {
+     "name": "新浪财经",
+     "url": "http://finance.sina.com.cn/tech/roll/2026-11-18/doc-inizensv4736169.shtml"
+    },
+    {
+     "name": "新浪机器人热点小时报",
+     "url": "https://k.sina.com.cn/article_7857201856_1d45362c001908vd72.html"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "cat": "society",
+   "date": "2026-11-18",
+   "tags": [
+    "APEC",
+    "舆论"
+   ],
+   "score": 78,
+   "first_party": false,
+   "title": {
+    "zh": "APEC 期间深圳机器人刷屏海外，151 台人形机器人共舞创吉尼斯纪录",
+    "en": "Shenzhen robots go viral abroad during APEC; 151 humanoids set dance record"
+   },
+   "summary": {
+    "zh": "APEC 领导人非正式会议在深圳举办期间，机器人跳舞、做咖啡、送冰淇淋的视频在 X 等海外平台大量传播；会前 151 台人形机器人同步起舞，创下新的吉尼斯世界纪录。",
+    "en": "During the APEC leaders’ meeting in Shenzhen, videos of robots dancing, making coffee and delivering ice cream spread widely on X; before the meeting, 151 humanoids danced in sync for a new Guinness record."
+   },
+   "reason": {
+    "zh": "一个观察海外舆论如何看待中国机器人产业的直观窗口。",
+    "en": "A direct look at how overseas audiences perceive China’s robotics industry."
+   },
+   "sources": [
+    {
+     "name": "新浪军事",
+     "url": "http://mil.news.sina.com.cn/2026-11-18/doc-inizesyr0824708.shtml"
+    },
+    {
+     "name": "封面新闻（经新浪）",
+     "url": "http://k.sina.com.cn/article_5953466437_162dab0450670biava.html"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "cat": "society",
+   "date": "2026-11-16",
+   "tags": [
+    "安全",
+    "认证"
+   ],
+   "score": 72,
+   "first_party": false,
+   "title": {
+    "zh": "LG 与韩国机器人产业振兴院合作做人形机器人安全认证",
+    "en": "LG partners with Korea’s robot certification agency on humanoid safety testing"
+   },
+   "summary": {
+    "zh": "LG 电子与 KIRIA 签约，让 CLOiD 进行试点安全认证，并为韩国首个人形机器人安全认证中心（大邱）搭建评估体系。",
+    "en": "LG Electronics and KIRIA will run CLOiD through a pilot safety certification and build the evaluation system for Korea’s first humanoid safety certification centre in Daegu."
+   },
+   "reason": {
+    "zh": "人形机器人进入公共与家庭场景前，安全认证正在成为新门槛。",
+    "en": "Safety certification is becoming a gate before humanoids enter public and home settings."
+   },
+   "sources": [
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/news/lg-kiria-humanoid-safety-certification-mou"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "cat": "society",
+   "date": "2026-11-18",
+   "tags": [
+    "军事",
+    "伦理"
+   ],
+   "score": 70,
+   "first_party": false,
+   "title": {
+    "zh": "莱茵金属 CEO：军用人形机器人原型或 15–18 个月内推出",
+    "en": "Rheinmetall CEO: military humanoid prototypes could arrive in 15–18 months"
+   },
+   "summary": {
+    "zh": "莱茵金属首席执行官 Papperger 在 11 月 16 日接受 RTL 采访时表示，公司正在研发军用人形机器人，原型可能在 15 到 18 个月内推出，具体用途尚未说明。",
+    "en": "Rheinmetall CEO Armin Papperger told RTL on 16 November that the company is developing humanoids for the military, with prototypes possibly within 15 to 18 months; intended roles remain unclear."
+   },
+   "reason": {
+    "zh": "欧洲军工巨头公开入局，人形机器人的军事用途将引发更多伦理讨论。",
+    "en": "A major European defence firm entering the field will sharpen the ethics debate over military humanoids."
+   },
+   "sources": [
+    {
+     "name": "Defence Industry Europe",
+     "url": "https://defence-industry.eu/rheinmetall-ceo-says-humanoid-robot-prototypes-for-military-use-could-be-ready-in-15-to-18-months-as-development-proceeds/"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "cat": "society",
+   "date": "2026-11-13",
+   "tags": [
+    "国家战略",
+    "日本"
+   ],
+   "score": 74,
+   "first_party": false,
+   "title": {
+    "zh": "Andy Rubin 的 Genki Robotics 在日本首相会议上首次展示人形机器人",
+    "en": "Andy Rubin’s Genki Robotics debuts its humanoid at Japan PM’s physical AI meeting"
+   },
+   "summary": {
+    "zh": "Android 之父创立的东京初创公司 Genki Robotics 在高市早苗首相主持的物理 AI 会议上首次亮相人形机器人，该机三天前才第一次行走；公司计划打造基于日本硬件的开放平台。",
+    "en": "Genki Robotics, the Tokyo startup founded by Android creator Andy Rubin, showed its humanoid for the first time at Prime Minister Sanae Takaichi’s physical AI meeting, three days after it first walked; it plans an open platform built on Japanese hardware."
+   },
+   "reason": {
+    "zh": "日本正在把物理 AI 上升为国家议题，值得关注后续政策。",
+    "en": "Japan is elevating physical AI to a national agenda; watch for follow-up policy."
+   },
+   "sources": [
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/news/genki-robotics-humanoid-debut-takaichi-kantei"
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "cat": "society",
+   "date": "2026-11-04",
+   "tags": [
+    "数据",
+    "国家项目"
+   ],
+   "score": 66,
+   "first_party": false,
+   "title": {
+    "zh": "韩国首个人形机器人数据工厂启用，12 台机器人采集训练数据",
+    "en": "South Korea opens its first humanoid robot data factory with 12 robots"
+   },
+   "summary": {
+    "zh": "韩国机械研究院（KIMM）与电子通信研究院（ETRI）于 11 月 3 日启用 12 台机器人的设施，为人形机器人 AI 生成训练数据，属于韩国 K-Moonshot 计划的一部分。",
+    "en": "KIMM and ETRI opened a 12-robot facility on 3 November to generate humanoid AI training data, part of Korea’s K-Moonshot push."
+   },
+   "reason": {
+    "zh": "各国开始以国家队方式补齐机器人数据短板。",
+    "en": "Countries are now building national-level robot data capacity."
+   },
+   "sources": [
+    {
+     "name": "The Robotics Media",
+     "url": "https://theroboticsmedia.com/robotics-news/this-week"
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "cat": "society",
+   "date": "2026-11-18",
+   "tags": [
+    "赛事",
+    "大众"
+   ],
+   "score": 52,
+   "first_party": false,
+   "title": {
+    "zh": "人形机器人将首次亮相米兰半程马拉松",
+    "en": "A humanoid will appear at the Milan Half Marathon for the first time"
+   },
+   "summary": {
+    "zh": "11 月 22 日的米兰半程马拉松有 2 万名跑者报名，荣耀 Robot D1 Flash 将跑 1.5 公里展示路线，另一款 A1 Vita Boy 在起终点区亮相。",
+    "en": "At the 22 November Milan Half Marathon with 20,000 registered runners, the HONOR Robot D1 Flash will run a 1.5 km demonstration route, with the A1 Vita Boy at the start and finish area."
+   },
+   "reason": {
+    "zh": "人形机器人正从展会走向大众体育活动。",
+    "en": "Humanoids are moving from trade shows into mass public events."
+   },
+   "sources": [
+    {
+     "name": "Italien.news",
+     "url": "https://italien.news/en/sport/running/humanoid-robot-milan-half-marathon-2026/"
+    }
+   ]
+  },
+  {
+   "id": "i1",
+   "cat": "industry",
+   "date": "2026-11-19",
+   "tags": [
+    "量产",
+    "发布会"
+   ],
+   "score": 86,
+   "first_party": true,
+   "title": {
+    "zh": "小鹏科技日定档 11 月 25 日，IRON 人形机器人冲刺年底量产",
+    "en": "Xpeng sets AI Day for Nov 25 as IRON humanoid nears mass production"
+   },
+   "summary": {
+    "zh": "小鹏将在广州举办“Origin 原点”科技日，IRON 将与观众现场互动。何小鹏称量产有望在今年底或明年 1 月开始，明年二季度交付；小鹏机器人业务还披露完成超 9 亿美元首轮融资、投后估值超 63 亿美元。",
+    "en": "Xpeng will hold its “Origin” AI Day in Guangzhou with IRON interacting live with the audience. He Xiaopeng expects mass production to start at year-end or in January, with deliveries from Q2 next year; the robotics unit also disclosed a first round of over $900 million at a post-money valuation above $6.3 billion."
+   },
+   "reason": {
+    "zh": "车企造人形的进度标杆，发布会后可对照承诺看兑现。",
+    "en": "A benchmark for automakers building humanoids; compare promises against delivery after the event."
+   },
+   "sources": [
+    {
+     "name": "CnEVPost",
+     "url": "https://cnevpost.com/2026/11/19/xpeng-to-hold-2026-ai-day-nov-25"
+    },
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/news/xpeng-ai-day-2026-november-25-guangzhou"
+    },
+    {
+     "name": "新浪微博",
+     "url": "https://www.sina.cn/weibo/detail/5366923867196872.html"
+    }
+   ]
+  },
+  {
+   "id": "i2",
+   "cat": "industry",
+   "date": "2026-11-12",
+   "tags": [
+    "公司治理",
+    "NVIDIA"
+   ],
+   "score": 84,
+   "first_party": false,
+   "title": {
+    "zh": "黄仁勋辞任 NVIDIA CEO，CFO Colette Kress 任临时 CEO",
+    "en": "Jensen Huang resigns as NVIDIA CEO; CFO Colette Kress steps in"
+   },
+   "summary": {
+    "zh": "黄仁勋于上周离任，董事会表示包括机器人业务在内的产品路线图不受影响。机器人行业大量依赖 NVIDIA 的 Jetson 芯片和 Isaac 平台。",
+    "en": "Huang has left NVIDIA; the board says its product roadmap, including robotics, continues without interruption. Much of the robot industry relies on NVIDIA’s Jetson chips and Isaac platform."
+   },
+   "reason": {
+    "zh": "机器人产业最关键的算力与仿真供应商换帅，影响值得持续观察。",
+    "en": "Leadership change at the robot industry’s key compute and simulation supplier is worth watching closely."
+   },
+   "sources": [
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/news/jensen-huang-resigns-nvidia-ceo-colette-kress-interim"
+    },
+    {
+     "name": "AIHOT",
+     "url": "https://aihot.news/"
+    }
+   ]
+  },
+  {
+   "id": "i3",
+   "cat": "industry",
+   "date": "2026-11-18",
+   "tags": [
+    "新品",
+    "三星"
+   ],
+   "score": 74,
+   "first_party": false,
+   "title": {
+    "zh": "消息称三星将在 CES 2027 发布两款人形机器人",
+    "en": "Samsung reportedly plans two humanoids for CES 2027"
+   },
+   "summary": {
+    "zh": "据韩媒报道，三星计划发布入门款 HR（Human Reference）和高端款 HE（Humanoid Extreme），配备五指手，采用模拟肌腱的缆线驱动。",
+    "en": "Korean media report Samsung will show an entry model, HR (Human Reference), and a high-end HE (Humanoid Extreme), both with five-finger hands driven by tendon-like cables."
+   },
+   "reason": {
+    "zh": "消费电子巨头入局，家用人形的竞争将提速。",
+    "en": "A consumer-electronics giant entering will speed up the race for home humanoids."
+   },
+   "sources": [
+    {
+     "name": "IT之家（经新浪）",
+     "url": "http://k.sina.com.cn/article_5953189932_162d6782c067054l76.html"
+    }
+   ]
+  },
+  {
+   "id": "i4",
+   "cat": "industry",
+   "date": "2026-11-18",
+   "tags": [
+    "Optimus",
+    "活动"
+   ],
+   "score": 80,
+   "first_party": false,
+   "title": {
+    "zh": "Optimus 确认亮相 12 月人形机器人峰会，马斯克称 1–2 个月内发布“真实”演示",
+    "en": "Optimus confirmed for December summit; Musk promises an “authentic” demo within two months"
+   },
+   "summary": {
+    "zh": "硅谷人形机器人峰会（12 月 1–2 日，圣马特奥）确认与特斯拉合作，但未确认预订开放。马斯克在采访中称，将在一到两个月内发布未经剪辑的 Optimus 日常交互视频。",
+    "en": "Humanoids Summit Silicon Valley (1–2 December, San Mateo) confirmed Tesla as a partner but not reservations. Musk said an unedited video of Optimus in everyday interaction is coming within one to two months."
+   },
+   "reason": {
+    "zh": "“真实演示”能否兑现，是检验 Optimus 进度的关键节点。",
+    "en": "Whether the “authentic” demo materializes is a key test of Optimus progress."
+   },
+   "sources": [
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/news/humanoids-summit-2026-tesla-optimus-partnership-san-mateo"
+    },
+    {
+     "name": "BASENOR",
+     "url": "https://basenor.com/blogs/news/tesla-optimus-demo-coming-in-1-2-months-what-musk-said"
+    },
+    {
+     "name": "Longbridge",
+     "url": "https://longbridge.com/en/news/306048463"
+    }
+   ]
+  },
+  {
+   "id": "i5",
+   "cat": "industry",
+   "date": "2026-11-17",
+   "tags": [
+    "观点",
+    "家庭"
+   ],
+   "score": 74,
+   "first_party": false,
+   "title": {
+    "zh": "Brett Adcock：希望半年内让 Figure 机器人能在任何家庭工作",
+    "en": "Brett Adcock hopes Figure robots can work in any home within six months"
+   },
+   "summary": {
+    "zh": "Figure 创始人在访谈中谈到 Helix 3，并给出“六个月内进入任意家庭”的目标。",
+    "en": "Figure’s founder discussed Helix 3 in an interview and set a goal of working in any home within six months."
+   },
+   "reason": {
+    "zh": "这是对家用人形时间表最激进的公开表态之一，可作为日后对照。",
+    "en": "One of the most aggressive public timelines for home humanoids; useful to check against later."
+   },
+   "sources": [
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/news/brett-adcock-moonshots-helix-3-homes-six-months"
+    }
+   ]
+  },
+  {
+   "id": "i6",
+   "cat": "industry",
+   "date": "2026-11-19",
+   "tags": [
+    "物流",
+    "落地"
+   ],
+   "score": 70,
+   "first_party": true,
+   "title": {
+    "zh": "星动纪元亮相 APEC CEO 峰会，人形机器人已在 10 余个物流中心作业",
+    "en": "ROBOTERA showcases humanoids at APEC CEO Summit, now in 10+ logistics centers"
+   },
+   "summary": {
+    "zh": "星动纪元连续第二年受邀，现场由 M7 人形机器人演示包裹分拣；公司称已与中国邮政、顺丰合作，机器人在 10 多个物流中心运行。",
+    "en": "Invited for a second year, ROBOTERA ran live parcel sorting with its M7 humanoid; it says deployments with China Post and SF Express now span more than 10 logistics centers."
+   },
+   "reason": {
+    "zh": "物流分拣是当前最接近规模化的人形场景之一。",
+    "en": "Parcel sorting is one of the humanoid use cases closest to scale today."
+   },
+   "sources": [
+    {
+     "name": "PR Newswire（经 Manila Times）",
+     "url": "https://manilatimes.net/2026/11/19/tmt-newswire/pr-newswire/robotera-invited-to-apec-ceo-summit-for-second-consecutive-year-showcases-real-world-humanoid-robot-applications/2473935"
+    },
+    {
+     "name": "新浪机器人热点小时报",
+     "url": "https://k.sina.com.cn/article_7857201856_1d45362c001908vd72.html"
+    }
+   ]
+  },
+  {
+   "id": "i7",
+   "cat": "industry",
+   "date": "2026-11-18",
+   "tags": [
+    "观点",
+    "APEC"
+   ],
+   "score": 62,
+   "first_party": false,
+   "title": {
+    "zh": "王兴兴、王闯在 APEC 谈人形机器人：会干活才是真本事",
+    "en": "Unitree’s Wang Xingxing and AgiBot’s Wang Chuang at APEC: robots must do real work"
+   },
+   "summary": {
+    "zh": "宇树创始人王兴兴在 APEC 工商领导人峰会上称技术突破迎来临界点、机器人很快能进家干活；智元高级副总裁王闯表示会说话、会走路只是及格线，会干活才是真本事。",
+    "en": "At APEC, Unitree founder Wang Xingxing said technology is reaching a tipping point and robots will soon work in homes; AgiBot SVP Wang Chuang said talking and walking are only a pass mark, while doing real work is what counts."
+   },
+   "reason": {
+    "zh": "两家头部公司对“下一步”的共同判断：从展示走向干活。",
+    "en": "Two leading firms agree on the next step: from demos to useful work."
+   },
+   "sources": [
+    {
+     "name": "新浪财经",
+     "url": "http://finance.sina.com.cn/wm/2026-11-18/doc-inizensx6818017.shtml"
+    },
+    {
+     "name": "中国经营报（经新浪）",
+     "url": "http://finance.sina.com.cn/jjxw/2026-11-18/doc-inizenst0950468.shtml"
+    }
+   ]
+  },
+  {
+   "id": "i8",
+   "cat": "industry",
+   "date": "2026-11-13",
+   "tags": [
+    "新玩家",
+    "制造"
+   ],
+   "score": 70,
+   "first_party": true,
+   "title": {
+    "zh": "华硕发布首款人形机器人 Gallop，已在自家产线打包零件",
+    "en": "ASUS unveils Gallop, its first humanoid, already packing parts on its own line"
+   },
+   "summary": {
+    "zh": "双臂机器人 Gallop 基于 NVIDIA Jetson Thor，通过工人头戴相机视频学习；2027 年开始合作伙伴试点，计划 2028 年下半年上市。",
+    "en": "The two-armed Gallop runs on NVIDIA Jetson Thor and learns from head-camera footage of factory workers; partner pilots start in 2027 with a market launch targeted for the second half of 2028."
+   },
+   "reason": {
+    "zh": "又一家消费电子厂商入局，且直接用人类视频训练。",
+    "en": "Another electronics maker enters, training directly on human video."
+   },
+   "sources": [
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/news/asus-gallop-humanoid-robot-jetson-thor-2028"
+    }
+   ]
+  },
+  {
+   "id": "i9",
+   "cat": "industry",
+   "date": "2026-11-18",
+   "tags": [
+    "工厂",
+    "Atlas"
+   ],
+   "score": 70,
+   "first_party": false,
+   "title": {
+    "zh": "GlobalFoundries 成为首家测试波士顿动力 Atlas 的芯片制造商",
+    "en": "GlobalFoundries becomes the first chipmaker to test Boston Dynamics’ Atlas"
+   },
+   "summary": {
+    "zh": "晶圆代工厂 GlobalFoundries 作为早期用户，测试波士顿动力的 Spot 与 Atlas。",
+    "en": "Foundry GlobalFoundries joins as an early adopter testing Boston Dynamics’ Spot and Atlas."
+   },
+   "reason": {
+    "zh": "半导体工厂是对洁净度与可靠性要求极高的新场景。",
+    "en": "Chip fabs are a demanding new setting for reliability and cleanliness."
+   },
+   "sources": [
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/news/boston-dynamics-globalfoundries-spot-atlas-early-adopter"
+    }
+   ]
+  },
+  {
+   "id": "i10",
+   "cat": "industry",
+   "date": "2026-11-04",
+   "tags": [
+    "物流",
+    "订单"
+   ],
+   "score": 64,
+   "first_party": false,
+   "title": {
+    "zh": "GXO 将 Agility 的 Digit 扩展到另外两个仓库",
+    "en": "GXO expands Agility’s Digit humanoid to two more warehouses"
+   },
+   "summary": {
+    "zh": "GXO 将于 2027 年初在北卡州 Statesville 和田纳西州 Lebanon 部署 Digit，另有 30 多家潜在买家在排队。",
+    "en": "GXO will deploy Digit in Statesville, North Carolina, and Lebanon, Tennessee, in early 2027, with more than 30 prospective buyers lining up."
+   },
+   "reason": {
+    "zh": "少数有持续扩张记录的人形机器人商用案例。",
+    "en": "One of the few humanoid deployments with a record of steady expansion."
+   },
+   "sources": [
+    {
+     "name": "The Robotics Media",
+     "url": "https://theroboticsmedia.com/robotics-news/this-week"
+    }
+   ]
+  },
+  {
+   "id": "i11",
+   "cat": "industry",
+   "date": "2026-11-19",
+   "tags": [
+    "供应链",
+    "台湾"
+   ],
+   "score": 64,
+   "first_party": false,
+   "title": {
+    "zh": "台湾机器人供应商瞄准 2027 年验证、2028 年量产",
+    "en": "Taiwan robot suppliers target 2027 validation and 2028 volume production"
+   },
+   "summary": {
+    "zh": "在 Optimus 进入早期生产的带动下，台湾供应商不做整机，正推进送样、客户验证与小批量出货，2028 年被视为营收显著贡献的关键年。",
+    "en": "With Optimus in early production, Taiwan suppliers, staying out of full assembly, are moving through sampling, validation and small shipments, with 2028 seen as the year revenue becomes meaningful."
+   },
+   "reason": {
+    "zh": "供应链节奏比整机新闻更能说明真实量产进度。",
+    "en": "Supply-chain timing says more about real production than robot announcements do."
+   },
+   "sources": [
+    {
+     "name": "DIGITIMES",
+     "url": "https://digitimes.com/news/a20261119PD204/robot-production-2027-tesla-taiwan.html"
+    }
+   ]
+  },
+  {
+   "id": "i12",
+   "cat": "industry",
+   "date": "2026-11-18",
+   "tags": [
+    "中国",
+    "产品"
+   ],
+   "score": 60,
+   "first_party": false,
+   "title": {
+    "zh": "彭博：中国在机器人硬件上走得更靠前",
+    "en": "Bloomberg: China’s robot makers offer a hardware-forward path for AI"
+   },
+   "summary": {
+    "zh": "彭博特稿介绍了 Matrix-3 等中国人形机器人，工程师称最难的部分是双手；厂商称其可打包、搬运约 70 磅物品、做家务和调饮料。",
+    "en": "A Bloomberg feature profiles Chinese humanoids such as Matrix-3; an engineer says the hands are the hardest part, and the maker claims it can pack boxes, carry about 70 pounds, tidy up and mix drinks."
+   },
+   "reason": {
+    "zh": "海外主流媒体视角下的中国机器人产业。",
+    "en": "China’s robot industry through a major Western outlet’s lens."
+   },
+   "sources": [
+    {
+     "name": "Bloomberg",
+     "url": "https://www.bloomberg.com/news/articles/2026-11-18/china-robot-advances-offer-more-hardware-forward-path-for-ai"
+    }
+   ]
+  },
+  {
+   "id": "c1",
+   "cat": "capital",
+   "date": "2026-11-05",
+   "tags": [
+    "上市",
+    "美国"
+   ],
+   "score": 88,
+   "first_party": false,
+   "title": {
+    "zh": "Agility 登陆纳斯达克，成为美国首家上市的人形机器人公司",
+    "en": "Agility lists on Nasdaq as the first US humanoid company to go public"
+   },
+   "summary": {
+    "zh": "Agility 通过与 SPAC Churchill Capital 合并上市，代码 AGLT；扣除费用前约有 4.65 亿美元资金，其中约 2.01 亿美元 PIPE 由富士康和软银愿景基金 2 号领投。",
+    "en": "Agility went public via a merger with SPAC Churchill Capital under ticker AGLT, with about $465 million before expenses, including a roughly $201 million PIPE led by Foxconn and SoftBank Vision Fund 2."
+   },
+   "reason": {
+    "zh": "美股人形机器人第一股，可对照 8 月科创板上市的宇树。",
+    "en": "The first US-listed humanoid company; compare with Unitree’s August STAR Market listing."
+   },
+   "sources": [
+    {
+     "name": "Bloomberg",
+     "url": "https://www.bloomberg.com/news/articles/2026-11-05/nvidia-backed-humanoid-maker-agility-goes-public-in-first-for-the-us"
+    },
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/"
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "cat": "capital",
+   "date": "2026-11-17",
+   "tags": [
+    "融资",
+    "美国"
+   ],
+   "score": 82,
+   "first_party": false,
+   "title": {
+    "zh": "Genesis AI 完成 5 亿美元 A 轮，估值 35 亿美元",
+    "en": "Genesis AI raises $500M Series A at a $3.5B valuation"
+   },
+   "summary": {
+    "zh": "Premji Invest、Khosla Ventures 和 Eclipse 联合领投，NVIDIA、AMD Ventures、Samsung Next 参投；资金用于扩大 Eno 部署、数据采集与训练。",
+    "en": "Premji Invest, Khosla Ventures and Eclipse co-led, with NVIDIA, AMD Ventures and Samsung Next joining; the money will scale Eno deployments, data collection and training."
+   },
+   "reason": {
+    "zh": "A 轮即 5 亿美元，说明头部项目仍能拿到大额早期资金。",
+    "en": "A $500M Series A shows top projects still command huge early rounds."
+   },
+   "sources": [
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/news/genesis-ai-raises-500m-series-a-at-3-5b-valuation"
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "cat": "capital",
+   "date": "2026-11-12",
+   "tags": [
+    "融资",
+    "欧洲"
+   ],
+   "score": 80,
+   "first_party": false,
+   "title": {
+    "zh": "Agile Robots 完成 5 亿美元 F 轮，估值 85 亿美元",
+    "en": "Agile Robots raises $500M Series F at an $8.5B valuation"
+   },
+   "summary": {
+    "zh": "软银领投，NVIDIA 和日立参投；这家慕尼黑公司计划扩张美国业务，并提升德国产能。",
+    "en": "SoftBank led with NVIDIA and Hitachi joining; the Munich company plans US expansion and more production capacity in Germany."
+   },
+   "reason": {
+    "zh": "欧洲机器人公司的最大融资之一。",
+    "en": "One of the largest rounds for a European robotics company."
+   },
+   "sources": [
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/news/agile-robots-500-million-series-f-softbank-8-5-billion"
+    }
+   ]
+  },
+  {
+   "id": "c4",
+   "cat": "capital",
+   "date": "2026-11-17",
+   "tags": [
+    "融资",
+    "中国"
+   ],
+   "score": 76,
+   "first_party": false,
+   "title": {
+    "zh": "10 月以来国内具身智能至少 70 起融资，财务投资出手减少",
+    "en": "At least 70 embodied-AI deals in China since October, with fewer financial investors"
+   },
+   "summary": {
+    "zh": "第一财经援引 IT 桔子不完全统计，10 月以来具身智能至少有 70 起融资；部分财务投资机构出手减少，传感器、灵巧手和有明确场景的企业仍有融资。截至 10 月 11 日，今年国内累计融资约 1126 亿元。",
+    "en": "Citing IT Juzi, Yicai counts at least 70 embodied-AI deals since October; some financial investors are pulling back while sensor, dexterous-hand and use-case-driven companies still raise. Year-to-date funding reached about RMB 112.6 billion by 11 October."
+   },
+   "reason": {
+    "zh": "资金在变挑剔：从讲故事转向看场景和交付。",
+    "en": "Money is getting pickier, shifting from narratives to use cases and delivery."
+   },
+   "sources": [
+    {
+     "name": "全球具身智能全景图谱",
+     "url": "https://hirobotmap.com/knowledge/embodied-robotics-funding-sample-november-17-2026"
+    },
+    {
+     "name": "智库",
+     "url": "https://zhiku.world/news/202610121309010"
+    }
+   ]
+  },
+  {
+   "id": "c5",
+   "cat": "capital",
+   "date": "2026-11-18",
+   "tags": [
+    "融资",
+    "零部件"
+   ],
+   "score": 68,
+   "first_party": false,
+   "title": {
+    "zh": "力传感器公司蓝点触控完成数亿元 D3 轮，半年融资超 10 亿元",
+    "en": "Force-sensor maker Bluepoint Touch closes a D3 round of several hundred million yuan"
+   },
+   "summary": {
+    "zh": "本轮由洪泰基金、弘毅投资等 14 家机构投资，资金用于新一代机器人力传感器研发、出海、扩产，并向算法和数据延伸。",
+    "en": "Fourteen investors including Hongtai and Hony Capital joined; funds go to next-generation robot force sensors, overseas expansion, capacity and a move into algorithms and data."
+   },
+   "reason": {
+    "zh": "零部件环节持续获得资本青睐，“卖铲子”的逻辑仍成立。",
+    "en": "Components keep attracting capital; the “picks and shovels” logic still holds."
+   },
+   "sources": [
+    {
+     "name": "财联社（经新浪）",
+     "url": "http://finance.sina.com.cn/roll/2026-11-18/doc-inizensx6832251.shtml"
+    },
+    {
+     "name": "全球具身智能全景图谱",
+     "url": "https://hirobotmap.com/knowledge/embodied-robotics-funding-sample-november-17-2026"
+    }
+   ]
+  },
+  {
+   "id": "c6",
+   "cat": "capital",
+   "date": "2026-11-12",
+   "tags": [
+    "研报",
+    "美国"
+   ],
+   "score": 74,
+   "first_party": false,
+   "title": {
+    "zh": "摩根大通：2030 年美国制造人形机器人将达 30–40 万台",
+    "en": "J.P. Morgan forecasts 300,000–400,000 US-made humanoids by 2030"
+   },
+   "summary": {
+    "zh": "报告认为限制节奏的是供给而非需求，人形机器人成本将接近人工持平，看好 Timken、ROBOTIS、奥比中光等零部件供应商。",
+    "en": "The bank says supply, not demand, limits the pace, puts humanoid costs near labor parity and favors component suppliers such as Timken, ROBOTIS and Orbbec."
+   },
+   "reason": {
+    "zh": "主流投行的量化预测，可作为行业规模的参照锚点。",
+    "en": "A quantified forecast from a major bank, useful as a sizing anchor."
+   },
+   "sources": [
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/news/jp-morgan-us-humanoid-production-400000-2030-forecast"
+    }
+   ]
+  },
+  {
+   "id": "c7",
+   "cat": "capital",
+   "date": "2026-11-16",
+   "tags": [
+    "上市公司",
+    "A股"
+   ],
+   "score": 72,
+   "first_party": false,
+   "title": {
+    "zh": "具身智能上市公司盘点：宇树市值 2815 亿元，板块唯一千亿整机公司",
+    "en": "Listed embodied-AI companies: Unitree at RMB 281.5B, the only humanoid maker above RMB 100B"
+   },
+   "summary": {
+    "zh": "宇树 8 月登陆科创板，11 月 16 日收盘市值 2815.07 亿元，前三季度营收 18.17 亿元、同比增长 55.7%；港股已形成优必选、越疆等可比较的具身板块。",
+    "en": "Unitree, listed on the STAR Market in August, closed at a market value of RMB 281.5 billion on 16 November, with nine-month revenue of RMB 1.82 billion, up 55.7%; Hong Kong now has a comparable cluster including UBTech and Dobot."
+   },
+   "reason": {
+    "zh": "一张表看清二级市场的具身智能版图。",
+    "en": "One table that maps embodied AI in public markets."
+   },
+   "sources": [
+    {
+     "name": "掘金",
+     "url": "https://juejin.cn/post/7708714089795584042"
+    }
+   ]
+  },
+  {
+   "id": "c8",
+   "cat": "capital",
+   "date": "2026-11-16",
+   "tags": [
+    "上市",
+    "安全"
+   ],
+   "score": 64,
+   "first_party": false,
+   "title": {
+    "zh": "Agility 安全供应商 FORT Robotics 递交 S-4，营收增长 52%",
+    "en": "FORT Robotics, Agility’s safety supplier, posts 52% revenue growth in S-4"
+   },
+   "summary": {
+    "zh": "FORT 前九个月营收 1250 万美元、亏损 800 万美元，计划以约 5 亿美元估值登陆纳斯达克。",
+    "en": "FORT reported $12.5 million in nine-month revenue and an $8.0 million loss as it heads for Nasdaq at about a $500 million valuation."
+   },
+   "reason": {
+    "zh": "安全系统这一细分环节也开始走向公开市场。",
+    "en": "Even the safety-systems niche is heading to public markets."
+   },
+   "sources": [
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/news/fort-robotics-s4-revenue-newbury-street-frob"
+    }
+   ]
+  },
+  {
+   "id": "c9",
+   "cat": "capital",
+   "date": "2026-11-15",
+   "tags": [
+    "公司治理",
+    "风险"
+   ],
+   "score": 70,
+   "first_party": false,
+   "title": {
+    "zh": "人形机器人公司 Foundation 被曝拖欠工资",
+    "en": "Humanoid maker Foundation misses payroll"
+   },
+   "summary": {
+    "zh": "据 CNBC 报道，Foundation 自 10 月 30 日起未发工资，CEO 曾于 2025 年向公司借款 460 万美元买房。",
+    "en": "CNBC reports Foundation has not paid staff since 30 October, after its CEO borrowed $4.6 million from the company in 2025 to buy a home."
+   },
+   "reason": {
+    "zh": "热潮中的风险样本：治理与现金流同样决定生死。",
+    "en": "A risk case amid the boom: governance and cash flow matter as much as technology."
+   },
+   "sources": [
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/news/foundation-missed-payroll-pathak-4-6-million-loan"
+    }
+   ]
+  },
+  {
+   "id": "c10",
+   "cat": "capital",
+   "date": "2026-11-09",
+   "tags": [
+    "融资",
+    "中国"
+   ],
+   "score": 62,
+   "first_party": false,
+   "title": {
+    "zh": "优理奇完成 5 亿元 Pre-A 轮，绿地集团、柯力传感参投",
+    "en": "UniX AI closes a RMB 500M Pre-A round with Greenland and Keli Sensing"
+   },
+   "summary": {
+    "zh": "公告将安保、酒店、康养列为与绿地后续协同的方向。",
+    "en": "The announcement names security, hotels and elder care as areas for follow-up work with Greenland."
+   },
+   "reason": {
+    "zh": "地产与产业资本入场，场景方开始直接投资机器人公司。",
+    "en": "Property and industrial capital are investing directly as future customers."
+   },
+   "sources": [
+    {
+     "name": "全球具身智能全景图谱",
+     "url": "https://hirobotmap.com/knowledge/embodied-robotics-funding-sample-november-17-2026"
+    }
+   ]
+  },
+  {
+   "id": "c11",
+   "cat": "capital",
+   "date": "2026-11-18",
+   "tags": [
+    "融资",
+    "种子轮"
+   ],
+   "score": 48,
+   "first_party": false,
+   "title": {
+    "zh": "IntelliProve 获 270 万欧元，为人形机器人提供摄像头测生命体征",
+    "en": "IntelliProve raises €2.7M to bring camera-based vital signs to humanoids"
+   },
+   "summary": {
+    "zh": "这家公司希望让家用人形机器人通过摄像头扫描测量生命体征。",
+    "en": "The company wants home humanoids to measure vital signs with a camera scan."
+   },
+   "reason": {
+    "zh": "健康监测可能成为家用机器人的附加价值。",
+    "en": "Health monitoring could become an added value for home robots."
+   },
+   "sources": [
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/news/intelliprove-2-7m-seed-camera-vital-signs-humanoid-robots"
+    }
+   ]
+  },
+  {
+   "id": "a1",
+   "cat": "academic",
+   "date": "2026-11-10",
+   "tags": [
+    "模型",
+    "世界动作模型"
+   ],
+   "score": 90,
+   "first_party": true,
+   "title": {
+    "zh": "NVIDIA 发布 Isaac GR00T 2：50 个新任务零样本 40%，5 条示教后升至 95%",
+    "en": "NVIDIA releases Isaac GR00T 2: 40% zero-shot on 50 new tasks, 95% after five demos"
+   },
+   "summary": {
+    "zh": "GR00T 2 采用世界动作模型思路，同时预测未来画面与动作；据报道在 50 个未见任务上零样本平均成功率 40%，每任务 5 条示教后提升到 95%。轻量版 GR00T 2 Turbo 可在 Unitree G1 的 Jetson Thor 上运行全身控制。",
+    "en": "GR00T 2 follows the world-action-model approach, predicting future frames and actions together; it reportedly averages 40% zero-shot on 50 unseen tasks, rising to 95% with five demonstrations per task. GR00T 2 Turbo runs whole-body control on a Unitree G1’s Jetson Thor."
+   },
+   "reason": {
+    "zh": "世界动作模型路线的标志性成果，知识栏 M3 有详细讲解。",
+    "en": "A landmark for the world-action-model approach; see module M3 for an explainer."
+   },
+   "sources": [
+    {
+     "name": "NVIDIA Research",
+     "url": "https://research.nvidia.com/labs/gear/gr00t-2/"
+    },
+    {
+     "name": "npaka（note）",
+     "url": "https://note.com/npaka/n/necac1f3ebbb6?hl=en"
+    },
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/"
+    }
+   ]
+  },
+  {
+   "id": "a2",
+   "cat": "academic",
+   "date": "2026-11-10",
+   "tags": [
+    "会议",
+    "CoRL"
+   ],
+   "score": 84,
+   "first_party": false,
+   "title": {
+    "zh": "CoRL 2026 收录 687 篇论文，VLA、世界模型与智能体成焦点",
+    "en": "CoRL 2026 accepts 687 papers, with VLAs, world models and agents in focus"
+   },
+   "summary": {
+    "zh": "11 月 9–12 日在奥斯汀举行；代表工作包括 π₀.₇、MolmoAct2、DreamZero、RL Token、MEM 记忆机制等。",
+    "en": "Held in Austin on 9–12 November; notable work includes π₀.₇, MolmoAct2, DreamZero, RL Token and the MEM memory system."
+   },
+   "reason": {
+    "zh": "一次看清机器人学习的五个主线方向。",
+    "en": "The five main threads of robot learning in one place."
+   },
+   "sources": [
+    {
+     "name": "npaka（note）",
+     "url": "https://note.com/npaka/n/necac1f3ebbb6?hl=en"
+    }
+   ]
+  },
+  {
+   "id": "a3",
+   "cat": "academic",
+   "date": "2026-11-09",
+   "tags": [
+    "仿真",
+    "开源"
+   ],
+   "score": 76,
+   "first_party": true,
+   "title": {
+    "zh": "Isaac Lab 3.0 + Newton：视觉灵巧操作训练吞吐最高提升 2.5 倍",
+    "en": "Isaac Lab 3.0 with Newton delivers up to 2.5x training throughput"
+   },
+   "summary": {
+    "zh": "NVIDIA 在 CoRL 期间称，在视觉灵巧操作基准上 Isaac Lab 3.0 搭配 Newton 的训练吞吐最高可达 Isaac Lab 2.3 + PhysX 的 2.5 倍，并能模拟草莓在抓握下的形变。",
+    "en": "At CoRL, NVIDIA said Isaac Lab 3.0 with Newton reached up to 2.5x the training throughput of Isaac Lab 2.3 with PhysX on a vision-based dexterous benchmark, and can simulate a strawberry deforming in a grip."
+   },
+   "reason": {
+    "zh": "仿真提速直接降低训练成本，做 Sim2Real 的团队值得升级评估。",
+    "en": "Faster simulation directly cuts training cost; Sim2Real teams should evaluate upgrading."
+   },
+   "sources": [
+    {
+     "name": "NVIDIA Blog",
+     "url": "https://blogs.nvidia.com/blog/robotics-simulation-advancements-corl/"
+    }
+   ]
+  },
+  {
+   "id": "a4",
+   "cat": "academic",
+   "date": "2026-11-15",
+   "tags": [
+    "开源",
+    "运动控制"
+   ],
+   "score": 74,
+   "first_party": false,
+   "title": {
+    "zh": "SuperMimic 之后，开源人形动作追踪器单卡几分钟就能训完",
+    "en": "After SuperMimic, open-source humanoid motion trackers train in minutes on one GPU"
+   },
+   "summary": {
+    "zh": "伯克利论文未放代码，社区随即出现 InstantTrack、BlinkMimic、XMimic 等复现，把 Unitree G1 在 40 段动作基准上的追踪器训练缩短到几分钟（仿真中）。",
+    "en": "A UC Berkeley paper released without code sparked community reimplementations such as InstantTrack, BlinkMimic and XMimic, cutting Unitree G1 tracker training on a 40-clip benchmark to minutes, in simulation."
+   },
+   "reason": {
+    "zh": "开源社区复现速度惊人，个人开发者也能玩转人形运动控制。",
+    "en": "Open-source reimplementation is remarkably fast; individuals can now train humanoid motion control."
+   },
+   "sources": [
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/news/supermimic-blinkmimic-xmimic-humanoid-motion-tracking-minutes"
+    }
+   ]
+  },
+  {
+   "id": "a5",
+   "cat": "academic",
+   "date": "2026-11-17",
+   "tags": [
+    "模型",
+    "Google"
+   ],
+   "score": 78,
+   "first_party": true,
+   "title": {
+    "zh": "Gemini 4 Hydrogen 接替 Gemini Robotics ER 2，谷歌推出 Antigravity 机器人插件",
+    "en": "Gemini 4 Hydrogen takes over from Gemini Robotics ER 2; Google launches a robotics plugin for Antigravity"
+   },
+   "summary": {
+    "zh": "谷歌把新一代通用模型用于机器人推理，并为其开发工具 Antigravity 增加机器人插件。",
+    "en": "Google is moving robot reasoning onto its new general model and adding a robotics plugin to its Antigravity developer tool."
+   },
+   "reason": {
+    "zh": "通用大模型与机器人专用模型的边界正在变模糊。",
+    "en": "The line between general models and robot-specific models is blurring."
+   },
+   "sources": [
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/news/gemini-4-hydrogen-robotics-antigravity-plugin"
+    }
+   ]
+  },
+  {
+   "id": "a6",
+   "cat": "academic",
+   "date": "2026-11-16",
+   "tags": [
+    "研究方法",
+    "LLM"
+   ],
+   "score": 70,
+   "first_party": false,
+   "title": {
+    "zh": "前沿大模型如何加速机器人研究",
+    "en": "How frontier language models are speeding up robotics research"
+   },
+   "summary": {
+    "zh": "从“氛围编程”写出的动作追踪器，到用大模型复盘机器人失败、引导 GR00T 2，语言模型已进入机器人学习闭环的多个环节，但最快的进展仍在仿真中。",
+    "en": "From a vibe-coded motion tracker to models reviewing robot failures and steering GR00T 2, language models now sit in several parts of the robot-learning loop, though the fastest gains are still in simulation."
+   },
+   "reason": {
+    "zh": "理解“AI 帮 AI 做机器人研究”的一篇综述。",
+    "en": "An overview of AI helping AI do robotics research."
+   },
+   "sources": [
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/features/frontier-language-models-speeding-up-robotics-research"
+    }
+   ]
+  },
+  {
+   "id": "a7",
+   "cat": "academic",
+   "date": "2026-11-16",
+   "tags": [
+    "数据采集",
+    "灵巧手"
+   ],
+   "score": 64,
+   "first_party": true,
+   "title": {
+    "zh": "星动纪元开放 XHAND 1 Pro-U 预订，即 GR00T 2 DexUMI 演示所用灵巧手",
+    "en": "ROBOTERA opens orders for XHAND 1 Pro-U, the hand in NVIDIA’s GR00T 2 DexUMI demos"
+   },
+   "summary": {
+    "zh": "16 自由度的 XHAND 1 Pro-U 与 NVIDIA 的 DexUMI 外骨骼逐关节对应，在 CoRL 上完成了 GR00T 2 的酸奶、麦片和划火柴演示，首批 40 台。",
+    "en": "The 16-DoF XHAND 1 Pro-U mirrors NVIDIA’s DexUMI exoskeleton joint for joint and ran the GR00T 2 yogurt, granola and match-lighting demos at CoRL; the first run is 40 units."
+   },
+   "reason": {
+    "zh": "研究同款硬件开放购买，复现门槛降低。",
+    "en": "Research-grade hardware becomes available, lowering the bar to replicate."
+   },
+   "sources": [
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/news/robotera-xhand-1-pro-u-dexumi-gr00t-2"
+    }
+   ]
+  },
+  {
+   "id": "a8",
+   "cat": "academic",
+   "date": "2026-11-19",
+   "tags": [
+    "硬件",
+    "开源"
+   ],
+   "score": 66,
+   "first_party": false,
+   "title": {
+    "zh": "NJIT 开源 PHD-Hand：连杆驱动、可 3D 打印、成本不到 650 美元",
+    "en": "NJIT’s PHD-Hand: a linkage-driven, 3D-printable humanoid hand for under $650"
+   },
+   "summary": {
+    "zh": "这款灵巧手用连杆而非肌腱传动，可以用 3D 打印制作。",
+    "en": "The hand uses linkages rather than tendons and can be 3D printed."
+   },
+   "reason": {
+    "zh": "低成本灵巧手让更多实验室能做操作研究。",
+    "en": "Low-cost hands let more labs do manipulation research."
+   },
+   "sources": [
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/news/njit-phd-hand-3d-printed-linkage-driven-humanoid-hand"
+    }
+   ]
+  },
+  {
+   "id": "a9",
+   "cat": "academic",
+   "date": "2026-11-17",
+   "tags": [
+    "基准",
+    "策略"
+   ],
+   "score": 60,
+   "first_party": false,
+   "title": {
+    "zh": "Mimic Robotics 预告 FLUX-mimic-x，称拿下 RoboLab 实时策略榜首",
+    "en": "Mimic Robotics previews FLUX-mimic-x, claiming the top RoboLab score"
+   },
+   "summary": {
+    "zh": "公司称其在面向实时机器人策略的 RoboLab 评测中得分第一。",
+    "en": "The company claims the top RoboLab score for real-time robot policies."
+   },
+   "reason": {
+    "zh": "属公司自称成绩，可等待第三方复现。",
+    "en": "A self-reported result; wait for independent replication."
+   },
+   "sources": [
+    {
+     "name": "Humanoids Daily",
+     "url": "https://www.humanoidsdaily.com/news/mimic-robotics-flux-mimic-x-robolab"
+    }
+   ]
+  },
+  {
+   "id": "t1",
+   "cat": "tech",
+   "date": "2026-11-20",
+   "tags": [
+    "上市",
+    "大模型"
+   ],
+   "score": 90,
+   "first_party": false,
+   "title": {
+    "zh": "Anthropic 登陆纳斯达克，开盘较发行价高约 33%",
+    "en": "Anthropic lists on Nasdaq, opening about 33% above its IPO price"
+   },
+   "summary": {
+    "zh": "TechCrunch 报道，Anthropic 发行价 83 美元，开盘几分钟内达到 111.50 美元，本次发行募资超过 810 亿美元。The Verge 称这是史上估值最高的上市。",
+    "en": "TechCrunch reports Anthropic priced at $83 and hit $111.50 within minutes of opening, raising more than $81 billion; The Verge calls it the highest-valued listing on record."
+   },
+   "reason": {
+    "zh": "前沿大模型公司进入公开市场，AI 估值体系迎来一次检验。",
+    "en": "A frontier-model company enters public markets, testing how AI is valued."
+   },
+   "sources": [
+    {
+     "name": "AIHOT（转 TechCrunch）",
+     "url": "https://aihot.news/items/gklqioeodqeuqgz3lttg83ztv"
+    },
+    {
+     "name": "AIHOT（转 The Verge）",
+     "url": "https://aihot.news/items/zs46vfwtzhs7fzho1p17mfisf"
+    }
+   ]
+  },
+  {
+   "id": "t2",
+   "cat": "tech",
+   "date": "2026-11-17",
+   "tags": [
+    "大模型"
+   ],
+   "score": 84,
+   "first_party": true,
+   "title": {
+    "zh": "OpenAI 发布 GPT-6.2 Astra 与 Sol 两款模型",
+    "en": "OpenAI releases GPT-6.2 Astra and Sol"
+   },
+   "summary": {
+    "zh": "两款新模型于 11 月 17 日上线。在 AIHOT 只采用第三方实测成绩的综合榜上，gpt-6.2-astra 位列第 3，gpt-6.2-sol 位列第 6。",
+    "en": "Both models launched on 17 November. On AIHOT’s leaderboard, which uses only third-party test results, gpt-6.2-astra ranks third and gpt-6.2-sol sixth."
+   },
+   "reason": {
+    "zh": "通用大模型的能力上限决定了机器人“大脑”能借用多少能力。",
+    "en": "General models set the ceiling for what robot brains can borrow."
+   },
+   "sources": [
+    {
+     "name": "AIHOT 热点",
+     "url": "https://aihot.news/story/2254fd74-e05d-4b8b-861e-9d14e940f4bc"
+    },
+    {
+     "name": "AIHOT 模型榜",
+     "url": "https://aihot.news/leaderboard"
+    }
+   ]
+  },
+  {
+   "id": "t3",
+   "cat": "tech",
+   "date": "2026-11-20",
+   "tags": [
+    "大模型",
+    "Google"
+   ],
+   "score": 80,
+   "first_party": true,
+   "title": {
+    "zh": "Google 发布 Gemini 4 Neon，API 可直接上传 Office 文件",
+    "en": "Google releases Gemini 4 Neon with direct Office file uploads in the API"
+   },
+   "summary": {
+    "zh": "这是当前 AIHOT 热点榜第一的事件；该模型在 AIHOT 榜单上已有 15 项第三方评测，因评测数量不足暂未排名。",
+    "en": "This tops AIHOT’s trending list; the model has 15 third-party evaluations on AIHOT’s leaderboard and is not yet ranked for lack of coverage."
+   },
+   "reason": {
+    "zh": "Google 本周连发多款模型，与机器人相关的 Gemini 4 Hydrogen 也在其中。",
+    "en": "Google shipped several models this week, including the robotics-relevant Gemini 4 Hydrogen."
+   },
+   "sources": [
+    {
+     "name": "AIHOT 热点",
+     "url": "https://aihot.news/story/74578987-a1ed-4ce0-96b8-658226459865"
+    },
+    {
+     "name": "AIHOT 模型榜",
+     "url": "https://aihot.news/leaderboard"
+    }
+   ]
+  },
+  {
+   "id": "t4",
+   "cat": "tech",
+   "date": "2026-11-20",
+   "tags": [
+    "世界模型",
+    "Google"
+   ],
+   "score": 78,
+   "first_party": true,
+   "title": {
+    "zh": "Genie 4 上线 Gemini API：文字或图片生成可实时操控的 3D 世界",
+    "en": "Genie 4 arrives in the Gemini API: playable worlds from text or images"
+   },
+   "summary": {
+    "zh": "Genie 4 可从文本或图像生成 720p、24fps 的世界，并用 WASD 键、提示词和 48 kHz 立体声实时操控，支持 WebRTC 或 WebSocket 串流。",
+    "en": "Genie 4 generates 720p, 24fps worlds from text or images, controllable in real time with WASD keys, prompts and 48 kHz stereo audio, streamed over WebRTC or WebSocket."
+   },
+   "reason": {
+    "zh": "可交互世界模型有望成为机器人的新训练场，知识栏 M3 有世界模型讲解。",
+    "en": "Interactive world models could become new robot training grounds; see M3 for an explainer."
+   },
+   "sources": [
+    {
+     "name": "AIHOT（转 Philipp Schmid）",
+     "url": "https://aihot.news/items/n1nzpfmd3f6zc4abq3s8yxrde"
+    }
+   ]
+  },
+  {
+   "id": "t5",
+   "cat": "tech",
+   "date": "2026-11-20",
+   "tags": [
+    "芯片",
+    "出口管制"
+   ],
+   "score": 82,
+   "first_party": false,
+   "title": {
+    "zh": "美国收紧 AI 芯片出口并关闭海外云算力通道，中国科技公司受双重冲击",
+    "en": "US tightens AI chip exports and closes offshore cloud routes, hitting Chinese tech firms"
+   },
+   "summary": {
+    "zh": "The Decoder 报道，月之暗面取消了与印尼云服务商的 1.5 亿美元合同；台积电和三星暂停向部分中国客户交付处理器，需要申请许可。",
+    "en": "The Decoder reports Moonshot AI cancelled a $150 million contract with an Indonesian cloud provider, while TSMC and Samsung paused some processor deliveries to Chinese customers pending licences."
+   },
+   "reason": {
+    "zh": "算力供应直接影响国内具身大模型的训练节奏。",
+    "en": "Compute supply directly shapes how fast Chinese embodied-AI models can be trained."
+   },
+   "sources": [
+    {
+     "name": "AIHOT（转 The Decoder）",
+     "url": "https://aihot.news/items/h4bvsjw4ri6to1inm87srlf42"
+    }
+   ]
+  },
+  {
+   "id": "t6",
+   "cat": "tech",
+   "date": "2026-11-19",
+   "tags": [
+    "智能体",
+    "研究方法"
+   ],
+   "score": 72,
+   "first_party": true,
+   "title": {
+    "zh": "OpenAI 研究加速报告：编码智能体自主完成 2–4 小时任务的成功率翻倍",
+    "en": "OpenAI research-acceleration report: agents doubled success on 2–4 hour tasks"
+   },
+   "summary": {
+    "zh": "从 3 月到 10 月，估计需 2–4 小时的人工任务中，智能体自主成功率从 23% 升至 46%，4–8 小时任务从 13% 升至 35%；不同任务差异明显。",
+    "en": "From March to October, agent success on tasks estimated at 2–4 human hours rose from 23% to 46%, and on 4–8 hour tasks from 13% to 35%, with wide variation across tasks."
+   },
+   "reason": {
+    "zh": "智能体正在加速 AI 研发本身，机器人研究也在受益。",
+    "en": "Agents are speeding up AI research itself, and robotics research benefits too."
+   },
+   "sources": [
+    {
+     "name": "AIHOT（转 OpenAI）",
+     "url": "https://aihot.news/items/v0rnw0gs7wqagl0k8xwblf421"
+    }
+   ]
+  },
+  {
+   "id": "t7",
+   "cat": "tech",
+   "date": "2026-11-19",
+   "tags": [
+    "就业",
+    "人事"
+   ],
+   "score": 66,
+   "first_party": false,
+   "title": {
+    "zh": "纳德拉解释向 6 万员工提供买断：转型 AI 优先组织而非裁员",
+    "en": "Nadella explains buyouts offered to 60,000 employees: an AI-first shift, not layoffs"
+   },
+   "summary": {
+    "zh": "微软 CEO 在 DealBook 峰会上称，10 月的买断计划是为了让员工在转型中有选择，目标是让所有人用 AI 工作、转向管理 AI 智能体。",
+    "en": "At DealBook, Microsoft’s CEO said October’s buyout offer gives employees a choice during the transition, with the aim that everyone works with AI and moves toward managing agents."
+   },
+   "reason": {
+    "zh": "AI 对就业的影响，是机器人进入劳动场景前的预演。",
+    "en": "AI’s effect on jobs is a preview of what robots in the workplace may bring."
+   },
+   "sources": [
+    {
+     "name": "AIHOT（转 TechCrunch）",
+     "url": "https://aihot.news/items/g47lsydtqfsi16e0z920ghe2y"
+    }
+   ]
+  }
+ ]
+}

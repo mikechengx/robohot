@@ -1,0 +1,70 @@
+# 方案 A：GitHub Actions 定时抓取，自动发布到 GitHub Pages（免服务器）
+name: robohot
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"     # 每 30 分钟；私有仓库免费额度有限时可改成 "0 * * * *"
+  workflow_dispatch:            # 也可以在 Actions 页面手动运行
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: robohot
+  cancel-in-progress: false
+
+jobs:
+  crawl-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      # 数据库跨次运行保留（去重、聚类、热度累积都依赖它）
+      - name: Restore database
+        uses: actions/cache/restore@v4
+        with:
+          path: data/robohot.db
+          key: robohot-db-${{ github.run_id }}
+          restore-keys: robohot-db-
+
+      - name: Crawl, process and build
+        run: python run.py all
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RSSHUB_BASE: ${{ vars.RSSHUB_BASE }}
+          RH_USER_AGENT: ${{ vars.RH_USER_AGENT }}
+
+      - name: Save database
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/robohot.db
+          key: robohot-db-${{ github.run_id }}
+
+      - name: Prepare site
+        run: |
+          mkdir -p _site
+          cp site/index.html _site/index.html
+          cp site/knowledge.html _site/knowledge.html
+          cp data/items.json _site/items.json
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
