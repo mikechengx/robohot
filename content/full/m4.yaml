@@ -1,0 +1,818 @@
+# M4 仿真：完整版概念页。格式同 m2.yaml（自测题选项在页面上会自动打乱）。
+
+# ===================== 物理引擎 =====================
+sim-engine:
+  zh:
+    analogy: "物理引擎就像一位不知疲倦的物理老师：你告诉它物体有多重、多滑、受了什么力，它就一帧一帧算出接下来会怎样运动、撞上了会怎样。"
+    problem: "让机器人在真实世界里练习又慢、又贵、又危险。物理引擎在电脑里按物理规律模拟机器人和环境，让训练、测试可以安全、便宜、成千上万倍地加速进行。"
+    how:
+      - ["描述世界", "读入机器人模型（连杆、关节、质量）和场景物体。"]
+      - ["施加控制", "接收每个关节的力矩或目标位置。"]
+      - ["碰撞检测", "找出哪些物体接触了、接触点在哪。"]
+      - ["求解推进", "根据力和接触约束求出加速度，积分得到下一时刻的位置和速度。"]
+    rigor: "<p>核心是[[多刚体动力学|Multibody Dynamics]]：M(q)q̈ + C(q,q̇) = τ + J<sup>T</sup>f，其中 M 是质量矩阵、τ 是关节力矩、f 是接触力。难点在接触力 f：它只能推不能拉、还要满足摩擦锥约束，不同引擎用不同的数学方法求解（见[[接触建模|Contact Modeling]]）。</p><p>引擎之间的主要取舍：精度与速度、刚性接触与柔性接触、CPU 与 GPU、是否可微。机器人学习常用 PhysX、MuJoCo、Newton、Genesis 等；做严谨控制与优化常用 Drake。</p>"
+    confuse:
+      - ["物理引擎与仿真平台", "物理引擎只负责算物理；仿真平台（如 Isaac Sim）还包括渲染、传感器模拟、场景编辑、接口等。"]
+      - ["物理引擎与游戏引擎", "游戏引擎重视“看起来对、跑得快”；机器人用的物理引擎更重视接触和动力学的准确性。"]
+    pits:
+      - "时间步长太大，物体会穿透或爆炸式弹开。"
+      - "直接用默认摩擦、刚度参数，仿真行为可能和真机差很远。"
+      - "不同引擎对同一模型的结果可能不同，换引擎后要重新验证。"
+    quiz:
+      - ["物理引擎最难、最影响准确性的部分通常是？", ["接触与摩擦的计算", "颜色渲染", "文件读取", "界面显示"], 0, "接触力既有不等式约束又有摩擦，是引擎之间差异最大的地方。"]
+      - ["时间步长设置过大最常见的后果是？", ["仿真更准确", "物体穿透或数值爆炸", "颜色变暗", "机器人变轻"], 0, "步长大会让积分误差变大，接触处理不过来。"]
+  en:
+    analogy: "A physics engine is a tireless physics teacher: tell it masses, friction and forces, and it works out frame by frame how things move and what happens when they collide."
+    problem: "Practicing on real robots is slow, expensive and risky. A physics engine simulates robots and environments by physical laws so training and testing can run safely, cheaply and thousands of times faster."
+    how:
+      - ["Describe the world", "Load the robot model (links, joints, masses) and scene objects."]
+      - ["Apply control", "Receive torques or target positions for each joint."]
+      - ["Detect collisions", "Find which bodies touch and where."]
+      - ["Solve and step", "Compute accelerations from forces and contact constraints, integrate to the next state."]
+    rigor: "<p>The core is multibody dynamics: M(q)q̈ + C(q,q̇) = τ + J<sup>T</sup>f, with mass matrix M, joint torques τ and contact forces f. Contact forces are the hard part: they can push but not pull and must satisfy friction-cone limits, and engines solve them differently (see contact modeling).</p><p>Engines trade off accuracy versus speed, rigid versus soft contact, CPU versus GPU, and differentiability. Robot learning commonly uses PhysX, MuJoCo, Newton and Genesis; rigorous control and optimization often uses Drake.</p>"
+    confuse:
+      - ["Physics engine vs simulation platform", "The engine only computes physics; a platform such as Isaac Sim adds rendering, sensor simulation, scene editing and APIs."]
+      - ["Robotics physics engine vs game engine", "Game engines prioritize looking right and running fast; robotics engines prioritize accurate contact and dynamics."]
+    pits:
+      - "Too large a time step causes penetration or explosive bounces."
+      - "Default friction and stiffness can make sim behavior far from hardware."
+      - "Engines can disagree on the same model; re-validate after switching."
+    quiz:
+      - ["What part of a physics engine is hardest and most affects accuracy?", ["Contact and friction computation", "Color rendering", "File loading", "UI"], 0, "Contact involves inequality constraints and friction; engines differ most here."]
+      - ["Most common result of too large a time step?", ["More accuracy", "Penetration or numerical blow-up", "Darker colors", "Lighter robots"], 0, "Large steps increase integration error and contacts can't be resolved."]
+
+physx:
+  zh:
+    analogy: "PhysX 像一台为显卡专门调校过的物理计算器，擅长同时算成千上万个物体，是 NVIDIA 机器人仿真工具的“发动机”。"
+    problem: "大规模机器人训练需要在 GPU 上同时模拟大量环境。PhysX 支持 GPU 加速的刚体、关节和接触计算，为 Isaac Sim、Isaac Lab 提供物理基础。"
+    how:
+      - ["场景构建", "通过 USD 场景描述加载机器人和物体。"]
+      - ["GPU 批量计算", "在显卡上同时处理大量刚体和关节链。"]
+      - ["关节求解", "用专门的[[关节链|Articulation]]求解器处理机器人多关节结构，比把关节当普通约束更稳定。"]
+      - ["回传状态", "把位置、速度、接触力交给上层框架（如 Isaac Lab）。"]
+    rigor: "<p>PhysX 最早用于游戏，2008 年随 Ageia 被 NVIDIA 收购，后加入 GPU 加速并开源（BSD-3 许可证）。机器人场景下主要使用其[[简化坐标关节体|Reduced-coordinate Articulation]]、基于时间步积分（TGS）求解器和 GPU 管线。</p><p>它在大规模并行与渲染集成上优势明显；与 MuJoCo 等相比，接触模型和参数调节方式不同，迁移模型时需要重新调参数。</p>"
+    confuse:
+      - ["PhysX 与 Isaac Sim", "PhysX 是物理引擎；Isaac Sim 是基于 Omniverse 的仿真平台，内部用 PhysX 算物理，并加上渲染和传感器模拟。"]
+      - ["PhysX 与 Newton", "PhysX 是 NVIDIA 长期维护的成熟引擎；Newton 是多家联合发起的新开源 GPU 引擎，强调可扩展和可微。"]
+    pits:
+      - "直接复用游戏里的物理参数，机器人行为会不真实。"
+      - "求解迭代次数太少，抓取时物体容易滑脱或抖动。"
+      - "GPU 管线下某些功能和 CPU 管线表现不同，要以实际使用的管线为准。"
+    quiz:
+      - ["Isaac Sim 与 PhysX 的关系是？", ["Isaac Sim 内部使用 PhysX 计算物理", "两者毫无关系", "PhysX 基于 Isaac Sim", "PhysX 只负责渲染"], 0, "PhysX 是 Isaac Sim 的物理底座。"]
+      - ["PhysX 用专门的关节链求解器处理机器人，主要好处是？", ["多关节结构更稳定准确", "颜色更逼真", "文件更小", "不需要 GPU"], 0, "简化坐标的关节链求解比通用约束更稳定。"]
+  en:
+    analogy: "PhysX is a physics calculator tuned for graphics cards, good at computing thousands of objects at once; it is the engine inside NVIDIA's robot simulation tools."
+    problem: "Large-scale robot training needs many environments simulated at once on GPUs. PhysX provides GPU-accelerated rigid bodies, joints and contact as the physics foundation of Isaac Sim and Isaac Lab."
+    how:
+      - ["Build the scene", "Load robots and objects through USD scene descriptions."]
+      - ["Batch on the GPU", "Process many rigid bodies and joint chains in parallel."]
+      - ["Solve articulations", "A dedicated articulation solver handles multi-joint robots more stably than generic constraints."]
+      - ["Return state", "Hand positions, velocities and contact forces to frameworks like Isaac Lab."]
+    rigor: "<p>PhysX began in games, was acquired by NVIDIA with Ageia in 2008, gained GPU acceleration and was open-sourced under BSD-3. Robotics mainly uses its reduced-coordinate articulations, the TGS solver and the GPU pipeline.</p><p>Its strengths are massive parallelism and rendering integration; its contact model and tuning differ from MuJoCo's, so models need retuning when moved between them.</p>"
+    confuse:
+      - ["PhysX vs Isaac Sim", "PhysX is the physics engine; Isaac Sim is an Omniverse-based platform that uses PhysX and adds rendering and sensors."]
+      - ["PhysX vs Newton", "PhysX is NVIDIA's long-maintained mature engine; Newton is a newer jointly launched open GPU engine emphasizing extensibility and differentiability."]
+    pits:
+      - "Reusing game physics settings makes robots behave unrealistically."
+      - "Too few solver iterations let grasped objects slip or jitter."
+      - "Some features behave differently on the GPU and CPU pipelines; validate on the one you use."
+    quiz:
+      - ["How do Isaac Sim and PhysX relate?", ["Isaac Sim uses PhysX for physics", "Unrelated", "PhysX is built on Isaac Sim", "PhysX only renders"], 0, "PhysX is Isaac Sim's physics foundation."]
+      - ["Main benefit of PhysX's articulation solver for robots?", ["More stable, accurate multi-joint chains", "Better colors", "Smaller files", "No GPU needed"], 0, "Reduced-coordinate articulations are more stable than generic constraints."]
+  tl:
+    - ["2008", "NVIDIA 收购 Ageia", "PhysX 成为 NVIDIA 物理引擎，逐步加入 GPU 加速", "PhysX becomes NVIDIA's engine and gains GPU acceleration"]
+    - ["2018–2022", "开源", "PhysX 4 起以 BSD-3 许可证开源，PhysX 5 随后开源", "Open-sourced under BSD-3 from PhysX 4, followed by PhysX 5"]
+    - ["2021–2024", "Isaac Gym → Isaac Lab", "作为 NVIDIA 机器人学习框架的物理底座", "The physics core of NVIDIA's robot learning frameworks"]
+
+mujoco:
+  zh:
+    analogy: "MuJoCo 像一把精密的实验室天平：不追求花哨画面，但对接触和关节动力学算得又快又准，是机器人学习论文里最常见的“标准量具”。"
+    problem: "研究需要一个接触计算准确、行为稳定、易于复现的仿真器。MuJoCo 以高效、准确的接触动力学著称，开源后成为学术界最常用的机器人仿真引擎之一。"
+    how:
+      - ["写模型", "用 [[MJCF|MuJoCo XML]] 描述机器人和场景（也可导入 URDF）。"]
+      - ["凸优化求接触", "把接触力求解写成凸优化问题，保证有唯一解、数值稳定。"]
+      - ["高效推进", "以较高频率稳定积分，适合控制和强化学习。"]
+      - ["GPU 版本", "MJX（JAX）和 MuJoCo Warp（MJWarp）把它搬到 GPU 上大规模并行。"]
+    rigor: "<p>MuJoCo（Multi-Joint dynamics with Contact）由 Emo Todorov 于 2012 年发布。它的接触模型是“软”的：允许极小的穿透，把接触约束写成凸优化，从而避免硬接触求解中的不唯一和不稳定；代价是需要调节 solref、solimp 等参数来控制接触软硬。</p><p>DeepMind 于 2021 年收购并在 2022 年以 Apache 2.0 开源。之后推出了基于 JAX 的 MJX，以及与 NVIDIA 合作、基于 Warp 的 MuJoCo Warp，并作为 Newton 引擎的求解器之一。</p>"
+    confuse:
+      - ["MuJoCo 与 MJX / MJWarp", "MuJoCo 原版在 CPU 上运行；MJX 用 JAX、MJWarp 用 Warp 在 GPU 上运行，适合大规模并行训练。"]
+      - ["MuJoCo 与 MuJoCo Playground", "MuJoCo 是物理引擎；Playground 是基于它的一套现成训练环境和示例。"]
+    pits:
+      - "接触参数（solref、solimp）不调，抓取可能过软或过硬。"
+      - "从 URDF 直接转换的模型，碰撞体和惯量常常需要手动修正。"
+      - "CPU 版和 GPU 版支持的功能不完全一致，换版本前先查兼容性。"
+    quiz:
+      - ["MuJoCo 接触模型的主要特点是？", ["把接触写成凸优化，允许微小穿透，数值稳定", "完全不处理接触", "只能模拟流体", "只能在手机上运行"], 0, "软接触 + 凸优化让求解唯一、稳定。"]
+      - ["MJX 和 MuJoCo Warp 的作用是？", ["让 MuJoCo 在 GPU 上大规模并行运行", "让画面更好看", "把 MuJoCo 变成游戏", "替代机器人硬件"], 0, "它们是 MuJoCo 的 GPU 版本，用于大规模训练。"]
+  en:
+    analogy: "MuJoCo is a precision lab balance: no flashy graphics, but fast, accurate contact and joint dynamics. It is the standard instrument in robot learning papers."
+    problem: "Research needs a simulator with accurate contact, stable behavior and easy reproducibility. MuJoCo is known for efficient, accurate contact dynamics and, since going open source, is one of academia's most-used robot simulators."
+    how:
+      - ["Write the model", "Describe robots and scenes in MJCF (URDF can be imported)."]
+      - ["Solve contact convexly", "Contact forces are a convex optimization with a unique, stable solution."]
+      - ["Step efficiently", "Integrate stably at high rates, good for control and RL."]
+      - ["Go to the GPU", "MJX (JAX) and MuJoCo Warp (MJWarp) run it massively parallel on GPUs."]
+    rigor: "<p>MuJoCo (Multi-Joint dynamics with Contact) was released by Emo Todorov in 2012. Its contact is soft: it allows tiny penetration and formulates constraints as a convex optimization, avoiding the non-uniqueness and instability of hard contact, at the cost of tuning parameters such as solref and solimp.</p><p>DeepMind acquired it in 2021 and open-sourced it under Apache 2.0 in 2022, followed by the JAX-based MJX and the Warp-based MuJoCo Warp built with NVIDIA, which also serves as a solver in Newton.</p>"
+    confuse:
+      - ["MuJoCo vs MJX / MJWarp", "Classic MuJoCo runs on CPU; MJX (JAX) and MJWarp (Warp) run on GPU for massive parallel training."]
+      - ["MuJoCo vs MuJoCo Playground", "MuJoCo is the engine; Playground is a set of ready-made training environments built on it."]
+    pits:
+      - "Untuned contact parameters (solref, solimp) make grasps too soft or too stiff."
+      - "Models converted from URDF often need manual fixes to colliders and inertia."
+      - "CPU and GPU versions don't support identical features; check compatibility."
+    quiz:
+      - ["The key feature of MuJoCo's contact model?", ["Convex optimization with tiny allowed penetration, numerically stable", "No contact handling", "Fluids only", "Runs only on phones"], 0, "Soft contact plus convex optimization gives unique, stable solutions."]
+      - ["What do MJX and MuJoCo Warp do?", ["Run MuJoCo massively parallel on GPUs", "Improve graphics", "Turn MuJoCo into a game", "Replace robot hardware"], 0, "They are GPU versions of MuJoCo for large-scale training."]
+  tl:
+    - ["2012", "MuJoCo 发布", "Emo Todorov 发布，凸优化软接触模型", "Released by Emo Todorov with convex soft contact"]
+    - ["2021–2022", "DeepMind 收购并开源", "以 Apache 2.0 许可证开源，学术使用迅速普及", "Open-sourced under Apache 2.0; academic use spreads quickly"]
+    - ["2023", "MJX", "基于 JAX 的 GPU 版本", "A JAX-based GPU version"]
+    - ["2025", "MuJoCo Warp · Playground", "与 NVIDIA 合作的 Warp 版本，以及开箱即用的训练环境集", "A Warp version built with NVIDIA and a ready-to-use environment suite"]
+
+newton:
+  zh:
+    analogy: "如果说各家物理引擎像各自的方言，Newton 想做一个开放的“通用框架”：不同的求解器可以插进来，同一套接口在 GPU 上大规模运行。"
+    problem: "机器人研究需要一个开源、能在 GPU 上大规模运行、可扩展（能接入不同求解器）、还可微分的物理引擎。Newton 由 NVIDIA、谷歌 DeepMind 和迪士尼研究院联合发起，目标就是这样一个共享底座。"
+    how:
+      - ["基于 Warp", "用 NVIDIA Warp（Python 写 GPU 程序的框架）实现，便于修改和扩展。"]
+      - ["可插拔求解器", "支持多种求解器，包括 MuJoCo Warp，用户可按任务选择。"]
+      - ["统一接口", "同一套模型和接口，可对接 Isaac Lab、MuJoCo Playground 等框架。"]
+      - ["可微", "部分计算支持求梯度，便于系统辨识和优化。"]
+    rigor: "<p>Newton 于 2025 年公开发起，开源发布。它的设计重点是把“模型描述、求解器、框架接口”拆开：同一个机器人模型可以选用不同求解器（刚体、柔体、MuJoCo Warp 等），从而在精度、速度和功能之间灵活取舍。</p><p>因为基于 Warp，研究者可以用 Python 写新的物理算子并在 GPU 上运行，也能利用 Warp 的自动微分做[[可微仿真|Differentiable Simulation]]。</p>"
+    confuse:
+      - ["Newton 与 MuJoCo", "MuJoCo 是一个具体的引擎；Newton 是可插入多种求解器的框架，其中一个求解器就是 MuJoCo Warp。"]
+      - ["Newton 与 Warp", "Warp 是写 GPU 计算的通用 Python 框架；Newton 是用 Warp 写成的物理引擎。"]
+    pits:
+      - "项目较新，接口和功能仍在快速变化，升级版本前看更新说明。"
+      - "不同求解器对同一模型的行为可能不同，换求解器要重新验证。"
+      - "可微不等于梯度好用：接触处的梯度常常不平滑。"
+    quiz:
+      - ["Newton 与 MuJoCo Warp 的关系是？", ["MuJoCo Warp 可以作为 Newton 的求解器之一", "两者完全相同", "Newton 是 MuJoCo 的旧版本", "毫无关系"], 0, "Newton 是可插拔求解器的框架，MuJoCo Warp 是其中之一。"]
+      - ["Newton 基于 Warp 实现带来的好处是？", ["用 Python 就能扩展 GPU 物理算子，并支持自动微分", "不需要 GPU", "只能做渲染", "体积更大"], 0, "Warp 让 GPU 编程和求梯度都更方便。"]
+  en:
+    analogy: "If physics engines are separate dialects, Newton aims to be an open common framework: plug in different solvers and run them at scale on GPUs through one interface."
+    problem: "Robotics needs an open-source physics engine that scales on GPUs, is extensible with different solvers and is differentiable. Newton was launched jointly by NVIDIA, Google DeepMind and Disney Research to be that shared foundation."
+    how:
+      - ["Built on Warp", "Implemented with NVIDIA Warp, a Python framework for GPU code, so it is easy to modify."]
+      - ["Pluggable solvers", "Supports several solvers, including MuJoCo Warp, chosen per task."]
+      - ["Common interface", "One model and API that frameworks like Isaac Lab and MuJoCo Playground can use."]
+      - ["Differentiable", "Parts of the computation provide gradients for identification and optimization."]
+    rigor: "<p>Newton was launched publicly in 2025 as open source. Its design separates model description, solvers and framework interfaces, so one robot model can use different solvers (rigid, soft, MuJoCo Warp and others) to trade accuracy, speed and features.</p><p>Because it is built on Warp, researchers can write new physics kernels in Python that run on GPUs and use Warp's automatic differentiation for differentiable simulation.</p>"
+    confuse:
+      - ["Newton vs MuJoCo", "MuJoCo is a specific engine; Newton is a framework with pluggable solvers, one of which is MuJoCo Warp."]
+      - ["Newton vs Warp", "Warp is a general Python framework for GPU computing; Newton is a physics engine written with it."]
+    pits:
+      - "The project is young and APIs change quickly; read release notes before upgrading."
+      - "Different solvers may behave differently on the same model; re-validate when switching."
+      - "Differentiable doesn't mean useful gradients: contact gradients are often non-smooth."
+    quiz:
+      - ["How do Newton and MuJoCo Warp relate?", ["MuJoCo Warp can be one of Newton's solvers", "They are identical", "Newton is an old MuJoCo version", "Unrelated"], 0, "Newton is a pluggable-solver framework; MuJoCo Warp is one solver."]
+      - ["A benefit of building Newton on Warp?", ["Extend GPU physics kernels in Python, with automatic differentiation", "No GPU needed", "Rendering only", "Larger size"], 0, "Warp makes GPU programming and gradients easier."]
+
+genesis:
+  zh:
+    analogy: "Genesis 像一个“多面手”实验室：刚体、软体、布料、液体都能在同一个场景里一起算，还主打速度。"
+    problem: "很多任务同时涉及多种材料，比如倒水、揉面、叠衣服。Genesis 把多种物理求解器整合到一个开源平台里，并强调在 GPU 上的高速仿真。"
+    how:
+      - ["统一场景", "在 Python 中搭建包含机器人、刚体和可变形物体的场景。"]
+      - ["多求解器", "刚体用刚体求解器，软体和液体用[[物质点法|MPM]]、[[光滑粒子流体动力学|SPH]]、[[基于位置的动力学|PBD]]等方法。"]
+      - ["耦合计算", "让不同材料之间可以相互作用。"]
+      - ["并行训练", "批量运行多个环境，用于强化学习等。"]
+    rigor: "<p>Genesis 于 2024 年底开源，定位为通用物理仿真平台，整合了多种求解器并支持 GPU 并行。项目团队之后成立了同名公司 Genesis AI。</p><p>发布时宣传的速度数字曾引发社区对测试条件是否可比的讨论：不同引擎的速度对比高度依赖场景复杂度、接触数量和精度设置，比较时应在相同任务和设置下自己测试。</p>"
+    confuse:
+      - ["Genesis 与 Genesis AI", "Genesis 是开源物理仿真平台；Genesis AI 是由其团队成立的机器人公司，新闻里两者都会出现。"]
+      - ["Genesis 与 MuJoCo", "MuJoCo 专注于刚体多关节和接触的准确性；Genesis 侧重多材料统一仿真和速度。"]
+    pits:
+      - "直接比较不同引擎宣传的速度数字，忽略了场景和精度设置不同。"
+      - "多材料耦合仿真对参数非常敏感，需要逐步调试。"
+      - "新平台的生态和文档仍在完善，复杂需求要预留排查时间。"
+    quiz:
+      - ["Genesis 的主要特点是？", ["在一个平台里统一仿真刚体、软体、液体等多种材料", "只能仿真刚体", "只用于渲染图片", "只能在 CPU 上运行"], 0, "多材料统一仿真是它的核心定位。"]
+      - ["比较不同物理引擎的速度时，最需要注意什么？", ["场景复杂度、接触数量和精度设置要一致", "看谁的宣传数字最大", "只看官网截图", "比较 logo 颜色"], 0, "速度强烈依赖测试设置，设置不同的数字不可比。"]
+  en:
+    analogy: "Genesis is an all-round lab where rigid bodies, soft bodies, cloth and liquids are computed together in one scene, with speed as a headline feature."
+    problem: "Many tasks involve several materials at once, such as pouring water, kneading dough or folding clothes. Genesis combines multiple physics solvers in one open-source platform with an emphasis on fast GPU simulation."
+    how:
+      - ["One scene", "Build scenes with robots, rigid and deformable objects in Python."]
+      - ["Many solvers", "Rigid solvers for rigid bodies; MPM, SPH and PBD for soft bodies and liquids."]
+      - ["Coupling", "Different materials interact with each other."]
+      - ["Parallel training", "Batch many environments for RL and similar uses."]
+    rigor: "<p>Genesis was open-sourced at the end of 2024 as a general physics platform combining multiple solvers with GPU parallelism. The team later founded a company, Genesis AI.</p><p>Its launch speed claims sparked community debate about whether test conditions were comparable: engine speed comparisons depend heavily on scene complexity, contact count and accuracy settings, so benchmark under identical tasks and settings yourself.</p>"
+    confuse:
+      - ["Genesis vs Genesis AI", "Genesis is the open-source simulator; Genesis AI is the robotics company its team founded. Both appear in news."]
+      - ["Genesis vs MuJoCo", "MuJoCo focuses on accurate articulated rigid-body contact; Genesis emphasizes unified multi-material simulation and speed."]
+    pits:
+      - "Comparing advertised speed numbers across engines ignores different scenes and accuracy settings."
+      - "Multi-material coupling is very parameter-sensitive; tune step by step."
+      - "A newer platform's ecosystem and docs are still maturing; budget time for debugging."
+    quiz:
+      - ["Genesis's main feature?", ["Unified simulation of rigid, soft, liquid and other materials", "Rigid bodies only", "Rendering only", "CPU only"], 0, "Unified multi-material simulation is its core positioning."]
+      - ["What matters most when comparing engine speeds?", ["Same scene complexity, contact count and accuracy settings", "Whoever claims the biggest number", "Website screenshots", "Logo colors"], 0, "Speed depends heavily on test settings; different setups aren't comparable."]
+
+pybullet:
+  zh:
+    analogy: "PyBullet 像一辆老款家用车：不是最快、最新，但上手简单、资料多、到处都能开，很多人学开车都从它开始。"
+    problem: "入门者和教学需要一个安装简单、接口直观、示例丰富的仿真器。PyBullet 是 Bullet 物理引擎的 Python 接口，曾是机器人学习研究最常用的仿真器之一。"
+    how:
+      - ["pip 安装", "一行命令安装，自带大量机器人和物体模型。"]
+      - ["加载 URDF", "直接加载 URDF 描述的机器人。"]
+      - ["逐步仿真", "调用 stepSimulation 推进，读取关节状态、施加控制。"]
+      - ["简单渲染", "提供基础相机图像，可用于视觉策略的早期实验。"]
+    rigor: "<p>Bullet 由 Erwin Coumans 开发，最初用于游戏和影视，PyBullet 提供了面向机器人的 Python 接口和工具（逆运动学、URDF 加载、相机渲染等），在 2017–2021 年前后被大量强化学习和机器人论文采用。</p><p>它主要在 CPU 上运行，大规模 GPU 并行能力有限，接触仿真的精度和稳定性也不如专为机器人设计的新引擎，因此新的大规模训练工作多转向 Isaac Lab、MuJoCo（含 GPU 版）、ManiSkill 等。</p>"
+    confuse:
+      - ["PyBullet 与 Bullet", "Bullet 是 C++ 物理引擎；PyBullet 是它的 Python 接口和机器人工具集。"]
+      - ["PyBullet 与 Isaac Lab", "PyBullet 简单、轻量、主要用 CPU；Isaac Lab 功能强、依赖 GPU，适合大规模训练。"]
+    pits:
+      - "用 PyBullet 结果宣称真机性能，接触精度不足可能导致结论偏差。"
+      - "大规模强化学习时速度成为瓶颈。"
+      - "默认参数下物体容易抖动，需要调节求解迭代次数和接触参数。"
+    quiz:
+      - ["PyBullet 最适合的场景是？", ["入门学习、教学和小规模实验", "上万环境的 GPU 并行训练", "电影级渲染", "芯片设计"], 0, "上手简单是它的最大优势。"]
+      - ["新的大规模训练工作为什么常不用 PyBullet？", ["GPU 并行能力有限、接触精度一般", "它不支持 Python", "它不能加载机器人", "它需要付费"], 0, "规模和精度上不如新一代 GPU 引擎。"]
+  en:
+    analogy: "PyBullet is an older family car: not the fastest or newest, but easy to drive, well documented and everywhere, so many people learn on it."
+    problem: "Beginners and courses need a simulator that installs easily, has an intuitive API and many examples. PyBullet, the Python interface to the Bullet engine, was once among the most used simulators in robot learning research."
+    how:
+      - ["pip install", "One command, with many bundled robot and object models."]
+      - ["Load URDF", "Load URDF robots directly."]
+      - ["Step", "Call stepSimulation, read joint states and apply control."]
+      - ["Basic rendering", "Simple camera images for early vision experiments."]
+    rigor: "<p>Bullet was developed by Erwin Coumans for games and film; PyBullet added robotics-oriented Python tools (IK, URDF loading, camera rendering) and was widely used in RL and robotics papers around 2017–2021.</p><p>It runs mainly on CPU with limited GPU parallelism, and its contact accuracy and stability trail newer robotics-focused engines, so new large-scale training has largely moved to Isaac Lab, MuJoCo (including GPU versions) and ManiSkill.</p>"
+    confuse:
+      - ["PyBullet vs Bullet", "Bullet is the C++ engine; PyBullet is its Python interface and robotics toolkit."]
+      - ["PyBullet vs Isaac Lab", "PyBullet is simple, light and CPU-based; Isaac Lab is powerful, GPU-based and built for scale."]
+    pits:
+      - "Claiming real-robot performance from PyBullet results can mislead because contact accuracy is limited."
+      - "Speed becomes a bottleneck for large-scale RL."
+      - "Default settings make objects jitter; tune solver iterations and contact parameters."
+    quiz:
+      - ["Where does PyBullet fit best?", ["Learning, teaching and small experiments", "GPU training with tens of thousands of environments", "Film-quality rendering", "Chip design"], 0, "Ease of use is its main strength."]
+      - ["Why do new large-scale projects often skip PyBullet?", ["Limited GPU parallelism and modest contact accuracy", "No Python support", "Can't load robots", "It's paid"], 0, "It trails newer GPU engines in scale and accuracy."]
+
+drake:
+  zh:
+    analogy: "Drake 像一位严谨的工程师：不追求一秒跑上万个环境，而是把动力学、约束和优化算得清清楚楚，适合需要“讲道理”的控制和规划。"
+    problem: "很多机器人问题需要精确的动力学模型、可靠的接触处理，以及和数学优化紧密结合的工具，比如轨迹优化、系统验证。Drake 由丰田研究院主导开发，把多体仿真、优化求解和控制设计整合在一起。"
+    how:
+      - ["建模", "用多体动力学描述机器人，支持 URDF、SDF 等格式。"]
+      - ["系统框图", "把控制器、传感器、机器人连接成系统框图，统一仿真。"]
+      - ["优化工具", "内置轨迹优化、逆运动学、数学规划接口，可调用多种求解器。"]
+      - ["精细接触", "提供[[水弹性接触|Hydroelastic Contact]]等模型，更真实地模拟面接触。"]
+    rigor: "<p>Drake 源自 MIT Russ Tedrake 团队，后由丰田研究院（TRI）主导维护，C++ 实现并提供 Python 接口。它强调数值严谨：系统以连续时间或离散时间框图建模，可以对动力学求导，便于做线性化、稳定性分析和基于优化的控制。</p><p>其水弹性接触模型用两个物体的“压力场”计算面接触，比点接触更适合模拟夹持、放置等需要稳定面接触的操作。代价是计算更重，不适合超大规模并行强化学习。</p>"
+    confuse:
+      - ["Drake 与 MuJoCo", "两者都重视准确性；Drake 更强调优化、控制设计和系统化建模，MuJoCo 更常用于学习类研究和快速仿真。"]
+      - ["Drake 与 ROS", "ROS 是机器人软件通信框架；Drake 是动力学、优化和仿真工具箱，两者可以配合使用。"]
+    pits:
+      - "上手门槛较高，需要理解系统框图和优化建模。"
+      - "精细接触模型计算量大，不适合超大规模并行训练。"
+      - "模型的碰撞几何和材料参数设置不当，接触结果会不稳定。"
+    quiz:
+      - ["Drake 最突出的特点是？", ["多体仿真与数学优化、控制设计紧密结合", "主打游戏画面", "只能做流体", "只能在网页运行"], 0, "它面向需要严谨建模和优化的机器人问题。"]
+      - ["水弹性接触模型的好处是？", ["更真实地模拟面接触，适合夹持和放置", "计算最快", "不需要几何形状", "只用于液体"], 0, "用压力场计算面接触，比点接触更贴近真实。"]
+  en:
+    analogy: "Drake is a rigorous engineer: not about running ten thousand environments per second, but about getting dynamics, constraints and optimization exactly right, for control and planning that must be reasoned about."
+    problem: "Many robotics problems need precise dynamics, reliable contact and tools tightly integrated with mathematical optimization, such as trajectory optimization and verification. Drake, led by Toyota Research Institute, combines multibody simulation, optimization and control design."
+    how:
+      - ["Model", "Describe robots with multibody dynamics, loading URDF or SDF."]
+      - ["System diagrams", "Wire controllers, sensors and robots into diagrams simulated together."]
+      - ["Optimization tools", "Built-in trajectory optimization, IK and a math programming interface to many solvers."]
+      - ["Rich contact", "Models such as hydroelastic contact simulate surface contact more realistically."]
+    rigor: "<p>Drake originated in Russ Tedrake's group at MIT and is now led by TRI, written in C++ with Python bindings. It emphasizes numerical rigor: systems are continuous- or discrete-time diagrams whose dynamics can be differentiated for linearization, stability analysis and optimization-based control.</p><p>Hydroelastic contact computes surface contact from pressure fields of the two bodies, better suited to grasping and placing that rely on stable surface contact, at a higher computational cost that doesn't suit massive parallel RL.</p>"
+    confuse:
+      - ["Drake vs MuJoCo", "Both value accuracy; Drake emphasizes optimization, control design and systematic modeling, MuJoCo is more common in learning research and fast simulation."]
+      - ["Drake vs ROS", "ROS is a robot software communication framework; Drake is a dynamics, optimization and simulation toolbox. They can work together."]
+    pits:
+      - "A steeper learning curve: you need system diagrams and optimization modeling."
+      - "Rich contact models are heavy and unsuited to huge parallel training."
+      - "Poor collision geometry or material parameters make contact unstable."
+    quiz:
+      - ["Drake's standout feature?", ["Tight integration of multibody simulation with optimization and control design", "Game graphics", "Fluids only", "Runs only in browsers"], 0, "It targets robotics problems needing rigorous modeling and optimization."]
+      - ["Benefit of hydroelastic contact?", ["More realistic surface contact for grasping and placing", "Fastest computation", "No geometry needed", "Liquids only"], 0, "Pressure fields model surface contact better than point contact."]
+
+contact-modeling:
+  zh:
+    analogy: "手指按在桌上时，桌子推回来的力不会把手指拉下去，而且推得越用力，能抵抗的滑动也越大。接触建模就是把这些“常识”变成仿真器能算的数学。"
+    problem: "抓取、推、走路都离不开接触。接触算得不准，仿真里能抓住的东西到真机就滑掉、能走稳的步态到真机就摔倒。接触建模的质量直接决定仿真结果能不能迁移到现实。"
+    how:
+      - ["检测接触", "找出相互接触或即将接触的几何体和接触点。"]
+      - ["法向约束", "物体不能互相穿透，接触力只能推不能拉。"]
+      - ["摩擦约束", "切向摩擦力不超过法向力乘以摩擦系数（摩擦锥）。"]
+      - ["求解", "同时满足所有约束，求出每个接触点的力。"]
+    rigor: "<p>硬接触通常写成[[互补约束|Complementarity Constraint]]：间隙 φ ≥ 0、法向力 λ ≥ 0、且 φ·λ = 0（要么分开、要么有力）。精确求解是困难的非凸问题，工程上常用近似：[[线性互补问题|LCP]]线性化摩擦锥、惩罚法（允许穿透并按穿透深度产生弹簧力）、MuJoCo 的凸优化软接触、Drake 的水弹性接触等。</p><p>不同近似在稳定性、速度、物理真实性上取舍不同。常见现象包括物体“漂移”、高频抖动、静摩擦失效（本应静止的物体缓慢滑动）。</p>"
+    confuse:
+      - ["硬接触与软接触", "硬接触严格不允许穿透，求解难、易不稳定；软接触允许微小穿透，稳定但需要调软硬参数。"]
+      - ["碰撞检测与接触求解", "碰撞检测回答“哪里碰到了”；接触求解回答“碰到后受多大的力”。"]
+    pits:
+      - "碰撞体用了复杂的网格，导致接触点过多、计算慢且不稳定，应尽量用凸体或基本形状。"
+      - "摩擦系数随便设，抓取在仿真里太容易或太难。"
+      - "时间步长太大，快速碰撞会穿透。"
+    quiz:
+      - ["接触力的基本性质之一是？", ["只能推不能拉", "只能拉不能推", "与物体是否接触无关", "永远为零"], 0, "接触面只能产生排斥力。"]
+      - ["“摩擦锥”约束的含义是？", ["切向摩擦力不超过法向力乘以摩擦系数", "物体必须是锥形", "摩擦力永远等于重力", "只在液体中成立"], 0, "摩擦力的大小受法向力限制。"]
+  en:
+    analogy: "When your finger presses a table, the table pushes back but never pulls, and the harder you press, the more sliding it resists. Contact modeling turns that common sense into math a simulator can compute."
+    problem: "Grasping, pushing and walking all depend on contact. If contact is wrong, objects that stay grasped in sim slip on hardware and stable gaits fall. Contact quality decides whether sim results transfer."
+    how:
+      - ["Detect", "Find touching or nearly touching geometries and contact points."]
+      - ["Normal constraint", "No interpenetration; contact forces push, never pull."]
+      - ["Friction constraint", "Tangential friction can't exceed normal force times the friction coefficient (the friction cone)."]
+      - ["Solve", "Find the forces at all contacts that satisfy every constraint together."]
+    rigor: "<p>Hard contact is usually a complementarity constraint: gap φ ≥ 0, normal force λ ≥ 0 and φ·λ = 0 (either separated or pushing). Exact solutions are hard non-convex problems, so engines approximate: LCPs with linearized friction cones, penalty methods (allow penetration and push back like a spring), MuJoCo's convex soft contact, Drake's hydroelastic contact.</p><p>Each approximation trades stability, speed and realism. Typical artifacts are drift, high-frequency jitter and static friction failure, where objects that should rest slowly slide.</p>"
+    confuse:
+      - ["Hard vs soft contact", "Hard contact forbids penetration and is hard to solve stably; soft contact allows tiny penetration and is stable but needs stiffness tuning."]
+      - ["Collision detection vs contact solving", "Detection answers where things touch; solving answers how much force results."]
+    pits:
+      - "Complex mesh colliders create too many contact points, making simulation slow and unstable; prefer convex or primitive shapes."
+      - "Arbitrary friction coefficients make grasping too easy or too hard in sim."
+      - "Large time steps let fast impacts penetrate."
+    quiz:
+      - ["A basic property of contact forces?", ["They push but never pull", "They pull but never push", "They don't depend on touching", "Always zero"], 0, "Contact surfaces can only repel."]
+      - ["What does the friction cone mean?", ["Friction can't exceed normal force times the coefficient", "Objects must be cone-shaped", "Friction always equals gravity", "Only in liquids"], 0, "Friction magnitude is bounded by the normal force."]
+
+differentiable-sim:
+  zh:
+    analogy: "普通仿真只告诉你“这样做结果是 70 分”；可微仿真还能告诉你“往哪个方向调一点能多拿几分”，就像考试不只给分数，还附上改进建议。"
+    problem: "在普通仿真里优化控制或物理参数只能靠大量试错。可微仿真能算出结果对输入（动作、质量、摩擦等）的梯度，可以直接用梯度下降高效优化，用于系统辨识、轨迹优化和策略学习。"
+    how:
+      - ["记录计算", "仿真每一步的计算都可追踪。"]
+      - ["反向传播", "像训练神经网络一样，从最终目标反向求导。"]
+      - ["得到梯度", "得到目标对动作序列、物理参数的梯度。"]
+      - ["梯度优化", "用梯度更新动作或参数，迭代改进。"]
+    rigor: "<p>实现方式包括自动微分框架（JAX、Warp、Taichi 等）上编写的仿真器，如 Brax、MJX、DiffTaichi，以及支持梯度的 Newton。梯度可用于：[[系统辨识|System Identification]]（拟合真机的质量、摩擦）、轨迹优化，以及把仿真器嵌入策略学习中。</p><p>主要问题在接触：接触是突变的（碰上与没碰上之间是跳变），梯度可能为零、爆炸或误导。常见对策是平滑接触模型、随机平滑，或把可微仿真与强化学习结合使用。</p>"
+    confuse:
+      - ["可微仿真与强化学习", "强化学习把仿真当黑盒，只看奖励；可微仿真直接利用仿真内部的梯度，样本效率高，但对接触突变敏感。"]
+      - ["可微仿真与神经网络世界模型", "可微仿真基于物理方程；神经网络世界模型从数据中学，两者都能求梯度。"]
+    pits:
+      - "接触处的梯度不连续，优化可能卡住或发散。"
+      - "长时间序列反向传播，梯度容易爆炸或消失。"
+      - "梯度只能在局部改进，容易陷入局部最优。"
+    quiz:
+      - ["可微仿真相比普通仿真多提供了什么？", ["结果对输入的梯度", "更好看的画面", "更多的机器人模型", "网络连接"], 0, "梯度让优化可以直接沿改进方向走。"]
+      - ["可微仿真最大的难点通常在？", ["接触带来的突变使梯度不可靠", "文件太大", "不支持 Python", "颜色不准"], 0, "接触的跳变让梯度可能为零或爆炸。"]
+  en:
+    analogy: "A normal simulator tells you “this scored 70”; a differentiable one also tells you which way to adjust to score higher, like an exam that comes with improvement notes."
+    problem: "Optimizing controls or physical parameters in ordinary simulation needs heavy trial and error. A differentiable simulator gives gradients of outcomes with respect to inputs such as actions, mass and friction, enabling efficient gradient-based optimization for system identification, trajectory optimization and policy learning."
+    how:
+      - ["Track computation", "Every simulation step is traceable."]
+      - ["Backpropagate", "Differentiate backward from the objective, like training a network."]
+      - ["Get gradients", "Obtain gradients with respect to action sequences and physical parameters."]
+      - ["Optimize", "Update actions or parameters and iterate."]
+    rigor: "<p>Implementations build simulators on autodiff frameworks (JAX, Warp, Taichi), such as Brax, MJX and DiffTaichi, plus gradient-capable Newton. Gradients serve system identification (fitting real mass and friction), trajectory optimization and embedding simulation in policy learning.</p><p>The main problem is contact: it is discontinuous (touching versus not), so gradients can vanish, explode or mislead. Remedies include smoothed contact models, randomized smoothing, or combining differentiable simulation with RL.</p>"
+    confuse:
+      - ["Differentiable sim vs RL", "RL treats the simulator as a black box and only sees reward; differentiable sim uses internal gradients, more sample-efficient but sensitive to contact discontinuities."]
+      - ["Differentiable sim vs neural world models", "Differentiable sim follows physics equations; neural world models learn from data. Both can provide gradients."]
+    pits:
+      - "Gradients are discontinuous at contacts, so optimization stalls or diverges."
+      - "Backpropagating through long horizons explodes or vanishes gradients."
+      - "Gradients only improve locally and can trap you in local optima."
+    quiz:
+      - ["What does a differentiable simulator add?", ["Gradients of outcomes with respect to inputs", "Nicer graphics", "More robot models", "Network access"], 0, "Gradients let optimization move directly toward improvement."]
+      - ["Its biggest difficulty is usually…", ["Contact discontinuities making gradients unreliable", "Large files", "No Python", "Wrong colors"], 0, "Contact jumps make gradients vanish or explode."]
+
+# ===================== 训练框架 =====================
+isaac-lab:
+  zh:
+    analogy: "如果物理引擎是发动机，Isaac Lab 就是整车：在 Isaac Sim 的物理和渲染之上，配好了机器人、任务、奖励、传感器和训练脚本，开箱就能训练。"
+    problem: "直接用物理引擎搭训练环境要写大量重复代码。Isaac Lab 提供面向机器人学习的统一框架，支持 GPU 大规模并行的强化学习和模仿学习，覆盖行走、操作、灵巧手等任务。"
+    how:
+      - ["选机器人和任务", "内置多种机械臂、四足、人形和示例任务。"]
+      - ["配置环境", "用配置类定义观测、动作、奖励、终止条件、随机化。"]
+      - ["并行训练", "在 GPU 上同时跑数千个环境，接入常用强化学习库。"]
+      - ["评估与迁移", "录制视频、导出策略，用于真机部署。"]
+    rigor: "<p>Isaac Lab 是 Isaac Gym 和 Orbit 的继任者，构建在 Isaac Sim（基于 Omniverse、使用 PhysX 和 RTX 渲染）之上。它提供基于[[管理器|Manager-based]]的模块化环境设计（观测、奖励、事件分别配置），也支持直接编写的环境以追求性能。</p><p>特色包括：带相机渲染的并行环境（[[分块渲染|Tiled Rendering]]）、丰富的传感器（相机、激光雷达、接触传感器）、域随机化工具、遥操作和模仿学习数据工具。新版本还在接入 Newton 等其他物理后端。</p>"
+    confuse:
+      - ["Isaac Lab 与 Isaac Sim", "Isaac Sim 是通用机器人仿真平台；Isaac Lab 是构建在其上的机器人学习框架。"]
+      - ["Isaac Lab 与 Isaac Gym", "Isaac Gym 是较早的 GPU 强化学习预览版，已停止更新；Isaac Lab 是其继任者。"]
+    pits:
+      - "对显卡和驱动有较高要求，安装前确认硬件和系统版本。"
+      - "开启相机渲染后，环境数量需大幅减少。"
+      - "直接沿用示例任务的奖励，换机器人后效果可能很差。"
+    quiz:
+      - ["Isaac Lab 与 Isaac Sim 的关系是？", ["Isaac Lab 是构建在 Isaac Sim 之上的机器人学习框架", "两者是竞争对手", "Isaac Sim 构建在 Isaac Lab 之上", "完全无关"], 0, "Isaac Sim 提供物理和渲染，Isaac Lab 提供学习环境和工具。"]
+      - ["Isaac Lab 最核心的能力之一是？", ["在 GPU 上大规模并行训练机器人策略", "编辑视频", "设计芯片", "管理数据库"], 0, "GPU 大规模并行是它的主要优势。"]
+  en:
+    analogy: "If the physics engine is the motor, Isaac Lab is the whole car: on top of Isaac Sim's physics and rendering it ships robots, tasks, rewards, sensors and training scripts ready to go."
+    problem: "Building training environments directly on a physics engine means lots of boilerplate. Isaac Lab is a unified robot learning framework with GPU-parallel RL and imitation learning for locomotion, manipulation and dexterous hands."
+    how:
+      - ["Pick robots and tasks", "Many arms, quadrupeds, humanoids and example tasks are built in."]
+      - ["Configure", "Config classes define observations, actions, rewards, terminations and randomization."]
+      - ["Train in parallel", "Thousands of GPU environments, plugged into common RL libraries."]
+      - ["Evaluate and transfer", "Record videos and export policies for hardware."]
+    rigor: "<p>Isaac Lab succeeds Isaac Gym and Orbit and is built on Isaac Sim (Omniverse, with PhysX and RTX rendering). It offers manager-based modular environments (observations, rewards and events configured separately) and direct environments for performance.</p><p>Highlights include parallel camera rendering (tiled rendering), rich sensors (cameras, LiDAR, contact sensors), domain randomization tools, and teleoperation and imitation data tools. Newer versions are adding other physics backends such as Newton.</p>"
+    confuse:
+      - ["Isaac Lab vs Isaac Sim", "Isaac Sim is a general robot simulation platform; Isaac Lab is the robot learning framework built on it."]
+      - ["Isaac Lab vs Isaac Gym", "Isaac Gym was an earlier GPU RL preview, no longer updated; Isaac Lab is its successor."]
+    pits:
+      - "Demanding GPU and driver requirements; check hardware and OS before installing."
+      - "Enabling cameras requires far fewer environments."
+      - "Reusing example rewards on a different robot often works poorly."
+    quiz:
+      - ["How do Isaac Lab and Isaac Sim relate?", ["Isaac Lab is a learning framework built on Isaac Sim", "Competitors", "Isaac Sim is built on Isaac Lab", "Unrelated"], 0, "Isaac Sim provides physics and rendering; Isaac Lab adds learning environments and tools."]
+      - ["A core capability of Isaac Lab?", ["Massively parallel GPU training of robot policies", "Video editing", "Chip design", "Database management"], 0, "GPU parallelism is its main strength."]
+  tl:
+    - ["2021", "Isaac Gym", "GPU 端到端强化学习预览版", "GPU end-to-end RL preview"]
+    - ["2023", "Orbit", "基于 Isaac Sim 的模块化机器人学习框架", "A modular robot learning framework on Isaac Sim"]
+    - ["2024", "Isaac Lab", "整合 Isaac Gym 与 Orbit，成为统一框架", "Unifies Isaac Gym and Orbit into one framework"]
+
+mujoco-playground:
+  zh:
+    analogy: "MuJoCo Playground 像一套装好器材的健身房：机器人、任务、训练脚本都摆好了，进去就能练，几分钟就能看到效果。"
+    problem: "即使有了 GPU 版 MuJoCo，从零搭建训练环境仍然费时。Playground 提供一套基于 MuJoCo GPU 版的开源环境和训练配置，覆盖经典控制、四足和人形运动、灵巧操作等，并强调快速训练和真机迁移。"
+    how:
+      - ["选环境", "从经典控制、运动、操作等类别中选择任务。"]
+      - ["一键训练", "使用附带的强化学习配置，在单张 GPU 上训练。"]
+      - ["视觉任务", "部分任务支持批量渲染的相机输入。"]
+      - ["迁移真机", "部分策略已在真实四足、人形和机械臂上验证。"]
+    rigor: "<p>MuJoCo Playground 由谷歌 DeepMind 等于 2025 年发布，基于 MJX，并跟进 MuJoCo Warp。它把“仿真器 + 环境 + 训练配置 + 真机验证”打包在一起，降低了用 MuJoCo 做大规模强化学习的门槛。</p><p>相较 Isaac Lab，它更轻量、依赖更少、以 Python 和 JAX 生态为主；在需要复杂渲染和传感器模拟的任务上，功能相对较少。</p>"
+    confuse:
+      - ["MuJoCo Playground 与 MuJoCo", "MuJoCo 是物理引擎；Playground 是基于它的训练环境集合。"]
+      - ["MuJoCo Playground 与 Isaac Lab", "两者都是机器人学习框架；Playground 轻量、基于 MuJoCo/JAX，Isaac Lab 功能更全、基于 Isaac Sim。"]
+    pits:
+      - "JAX 版本和显卡环境不匹配，安装时容易出错。"
+      - "示例任务调好的参数不一定适用于你的机器人模型。"
+      - "只在仿真里跑得快，不代表能迁移到真机，仍需执行器建模和随机化。"
+    quiz:
+      - ["MuJoCo Playground 是什么？", ["基于 MuJoCo GPU 版的开源训练环境集合", "一款游戏", "一种机器人硬件", "一个数据集网站"], 0, "它把环境和训练配置打包，开箱即用。"]
+      - ["与 Isaac Lab 相比，Playground 的特点是？", ["更轻量、依赖少，基于 MuJoCo 和 JAX 生态", "渲染功能更强", "只能用 CPU", "需要付费授权"], 0, "轻量易用是它的主要定位。"]
+  en:
+    analogy: "MuJoCo Playground is a gym with the equipment already set up: robots, tasks and training scripts are ready, and you see results in minutes."
+    problem: "Even with GPU MuJoCo, building training environments from scratch takes time. Playground is an open set of environments and training configs on GPU MuJoCo, covering classic control, quadruped and humanoid locomotion and dexterous manipulation, with fast training and real-robot transfer in mind."
+    how:
+      - ["Pick an environment", "Choose from control, locomotion and manipulation tasks."]
+      - ["Train in one command", "Use the bundled RL configs on a single GPU."]
+      - ["Vision tasks", "Some tasks support batch-rendered camera input."]
+      - ["Transfer", "Some policies have been validated on real quadrupeds, humanoids and arms."]
+    rigor: "<p>MuJoCo Playground was released in 2025 by Google DeepMind and collaborators, built on MJX and following MuJoCo Warp. It packages simulator, environments, training configs and real-robot validation, lowering the bar for large-scale RL with MuJoCo.</p><p>Compared with Isaac Lab it is lighter, with fewer dependencies and a Python/JAX focus, but offers less for tasks needing complex rendering and sensor simulation.</p>"
+    confuse:
+      - ["Playground vs MuJoCo", "MuJoCo is the engine; Playground is a collection of training environments on it."]
+      - ["Playground vs Isaac Lab", "Both are robot learning frameworks; Playground is light and MuJoCo/JAX-based, Isaac Lab is fuller-featured and built on Isaac Sim."]
+    pits:
+      - "Mismatched JAX and GPU driver versions make installation fail."
+      - "Parameters tuned for example tasks may not suit your robot."
+      - "Fast in sim doesn't mean transferable; you still need actuator modeling and randomization."
+    quiz:
+      - ["What is MuJoCo Playground?", ["An open collection of training environments on GPU MuJoCo", "A game", "Robot hardware", "A dataset website"], 0, "It packages environments and training configs ready to use."]
+      - ["Compared with Isaac Lab, Playground is…", ["Lighter with fewer dependencies, built on MuJoCo and JAX", "Stronger at rendering", "CPU only", "Paid"], 0, "Lightweight ease of use is its positioning."]
+
+maniskill:
+  zh:
+    analogy: "ManiSkill 像一套专门练“手上功夫”的题库：抓、放、插、开门、拧瓶盖，题目多、评分统一，还能在 GPU 上批量刷题。"
+    problem: "机械臂操作研究需要大量多样、可复现的任务和统一的评测方式。ManiSkill 提供基于 GPU 并行仿真的操作任务集合和基准，支持强化学习、模仿学习和视觉策略。"
+    how:
+      - ["选任务", "从抓取、装配、移动操作等任务中选择。"]
+      - ["选观测", "状态、点云或 RGB-D 图像。"]
+      - ["并行仿真", "GPU 上同时运行大量环境（含渲染）。"]
+      - ["统一评测", "用标准指标比较不同方法。"]
+    rigor: "<p>ManiSkill 由加州大学圣地亚哥分校 Hao Su 团队开发，基于 SAPIEN 仿真器（底层使用 PhysX）。ManiSkill3（2024）重点支持 GPU 并行仿真和渲染，使带视觉观测的操作任务也能大规模训练，并提供示范数据和基线算法。</p><p>它常被用作操作类算法的基准，也用于生成仿真示范数据供模仿学习使用。</p>"
+    confuse:
+      - ["ManiSkill 与 Isaac Lab", "ManiSkill 专注机械臂操作任务和基准；Isaac Lab 覆盖范围更广，包括运动控制等。"]
+      - ["ManiSkill 与 LIBERO", "两者都可用于评测操作策略；LIBERO 侧重终身学习和语言任务，ManiSkill 侧重多样操作任务和大规模并行。"]
+    pits:
+      - "仿真里的物体材质和摩擦与真实差异大，基准成绩不等于真机能力。"
+      - "不同版本任务定义有变化，比较论文结果时要确认版本。"
+      - "视觉观测的渲染风格与真实相机差异大，需要额外的视觉随机化。"
+    quiz:
+      - ["ManiSkill 主要用于？", ["机械臂操作任务的训练与基准评测", "语音识别", "芯片仿真", "天气预报"], 0, "它是操作类任务的仿真框架和基准。"]
+      - ["比较不同论文的 ManiSkill 成绩时要注意？", ["任务版本和设置是否一致", "论文页数", "作者国籍", "图片颜色"], 0, "版本和设置不同，成绩不可直接比较。"]
+  en:
+    analogy: "ManiSkill is a question bank for hand skills: pick, place, insert, open doors, twist caps; lots of problems, uniform scoring, and batch practice on GPUs."
+    problem: "Manipulation research needs many diverse, reproducible tasks with standard evaluation. ManiSkill provides GPU-parallel manipulation tasks and benchmarks for RL, imitation learning and vision policies."
+    how:
+      - ["Pick a task", "Grasping, assembly, mobile manipulation and more."]
+      - ["Pick observations", "State, point clouds or RGB-D images."]
+      - ["Simulate in parallel", "Many environments with rendering at once on GPU."]
+      - ["Evaluate uniformly", "Compare methods with standard metrics."]
+    rigor: "<p>ManiSkill comes from Hao Su's group at UC San Diego and is built on the SAPIEN simulator (PhysX underneath). ManiSkill3 (2024) focuses on GPU-parallel simulation and rendering so vision-based manipulation can train at scale, with demonstrations and baselines included.</p><p>It is a common benchmark for manipulation algorithms and a source of simulated demonstrations for imitation learning.</p>"
+    confuse:
+      - ["ManiSkill vs Isaac Lab", "ManiSkill focuses on manipulation tasks and benchmarks; Isaac Lab covers more, including locomotion."]
+      - ["ManiSkill vs LIBERO", "Both evaluate manipulation policies; LIBERO emphasizes lifelong learning and language tasks, ManiSkill emphasizes diverse tasks and massive parallelism."]
+    pits:
+      - "Sim materials and friction differ from reality; benchmark scores aren't real-robot ability."
+      - "Task definitions change between versions; check versions when comparing papers."
+      - "Rendered images look different from real cameras; add visual randomization."
+    quiz:
+      - ["What is ManiSkill mainly for?", ["Training and benchmarking robot arm manipulation", "Speech recognition", "Chip simulation", "Weather forecasting"], 0, "It is a simulation framework and benchmark for manipulation."]
+      - ["When comparing ManiSkill scores across papers, check…", ["Whether task versions and settings match", "Page counts", "Authors' nationality", "Image colors"], 0, "Different versions or settings make scores incomparable."]
+
+vectorized-env:
+  zh:
+    analogy: "一个老师一次只改一份作业很慢；把一千份作业摞成一叠，用同一套标准批量批改，就快得多。并行环境就是把很多个仿真环境“摞起来”一起算。"
+    problem: "强化学习需要和环境大量交互。一个环境一个环境地推进，大部分时间花在循环和数据搬运上。把环境向量化，一次推进一批，能充分利用 GPU 的并行算力。"
+    how:
+      - ["统一接口", "所有环境的观测、动作都组织成批量张量，第一维是环境编号。"]
+      - ["批量步进", "一次调用推进所有环境。"]
+      - ["自动重置", "某个环境结束时自动重置，不影响其他环境。"]
+      - ["批量推理", "策略对整批观测一次性计算动作。"]
+    rigor: "<p>接口通常形如：obs = env.reset() 返回形状 (N, obs_dim)；obs, reward, done, info = env.step(actions) 中 actions 形状为 (N, act_dim)。CPU 上的向量化通常用多进程并行；GPU 上则把物理和数据都放在显存里，避免主机与显卡之间来回拷贝。</p><p>要点是[[自动重置|Auto-reset]]的处理：结束的环境要立即重置，但计算回报时需要正确区分“真正终止”和“超时截断”，否则价值估计会有偏差。</p>"
+    confuse:
+      - ["向量化环境与多进程", "多进程是 CPU 上实现并行的一种方式；GPU 向量化在同一个进程里用张量批量计算，规模大得多。"]
+      - ["终止与截断", "终止是任务真的结束（成功或失败）；截断是因为时间上限被强行停下，计算回报时处理方式不同。"]
+    pits:
+      - "把超时截断当作失败终止，价值函数会被低估。"
+      - "数据在 CPU 和 GPU 之间来回拷贝，并行带来的加速被抵消。"
+      - "所有环境用同一个随机种子，等于多次重复同一个环境。"
+    quiz:
+      - ["向量化环境返回的观测通常是什么形状？", ["(环境数量, 观测维度)", "单个数字", "一张图片", "一段文字"], 0, "第一维是环境编号，便于批量计算。"]
+      - ["把“超时截断”当成“失败终止”会导致？", ["价值估计出现偏差", "仿真更快", "画面更清晰", "没有任何影响"], 0, "两者对未来回报的处理不同，混淆会造成偏差。"]
+  en:
+    analogy: "A teacher grading one paper at a time is slow; stack a thousand papers and grade them as a batch with one rubric and it's much faster. Vectorized environments stack many simulations and compute them together."
+    problem: "RL needs huge amounts of interaction. Stepping environments one by one wastes time on loops and data movement. Vectorizing them steps a whole batch at once and uses GPU parallelism fully."
+    how:
+      - ["Uniform interface", "Observations and actions become batched tensors whose first dimension is the environment index."]
+      - ["Batch step", "One call advances every environment."]
+      - ["Auto-reset", "Finished environments reset automatically without affecting others."]
+      - ["Batch inference", "The policy computes actions for the whole batch at once."]
+    rigor: "<p>A typical API: obs = env.reset() returns shape (N, obs_dim); obs, reward, done, info = env.step(actions) with actions of shape (N, act_dim). CPU vectorization usually uses multiple processes; GPU vectorization keeps physics and data in GPU memory to avoid host-device copies.</p><p>The subtle part is auto-reset: finished environments reset immediately, but return computation must distinguish true termination from time-limit truncation, or value estimates become biased.</p>"
+    confuse:
+      - ["Vectorized envs vs multiprocessing", "Multiprocessing is one way to parallelize on CPUs; GPU vectorization batches tensors in one process at far larger scale."]
+      - ["Termination vs truncation", "Termination means the task truly ended; truncation means a time limit stopped it. Returns are handled differently."]
+    pits:
+      - "Treating timeouts as failures underestimates the value function."
+      - "Copying data between CPU and GPU cancels the speedup."
+      - "Using the same random seed everywhere just repeats one environment many times."
+    quiz:
+      - ["What shape are vectorized observations usually?", ["(number of environments, observation size)", "A single number", "One image", "Some text"], 0, "The first dimension indexes environments for batch computation."]
+      - ["Treating timeout truncation as failure causes…", ["Biased value estimates", "Faster simulation", "Sharper images", "Nothing"], 0, "They imply different future returns; mixing them biases estimates."]
+
+# ===================== 资产与场景 =====================
+robot-description:
+  zh:
+    analogy: "机器人描述文件就像一份带尺寸的“装配说明书”：有哪些零件、怎么用关节连起来、每个零件多重、长什么样。仿真器照着它把机器人“组装”出来。"
+    problem: "同一个机器人要在不同仿真器、控制软件、可视化工具之间使用，需要一种标准的描述格式。URDF、MJCF、USD 是三种最常见的格式，各有侧重。"
+    how:
+      - ["定义连杆", "每个刚体部件的质量、惯量、外观网格和碰撞形状。"]
+      - ["定义关节", "连接方式（转动、平移、固定）、转轴、活动范围、力矩上限。"]
+      - ["组成树", "连杆和关节组成一棵树，描述整个机器人结构。"]
+      - ["加载使用", "仿真器、运动规划、可视化工具读取同一份描述。"]
+    rigor: "<p>[[URDF|Unified Robot Description Format]] 来自 ROS 生态，XML 格式，只能描述树状结构，不直接支持闭链。[[MJCF|MuJoCo XML]] 是 MuJoCo 的格式，还能描述执行器、传感器、接触参数和场景。[[USD|Universal Scene Description]] 源自皮克斯，现为 OpenUSD，可描述完整场景、材质和层级组合，是 Isaac Sim / Omniverse 的核心格式。</p><p>格式之间可以转换，但信息不完全对等：例如 URDF 没有 MuJoCo 的接触参数，转换后需要补充或校准。惯量和碰撞体是最常出错的地方。</p>"
+    confuse:
+      - ["URDF 与 USD", "URDF 只描述机器人本身；USD 可以描述整个场景（机器人、物体、灯光、材质）。"]
+      - ["外观网格与碰撞形状", "外观网格用来显示，可以很精细；碰撞形状用来算接触，应尽量简单。"]
+    pits:
+      - "直接用外观网格做碰撞体，仿真慢且接触不稳定。"
+      - "惯量参数随便填（比如全设成 1），动力学行为严重失真。"
+      - "关节限位和力矩上限与真机不一致，仿真里能做的动作真机做不了。"
+    quiz:
+      - ["哪种格式最适合描述包含机器人、物体、灯光和材质的完整场景？", ["USD", "URDF", "CSV", "PDF"], 0, "USD 是场景描述格式，层级和组合能力强。"]
+      - ["碰撞形状为什么应尽量简单？", ["复杂网格让接触计算慢且不稳定", "简单形状更好看", "仿真器不支持网格", "为了减小显示器亮度"], 0, "接触点越多越复杂，计算越慢越容易抖动。"]
+  en:
+    analogy: "A robot description file is an assembly manual with dimensions: which parts exist, how joints connect them, how heavy each part is and what it looks like. The simulator builds the robot from it."
+    problem: "The same robot is used across simulators, control software and visualization tools, so it needs a standard description. URDF, MJCF and USD are the three most common formats, each with different strengths."
+    how:
+      - ["Define links", "Mass, inertia, visual mesh and collision shape for each rigid part."]
+      - ["Define joints", "Type (revolute, prismatic, fixed), axis, range and torque limits."]
+      - ["Build a tree", "Links and joints form a tree describing the robot."]
+      - ["Load everywhere", "Simulators, planners and visualizers read the same description."]
+    rigor: "<p>URDF comes from ROS, is XML and describes only trees, not closed chains. MJCF is MuJoCo's format and also describes actuators, sensors, contact parameters and scenes. USD, from Pixar and now OpenUSD, describes whole scenes, materials and layered composition, and is core to Isaac Sim and Omniverse.</p><p>Formats convert into each other but not losslessly: URDF lacks MuJoCo's contact parameters, for example, so converted models need additions or calibration. Inertia and colliders are the most common errors.</p>"
+    confuse:
+      - ["URDF vs USD", "URDF describes only the robot; USD can describe an entire scene with robots, objects, lights and materials."]
+      - ["Visual mesh vs collision shape", "Visual meshes are for display and can be detailed; collision shapes compute contact and should be simple."]
+    pits:
+      - "Using visual meshes as colliders makes simulation slow and contact unstable."
+      - "Placeholder inertia values (e.g. all ones) badly distort dynamics."
+      - "Joint and torque limits that differ from hardware allow motions the real robot can't do."
+    quiz:
+      - ["Which format best describes a full scene with robots, objects, lights and materials?", ["USD", "URDF", "CSV", "PDF"], 0, "USD is a scene description format with strong layering and composition."]
+      - ["Why keep collision shapes simple?", ["Complex meshes make contact slow and unstable", "Simple shapes look better", "Simulators don't support meshes", "To dim the monitor"], 0, "More contact points mean slower, jitterier computation."]
+
+simready-assets:
+  zh:
+    analogy: "普通 3D 模型像商店橱窗里的假水果，看着像但没有重量；仿真就绪资产是“真水果”：有重量、有摩擦、能被抓住和碰倒。"
+    problem: "网上大量 3D 模型只有外观，没有质量、摩擦、碰撞体等物理属性，放进仿真器无法正确交互。仿真就绪资产预先配好这些属性，能直接用于机器人训练和测试。"
+    how:
+      - ["外观", "高质量网格和材质贴图，渲染逼真。"]
+      - ["物理属性", "质量、惯量、摩擦系数、弹性等。"]
+      - ["碰撞体", "简化的凸体或基本形状组合。"]
+      - ["语义信息", "类别、可抓取部位、关节（如抽屉、门）等标注。"]
+    rigor: "<p>“SimReady” 是 NVIDIA Omniverse 生态中对这类资产的称呼，通常以 USD 格式提供，并包含物理和语义元数据。学术界类似的资产库有 Objaverse 的物理化子集、PartNet-Mobility（带关节的物体）等。</p><p>资产质量直接影响仿真到现实的效果：质量、摩擦与真实物体差别太大，抓取策略会学到错误的力度。对于带关节的家具，关节阻尼和限位同样重要。</p>"
+    confuse:
+      - ["仿真就绪资产与普通 3D 模型", "普通模型只有外观；仿真就绪资产还带有物理属性、碰撞体和语义。"]
+      - ["资产与场景", "资产是单个物体；场景是许多资产按布局组合在一起。"]
+    pits:
+      - "资产尺度单位不一致（毫米与米），放进场景后大小离谱。"
+      - "所有物体用同一个默认摩擦和质量，策略学不到真实的差异。"
+      - "带关节的物体（抽屉、柜门）没有设置阻尼，一碰就弹开。"
+    quiz:
+      - ["仿真就绪资产相比普通 3D 模型多了什么？", ["质量、摩擦、碰撞体等物理属性和语义信息", "更多颜色", "更大的文件名", "背景音乐"], 0, "物理属性让物体能在仿真中被正确交互。"]
+      - ["资产尺度单位不一致最可能导致？", ["物体大小离谱，交互失真", "渲染更快", "没有任何影响", "机器人变聪明"], 0, "毫米和米混用会让物体大一千倍或小一千倍。"]
+  en:
+    analogy: "Ordinary 3D models are like plastic fruit in a shop window: they look right but have no weight. SimReady assets are real fruit with weight and friction that can be grasped and knocked over."
+    problem: "Most online 3D models have only appearance, without mass, friction or colliders, so they can't interact properly in simulation. SimReady assets come with these properties set and are ready for robot training and testing."
+    how:
+      - ["Appearance", "High-quality meshes and materials for realistic rendering."]
+      - ["Physics", "Mass, inertia, friction, restitution."]
+      - ["Colliders", "Simplified convex pieces or primitive shapes."]
+      - ["Semantics", "Category, graspable parts, joints such as drawers and doors."]
+    rigor: "<p>“SimReady” is NVIDIA Omniverse's term for such assets, usually delivered as USD with physics and semantic metadata. Academic counterparts include physics-enabled Objaverse subsets and PartNet-Mobility for articulated objects.</p><p>Asset quality directly affects sim-to-real: mass and friction far from reality teach grasp policies the wrong forces. For articulated furniture, joint damping and limits matter as well.</p>"
+    confuse:
+      - ["SimReady assets vs ordinary 3D models", "Ordinary models have only appearance; SimReady assets add physics, colliders and semantics."]
+      - ["Assets vs scenes", "An asset is one object; a scene combines many assets in a layout."]
+    pits:
+      - "Mixed units (millimeters vs meters) make objects absurdly sized."
+      - "One default friction and mass for everything hides real differences from the policy."
+      - "Articulated objects without damping spring open at a touch."
+    quiz:
+      - ["What do SimReady assets add over ordinary 3D models?", ["Physical properties, colliders and semantics", "More colors", "Longer file names", "Background music"], 0, "Physics lets objects interact correctly in sim."]
+      - ["Mixed units most likely cause…", ["Absurd object sizes and broken interaction", "Faster rendering", "Nothing", "A smarter robot"], 0, "Mixing millimeters and meters scales objects by a thousand."]
+
+procedural-generation:
+  zh:
+    analogy: "与其手工布置 10 个房间，不如写一套“装修规则”，让电脑自动生成 1 万个各不相同的房间：家具不同、摆放不同、颜色不同。"
+    problem: "机器人要泛化到没见过的环境，训练和测试场景必须足够多样。手工搭建场景太慢，程序化生成可以低成本地产生大量不同的房间、桌面和物体摆放。"
+    how:
+      - ["定义规则", "房间布局、家具类型、物体类别、摆放约束（如杯子要在桌面上）。"]
+      - ["随机采样", "按规则随机选择资产、位置、朝向、材质和光照。"]
+      - ["合法性检查", "排除穿模、悬空、无法到达等不合理布局。"]
+      - ["批量产出", "生成大量场景用于训练和评测。"]
+    rigor: "<p>代表工作包括 ProcTHOR（自动生成大量可交互房屋）、RoboCasa（大规模厨房场景与任务）等。生成方式从规则和约束求解，发展到用大语言模型根据文字描述生成场景布局。</p><p>关键是“多样但合理”：分布太窄，策略过拟合；完全随机又会产生现实中不存在的场景。训练集和测试集最好使用不同的生成参数或资产，避免评测高估泛化能力。</p>"
+    confuse:
+      - ["程序化生成与域随机化", "程序化生成改变场景结构（布局、物体组合）；域随机化改变物理和外观参数（摩擦、颜色、光照）。"]
+      - ["程序化生成与现实到仿真", "程序化生成凭规则创造新场景；现实到仿真是复制真实存在的场景。"]
+    pits:
+      - "测试场景和训练场景出自同一套规则和资产，泛化能力被高估。"
+      - "生成的场景物理上不合理（物体悬空、互相穿插），训练出奇怪行为。"
+      - "只追求数量不检查质量，大量场景其实无法完成任务。"
+    quiz:
+      - ["程序化生成的主要目的是？", ["低成本产生大量多样的训练和测试场景", "让画面更好看", "减少机器人数量", "压缩模型"], 0, "多样场景是泛化的基础。"]
+      - ["为什么测试场景最好与训练场景用不同的资产或参数？", ["避免高估泛化能力", "为了节省电费", "因为仿真器要求", "让场景更暗"], 0, "同源场景测试只能说明记住了，不能说明泛化了。"]
+  en:
+    analogy: "Instead of hand-decorating 10 rooms, write a set of decorating rules and let the computer generate 10,000 different rooms with different furniture, layouts and colors."
+    problem: "To generalize to unseen environments, robots need diverse training and test scenes. Building them by hand is too slow; procedural generation cheaply produces many different rooms, tabletops and object arrangements."
+    how:
+      - ["Define rules", "Room layouts, furniture types, object categories, placement constraints (cups go on tables)."]
+      - ["Sample randomly", "Choose assets, positions, orientations, materials and lighting by the rules."]
+      - ["Check validity", "Reject interpenetrating, floating or unreachable layouts."]
+      - ["Produce in bulk", "Generate many scenes for training and evaluation."]
+    rigor: "<p>Representative work includes ProcTHOR (automatically generated interactive houses) and RoboCasa (large-scale kitchen scenes and tasks). Methods have progressed from rules and constraint solving to language models generating layouts from text.</p><p>The key is diverse yet plausible: too narrow and policies overfit; fully random produces unrealistic scenes. Train and test should use different generation parameters or assets so evaluation doesn't overstate generalization.</p>"
+    confuse:
+      - ["Procedural generation vs domain randomization", "Procedural generation changes scene structure (layout, object combinations); domain randomization changes physical and visual parameters (friction, color, lighting)."]
+      - ["Procedural generation vs real-to-sim", "Procedural generation invents new scenes from rules; real-to-sim copies scenes that exist."]
+    pits:
+      - "Test scenes from the same rules and assets as training overstate generalization."
+      - "Physically implausible scenes (floating or overlapping objects) train strange behaviors."
+      - "Chasing quantity without quality checks yields many unsolvable scenes."
+    quiz:
+      - ["The main purpose of procedural generation?", ["Cheaply produce many diverse training and test scenes", "Nicer graphics", "Fewer robots", "Model compression"], 0, "Diverse scenes underpin generalization."]
+      - ["Why should test scenes use different assets or parameters than training?", ["To avoid overstating generalization", "To save electricity", "Simulators require it", "Darker scenes"], 0, "Same-source tests show memorization, not generalization."]
+
+# ===================== 特殊物理 =====================
+deformable-sim:
+  zh:
+    analogy: "刚体像积木，怎么碰形状都不变；可变形体像橡皮泥和海绵，一捏就变形、松手可能恢复也可能不恢复。后者要算的东西多得多。"
+    problem: "现实中很多操作对象会变形：食物、线缆、橡胶件、软包装。只能仿真刚体的话，这些任务无法在仿真里训练和测试。可变形体仿真补上了这块空白。"
+    how:
+      - ["离散化", "把物体切成很多小单元（四面体网格）或粒子。"]
+      - ["材料模型", "规定材料受力后怎么变形，如弹性、塑性。"]
+      - ["求解", "每一步计算每个单元或粒子的受力与运动。"]
+      - ["与刚体耦合", "处理夹爪等刚体与软体之间的接触。"]
+    rigor: "<p>常用方法：[[有限元法|FEM]]精度高、适合弹性体，但计算量大；[[基于位置的动力学|PBD]]速度快、稳定，常用于实时应用，但物理参数含义不够直接；[[物质点法|MPM]]结合粒子和网格，适合大变形、断裂和塑性材料（如面团、沙子）。</p><p>主要挑战：计算量大，难以像刚体那样大规模并行；材料参数难以从真实物体测得；软体与刚体的耦合接触容易不稳定。</p>"
+    confuse:
+      - ["可变形体与刚体", "刚体任意两点距离不变；可变形体会弯曲、拉伸、压缩。"]
+      - ["弹性与塑性", "弹性变形松手后恢复；塑性变形松手后保持新形状（如捏橡皮泥）。"]
+    pits:
+      - "网格太粗，变形不自然；太细，计算慢到无法训练。"
+      - "材料参数随便设，仿真里的“橡胶”可能像果冻或像石头。"
+      - "时间步长不够小，软体容易数值爆炸。"
+    quiz:
+      - ["适合模拟面团、沙子等大变形和塑性材料的方法是？", ["物质点法（MPM）", "只用刚体求解器", "光线追踪", "PID 控制"], 0, "MPM 结合粒子和网格，擅长大变形和塑性。"]
+      - ["可变形体仿真相比刚体仿真的主要难点是？", ["计算量大、材料参数难测、耦合接触不稳定", "颜色不对", "不能加载文件", "没有难点"], 0, "自由度多、参数难得，是软体仿真的主要障碍。"]
+  en:
+    analogy: "Rigid bodies are like toy blocks whose shape never changes; deformable bodies are like clay and sponges that squish and may or may not spring back. The latter need far more computation."
+    problem: "Many real objects deform: food, cables, rubber parts, soft packaging. Rigid-only simulators can't train or test those tasks. Deformable simulation fills the gap."
+    how:
+      - ["Discretize", "Split objects into small elements (tetrahedral meshes) or particles."]
+      - ["Material model", "Define how the material deforms under force: elastic, plastic."]
+      - ["Solve", "Compute forces and motion of every element or particle each step."]
+      - ["Couple with rigid bodies", "Handle contact between grippers and soft objects."]
+    rigor: "<p>Common methods: FEM is accurate and suits elastic solids but is expensive; PBD is fast and stable for real-time use but its parameters are less physically direct; MPM combines particles and grids and suits large deformation, fracture and plastic materials such as dough and sand.</p><p>Challenges: heavy computation that is hard to parallelize at rigid-body scale, material parameters that are hard to measure, and unstable soft-rigid contact coupling.</p>"
+    confuse:
+      - ["Deformable vs rigid", "In a rigid body, distances between points never change; deformable bodies bend, stretch and compress."]
+      - ["Elastic vs plastic", "Elastic deformation recovers when released; plastic deformation keeps its new shape, like clay."]
+    pits:
+      - "Too coarse a mesh looks unnatural; too fine is too slow to train."
+      - "Arbitrary material parameters make simulated rubber behave like jelly or stone."
+      - "Too large a time step makes soft bodies blow up numerically."
+    quiz:
+      - ["Which method suits large-deformation, plastic materials like dough or sand?", ["The material point method (MPM)", "A rigid-body solver only", "Ray tracing", "PID control"], 0, "MPM combines particles and grids and excels at large, plastic deformation."]
+      - ["The main difficulty of deformable versus rigid simulation?", ["Heavy compute, hard-to-measure parameters, unstable coupled contact", "Wrong colors", "Can't load files", "None"], 0, "Many degrees of freedom and hard parameters are the main obstacles."]
+
+cloth-sim:
+  zh:
+    analogy: "衣服是最“任性”的物体：同一件 T 恤可以皱成无数种样子，抓一个角提起来，形状还会随着晃动不停变化。"
+    problem: "叠衣服、铺床、整理毛巾是家务机器人的核心任务，但布料状态几乎无穷多，真机采集数据很费时。布料仿真让这些任务可以在仿真里大量练习和测试。"
+    how:
+      - ["网格化", "把布料表示为三角网格，顶点之间有弹簧或约束。"]
+      - ["拉伸与弯曲", "分别控制布料的抗拉伸和抗弯曲程度。"]
+      - ["碰撞与自碰撞", "处理布料与桌面、夹爪的接触，以及布料自身折叠时的接触。"]
+      - ["抓取", "模拟夹爪捏住布料局部并拉动。"]
+    rigor: "<p>布料常用[[质点-弹簧模型|Mass-Spring Model]]、PBD 或基于有限元的薄壳模型模拟。最难的是[[自碰撞|Self-collision]]：布料折叠时层与层之间不能穿透，这需要大量的碰撞检测，计算昂贵且易出错。</p><p>对机器人学习而言，布料的“状态表示”也是难题：网格顶点太多，策略通常只能看图像或点云，并依赖关键点（衣角、领口）来规划动作。</p>"
+    confuse:
+      - ["布料仿真与一般可变形体", "布料是“薄”的二维材料，几乎不抗压、容易弯曲；一般可变形体是有体积的三维物体。"]
+      - ["拉伸刚度与弯曲刚度", "拉伸刚度决定布料能不能被拉长；弯曲刚度决定它容不容易折。毛巾和衬衫在这两项上差别很大。"]
+    pits:
+      - "自碰撞处理不当，布料层与层互相穿透，看起来像“鬼影”。"
+      - "布料参数与真实面料差异大，仿真里学的折叠手法到真机不灵。"
+      - "只用平铺的初始状态训练，真机上面对一团乱皱的衣服就失败。"
+    quiz:
+      - ["布料仿真中最难、最耗算力的部分通常是？", ["自碰撞处理", "选颜色", "加载文件", "设置背景"], 0, "折叠时层与层的接触需要大量检测。"]
+      - ["为什么叠衣服策略常依赖关键点（如衣角）？", ["布料状态太复杂，关键点能简化规划", "关键点更好看", "仿真器只能输出关键点", "为了省电"], 0, "布料自由度极多，关键点提供了紧凑的状态表示。"]
+  en:
+    analogy: "Clothing is the most unruly object: one T-shirt can crumple into endless shapes, and lift it by a corner and it keeps changing as it sways."
+    problem: "Folding laundry, making beds and arranging towels are core household tasks, but cloth has nearly infinite states and real data is slow to collect. Cloth simulation lets these tasks be practiced and tested at scale."
+    how:
+      - ["Mesh it", "Represent cloth as a triangle mesh with springs or constraints between vertices."]
+      - ["Stretch and bend", "Control resistance to stretching and bending separately."]
+      - ["Collision and self-collision", "Handle contact with tables and grippers, and of cloth with itself when folded."]
+      - ["Grasp", "Simulate grippers pinching and pulling local regions."]
+    rigor: "<p>Cloth is commonly modeled with mass-spring systems, PBD or finite-element thin shells. The hardest part is self-collision: folded layers must not pass through each other, which requires extensive, costly and error-prone collision detection.</p><p>For robot learning, representing cloth state is also hard: meshes have too many vertices, so policies usually see images or point clouds and rely on keypoints such as corners and collars to plan.</p>"
+    confuse:
+      - ["Cloth vs general deformables", "Cloth is a thin 2D material that barely resists compression and bends easily; general deformables are 3D volumes."]
+      - ["Stretch vs bending stiffness", "Stretch stiffness decides whether cloth can lengthen; bending stiffness decides how easily it folds. Towels and shirts differ greatly."]
+    pits:
+      - "Poor self-collision makes layers pass through each other like ghosts."
+      - "Cloth parameters far from real fabric make learned folding fail on hardware."
+      - "Training only from flat starting states fails on a real crumpled pile."
+    quiz:
+      - ["The hardest, most expensive part of cloth simulation is usually…", ["Self-collision handling", "Choosing colors", "Loading files", "Setting backgrounds"], 0, "Layer-to-layer contact when folding needs extensive checks."]
+      - ["Why do folding policies often rely on keypoints like corners?", ["Cloth state is too complex; keypoints simplify planning", "Keypoints look nicer", "Simulators only output keypoints", "To save power"], 0, "Cloth has enormous freedom; keypoints give a compact state."]
+
+fluid-sim:
+  zh:
+    analogy: "倒一杯水看似简单，但水会溅、会晃、会挂在杯壁上。要让机器人在仿真里学会倒水、搅拌，就得先让电脑“算出”水的流动。"
+    problem: "厨房、实验室、清洁等场景常涉及液体：倒、舀、擦、搅拌。流体仿真让这些任务可以在仿真中训练和评测，而不必在真机上一次次洒水。"
+    how:
+      - ["表示液体", "用大量粒子或网格表示液体。"]
+      - ["计算受力", "重力、压力、粘性等。"]
+      - ["与容器交互", "处理液体与杯子、勺子、机械臂之间的接触。"]
+      - ["评估结果", "统计倒进目标容器的液体量、洒出量等。"]
+    rigor: "<p>常见方法：[[光滑粒子流体动力学|SPH]]用粒子表示流体，适合自由表面和飞溅；PBD 流体速度快、稳定，适合实时；基于网格的欧拉方法适合大范围流动；MPM 也可用于模拟液体与颗粒材料。</p><p>机器人学习中通常不追求工程级精度，而是追求“行为相似”：倒出的速度、洒出的趋势与真实接近即可。主要瓶颈仍是计算量，粒子数量越多越真实也越慢。</p>"
+    confuse:
+      - ["流体仿真与可变形固体仿真", "固体有固定形状、会恢复或保持变形；流体没有固定形状，会流动、会被容器约束。"]
+      - ["粒子法与网格法", "粒子法跟随流体本身运动，适合飞溅和自由表面；网格法在固定网格上计算，适合大范围流动。"]
+    pits:
+      - "粒子太少，液体看起来像一堆小球，行为不真实。"
+      - "粘度设置不合理，水像蜂蜜或者像气体。"
+      - "容器碰撞体太薄，液体从缝隙“漏”出去。"
+    quiz:
+      - ["适合模拟飞溅和自由表面的流体方法是？", ["光滑粒子流体动力学（SPH）", "PID", "URDF", "PPO"], 0, "SPH 用粒子跟随流体运动，擅长飞溅。"]
+      - ["机器人学习中的流体仿真通常追求什么？", ["行为与真实相似，计算可承受", "工程级的最高精度", "最好看的颜色", "最少的代码"], 0, "学习任务更看重行为趋势一致与计算效率。"]
+  en:
+    analogy: "Pouring a glass of water looks easy, but water splashes, sloshes and clings to the glass. For a robot to learn pouring and stirring in sim, the computer first has to compute how water flows."
+    problem: "Kitchens, labs and cleaning involve liquids: pouring, scooping, wiping, stirring. Fluid simulation lets these tasks be trained and evaluated without spilling water over and over on hardware."
+    how:
+      - ["Represent the liquid", "Many particles or a grid."]
+      - ["Compute forces", "Gravity, pressure, viscosity."]
+      - ["Interact with containers", "Contact between liquid and cups, spoons and arms."]
+      - ["Measure outcomes", "How much reached the target container and how much spilled."]
+    rigor: "<p>Common methods: SPH represents fluid as particles, good for free surfaces and splashing; PBD fluids are fast and stable for real time; grid-based Eulerian methods suit large-scale flow; MPM can also simulate liquids and granular materials.</p><p>Robot learning usually seeks similar behavior rather than engineering accuracy: pour rate and spill tendency close to reality. Compute remains the bottleneck; more particles mean more realism and less speed.</p>"
+    confuse:
+      - ["Fluids vs deformable solids", "Solids have a shape and recover or keep deformation; fluids have no shape, flow and are constrained by containers."]
+      - ["Particle vs grid methods", "Particles move with the fluid, good for splashes and free surfaces; grids compute on fixed cells, good for large-scale flow."]
+    pits:
+      - "Too few particles make liquid look like a pile of balls and behave unrealistically."
+      - "Bad viscosity makes water act like honey or gas."
+      - "Thin container colliders let liquid leak through."
+    quiz:
+      - ["Which fluid method suits splashing and free surfaces?", ["Smoothed particle hydrodynamics (SPH)", "PID", "URDF", "PPO"], 0, "SPH particles move with the fluid and handle splashes well."]
+      - ["What does fluid simulation for robot learning usually aim for?", ["Realistic-enough behavior at affordable compute", "Maximum engineering accuracy", "The prettiest colors", "The least code"], 0, "Learning cares about matching behavior trends and efficiency."]
+
+tactile-sim:
+  zh:
+    analogy: "闭着眼睛摸口袋里的钥匙，靠的全是手指的触感。触觉仿真就是在电脑里模拟“手指摸到东西时会有什么感觉”，让机器人在仿真里也能练这种本事。"
+    problem: "插拔、拧螺丝、手内转动物体等精细操作很依赖触觉，但真机触觉数据采集慢、传感器易损。触觉仿真让触觉策略可以先在仿真里大规模训练。"
+    how:
+      - ["模拟接触", "物理引擎算出指尖与物体的接触区域和压力分布。"]
+      - ["模拟传感器", "把压力分布转换成传感器的读数，比如光学触觉传感器的“压痕图像”或力阵列数值。"]
+      - ["加入噪声", "模拟传感器的噪声、漂移和个体差异。"]
+      - ["训练策略", "把模拟触觉信号作为策略输入之一。"]
+    rigor: "<p>常见的光学触觉传感器（如 GelSight、DIGIT 类）用相机拍摄弹性胶层的形变。仿真方法包括：基于渲染（根据接触深度渲染胶层图像，如 TACTO）、基于物理形变（用有限元模拟胶层）、以及数据驱动（用真实数据学习从接触到图像的映射）。</p><p>主要难点在于胶层的非线性形变、光照和个体差异，导致仿真与真实信号存在明显差距，常需要结合真实数据校准或做域随机化。</p>"
+    confuse:
+      - ["触觉仿真与力传感仿真", "力传感器给出几个方向的总力；触觉传感器给出接触面上的分布信息，信息量大得多。"]
+      - ["触觉仿真与接触建模", "接触建模算物体间的力；触觉仿真在此基础上还要模拟传感器会输出什么信号。"]
+    pits:
+      - "仿真触觉图像太干净，真机的噪声和光照变化让策略失效。"
+      - "物理引擎接触精度不足，压力分布本身就不对。"
+      - "不同传感器个体差异大，只用一个传感器的数据校准，换传感器就不准。"
+    quiz:
+      - ["光学触觉传感器（如 GelSight 类）是如何感知接触的？", ["用相机拍摄弹性胶层的形变", "用麦克风听声音", "用温度计测温", "用 GPS 定位"], 0, "胶层受压变形，相机拍下形变图像。"]
+      - ["触觉仿真最大的难点之一是？", ["仿真信号与真实信号差距大", "文件太小", "不能用 GPU", "没有用途"], 0, "胶层形变、光照和个体差异都难以精确模拟。"]
+  en:
+    analogy: "Finding keys in your pocket with your eyes closed relies entirely on touch. Tactile simulation computes what a fingertip would feel so robots can practice that skill in sim."
+    problem: "Insertion, screwing and in-hand rotation rely heavily on touch, but real tactile data is slow to collect and sensors wear out. Tactile simulation lets touch-based policies train at scale in sim first."
+    how:
+      - ["Simulate contact", "The physics engine computes contact regions and pressure between fingertip and object."]
+      - ["Simulate the sensor", "Convert pressure into sensor readings, such as an optical sensor's imprint image or a force array."]
+      - ["Add noise", "Model sensor noise, drift and unit-to-unit variation."]
+      - ["Train", "Feed simulated touch to the policy as an input."]
+    rigor: "<p>Common optical tactile sensors (GelSight- and DIGIT-style) image the deformation of an elastic gel with a camera. Simulation approaches include rendering-based (render the gel image from contact depth, as in TACTO), physics-based (finite-element gel models) and data-driven (learn contact-to-image mappings from real data).</p><p>Nonlinear gel deformation, lighting and unit differences create a clear sim-to-real gap, often addressed by calibrating with real data or domain randomization.</p>"
+    confuse:
+      - ["Tactile vs force sensing simulation", "Force sensors give total force along a few axes; tactile sensors give spatial distribution over the contact, far more information."]
+      - ["Tactile simulation vs contact modeling", "Contact modeling computes forces between bodies; tactile simulation also models what signal the sensor outputs."]
+    pits:
+      - "Overly clean simulated tactile images fail against real noise and lighting changes."
+      - "Inaccurate engine contact makes the pressure distribution itself wrong."
+      - "Calibrating on one sensor unit fails on another because units vary."
+    quiz:
+      - ["How do optical tactile sensors (GelSight-style) sense contact?", ["A camera images the deformation of an elastic gel", "A microphone", "A thermometer", "GPS"], 0, "The gel deforms under pressure and a camera captures it."]
+      - ["A main difficulty of tactile simulation?", ["Large gap between simulated and real signals", "Files too small", "Can't use GPUs", "No use"], 0, "Gel deformation, lighting and unit variation are hard to model precisely."]
