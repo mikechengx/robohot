@@ -589,7 +589,7 @@ function approxDist(q,h,k){ // q 与 h 任一子串的最小编辑距离（Selle
     const t=prev;prev=cur;cur=t}
   return best<=k?best:99;
 }
-const tol=(n,q)=>/[\u4e00-\u9fff]/.test(q)?(n<=2?0:n<=5?1:2):(n<=3?0:n<=7?1:2); // 中文每个字信息量大，3 个字起就容 1 处错
+const tol=(n,q)=>/[\u4e00-\u9fff]/.test(q)?(n<=2?0:n<=5?1:2):(n<=4?0:n<=7?1:2); // 英文 4 个字母以内不容错（否则 grot 会命中 robot）；中文每个字信息量大，3 个字起就容 1 处错
 // 返回匹配质量：0 完全包含，1–2 有错字，99 不匹配
 function fuzzyScore(raw,hay){
   const whole=norm(raw);if(!whole)return 0;
