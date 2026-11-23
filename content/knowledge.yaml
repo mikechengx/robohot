@@ -282,6 +282,7 @@ modules:
     zh: 产业链
     en: Value Chain
     concepts:
+    - {id: embodied-ai, zh: 具身智能, en: Embodied AI, aka: [physical AI, 物理AI, 物理 AI, embodied intelligence, 具身], one: 有“身体”的人工智能：能感知真实环境、动手改变它，并从交互中学习，机器人是它最主要的载体。, one_en: "AI with a body: it perceives the physical world, acts on it and learns from interaction; robots are its main form.", rel: [vla, humanoid, value-chain, world-model]}
     - {id: value-chain, zh: 机器人产业链, en: Robotics Value Chain, one: 零部件 → 本体 → 大脑 / 模型 → 数据 → 应用，每一环都有专门的公司。, one_en: Components → robot body → brain / model → data → applications, with specialist companies at each step., rel: [actuator, vla, rds]}
     - {id: rds, zh: 本体厂商与大脑公司, en: Body Makers vs Brain Companies, aka: [Physical Intelligence, Skild AI, Figure, Unitree, AgiBot, 智元, 宇树, 银河通用, 星海图], one: 有的公司造整机，有的只做通用“机器人大脑”模型，也有两者都做的。, one_en: Some companies build robots, some build only general robot brains, and some do both., rel: [value-chain, vla, humanoid]}
   - id: m8-biz

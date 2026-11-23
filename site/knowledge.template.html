@@ -578,12 +578,32 @@ const KB=JSON.parse(document.getElementById('rh-kb').textContent);
   C.length=0;C.push(...ALL);
 }
 const NEWS=KB.news||[];
-/* 搜索归一化：忽略大小写、空格、连字符、标点，0 与 o 视为相同（GR00T = groot） */
-const norm=s=>String(s||'').toLowerCase().replace(/[\s\-_·.,:：，、/()（）'"’“”]/g,'').replace(/0/g,'o');
+/* 模糊搜索：忽略大小写 / 空格 / 标点，允许打错字（4–7 个字符容 1 处、8 个以上容 2 处），多个词同时满足 */
+const norm=x=>String(x||'').toLowerCase().replace(/[\s\-_·.,:：，、/()（）'"’“”]/g,'').replace(/0/g,'o');
+function approxDist(q,h,k){ // q 与 h 任一子串的最小编辑距离（Sellers 算法），超过 k 提前结束
+  const m=q.length;let prev=new Uint8Array(m+1),cur=new Uint8Array(m+1),best=m;
+  for(let i=0;i<=m;i++)prev[i]=i;
+  for(let j=0;j<h.length;j++){const ch=h[j];cur[0]=0;
+    for(let i=1;i<=m;i++){const c=prev[i-1]+(q[i-1]===ch?0:1),a=prev[i]+1,b=cur[i-1]+1;cur[i]=c<a?(c<b?c:b):(a<b?a:b)}
+    if(cur[m]<best){best=cur[m];if(best===0)return 0}
+    const t=prev;prev=cur;cur=t}
+  return best<=k?best:99;
+}
+const tol=(n,q)=>/[\u4e00-\u9fff]/.test(q)?(n<=2?0:n<=5?1:2):(n<=3?0:n<=7?1:2); // 中文每个字信息量大，3 个字起就容 1 处错
+// 返回匹配质量：0 完全包含，1–2 有错字，99 不匹配
+function fuzzyScore(raw,hay){
+  const whole=norm(raw);if(!whole)return 0;
+  if(hay.includes(whole))return 0;
+  const d=approxDist(whole,hay,tol(whole.length,whole));if(d<99)return d;
+  const toks=String(raw).toLowerCase().split(/[\s,，、]+/).map(norm).filter(Boolean);
+  if(toks.length<2)return 99;
+  let worst=0;for(const t of toks){const s=hay.includes(t)?0:approxDist(t,hay,tol(t.length,t));if(s>=99)return 99;worst=Math.max(worst,s)}
+  return worst;
+}
 const termsOf=c=>{const t=[...c.aka];if(c.abbr&&c.abbr.length>=3)t.push(c.abbr);
   const en=c.en.name;if(/\s/.test(en)||/[a-z][A-Z]/.test(en))t.push(en);if([...c.zh.name].length>=3)t.push(c.zh.name);
   return [...new Set(t.map(norm).filter(x=>x.length>=3))]};
-const hay=c=>norm([c.zh.name,c.en.name,c.zh.en||'',c.abbr||'',c.aka.join(' '),c.zh.one,c.en.one].join(' '));
+const hay=c=>c._h||(c._h=norm([c.zh.name,c.en.name,c.zh.en||'',c.abbr||'',c.aka.join(' '),c.zh.one,c.en.one].join(' ')));
 function newsFor(c,n=6){const ts=termsOf(c);if(!ts.length)return [];
   return NEWS.filter(x=>{const h=norm([x.title.zh,x.title.en,x.orig,(x.summary||{}).zh,(x.summary||{}).en].join(' '));return ts.some(t=>h.includes(t))})
     .sort((a,b)=>a.date<b.date?1:-1).slice(0,n)}
@@ -621,7 +641,7 @@ document.getElementById('search').addEventListener('input',renderTree);
 function route(){const h=(location.hash||'').slice(1);return h||'overview'}
 
 function renderTree(){
-  const q=norm(document.getElementById('search').value.trim());
+  const raw=document.getElementById('search').value.trim(),q=norm(raw);
   const r=route(),cur=byId[r];
   document.getElementById('quick').innerHTML=
     `<a href="#overview" ${r==='overview'?'aria-current="page"':''}>${T().overview}</a><a href="#glossary" ${r==='glossary'?'aria-current="page"':''}>${T().glossary}</a>`;
@@ -630,7 +650,7 @@ function renderTree(){
     const mname=`<span class="mid">${m.id.toUpperCase()}</span>${esc(LANG==='zh'?m.zh:m.en)}${LANG==='zh'?`<span class="en-inline">${m.en}</span>`:''}`;
     // 未搜索时只展开当前模块，其余模块只显示标题；搜索时展示所有命中
     const open=q||r===m.id||(cur&&cur.m===m.id);
-    const mods=GROUPS.filter(g=>g.m===m.id).map(g=>[g,C.filter(c=>c.g===g.id&&(!q||hay(c).includes(q)))]).filter(x=>x[1].length);
+    const mods=GROUPS.filter(g=>g.m===m.id).map(g=>[g,C.filter(c=>c.g===g.id&&(!q||fuzzyScore(raw,hay(c))<99))]).filter(x=>x[1].length);
     if(q&&!mods.length)return;
     h+=`<li class="mod"><a href="#${m.id}" ${r===m.id?'aria-current="page"':''}>${mname}</a></li>`;
     if(!open)return;

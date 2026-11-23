@@ -302,26 +302,48 @@ function card(i){
   </div>${i.image?`<a class="thumb" href="${esc(first.url||'#')}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${esc(i.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="const a=this.closest('.card');a.classList.remove('has-img');this.parentNode.remove()"></a>`:''}
   </article>`;
 }
-/* 搜索归一化：忽略大小写、空格、连字符、标点，0 与 o 视为相同（gr00t2 = GR00T 2 = groot-2） */
+/* 模糊搜索：忽略大小写 / 空格 / 标点，允许打错字（4–7 个字符容 1 处、8 个以上容 2 处），多个词同时满足 */
 const norm=x=>String(x||'').toLowerCase().replace(/[\s\-_·.,:：，、/()（）'"’“”]/g,'').replace(/0/g,'o');
-const itemHay=i=>norm([i.title.zh,i.title.en,i.orig,i.summary.zh,i.summary.en,(i.tags||[]).join(' '),(i.sources||[]).map(s=>s.name).join(' ')].join(' '));
+function approxDist(q,h,k){ // q 与 h 任一子串的最小编辑距离（Sellers 算法），超过 k 提前结束
+  const m=q.length;let prev=new Uint8Array(m+1),cur=new Uint8Array(m+1),best=m;
+  for(let i=0;i<=m;i++)prev[i]=i;
+  for(let j=0;j<h.length;j++){const ch=h[j];cur[0]=0;
+    for(let i=1;i<=m;i++){const c=prev[i-1]+(q[i-1]===ch?0:1),a=prev[i]+1,b=cur[i-1]+1;cur[i]=c<a?(c<b?c:b):(a<b?a:b)}
+    if(cur[m]<best){best=cur[m];if(best===0)return 0}
+    const t=prev;prev=cur;cur=t}
+  return best<=k?best:99;
+}
+const tol=(n,q)=>/[\u4e00-\u9fff]/.test(q)?(n<=2?0:n<=5?1:2):(n<=3?0:n<=7?1:2); // 中文每个字信息量大，3 个字起就容 1 处错
+// 返回匹配质量：0 完全包含，1–2 有错字，99 不匹配
+function fuzzyScore(raw,hay){
+  const whole=norm(raw);if(!whole)return 0;
+  if(hay.includes(whole))return 0;
+  const d=approxDist(whole,hay,tol(whole.length,whole));if(d<99)return d;
+  const toks=String(raw).toLowerCase().split(/[\s,，、]+/).map(norm).filter(Boolean);
+  if(toks.length<2)return 99;
+  let worst=0;for(const t of toks){const s=hay.includes(t)?0:approxDist(t,hay,tol(t.length,t));if(s>=99)return 99;worst=Math.max(worst,s)}
+  return worst;
+}
+const itemHay=i=>i._h||(i._h=norm([i.title.zh,i.title.en,i.orig,i.summary.zh,i.summary.en,(i.tags||[]).join(' '),(i.sources||[]).map(s=>s.name).join(' ')].join(' ')));
 const KIDX=(DATA.kindex||[]).map(k=>Object.assign(k,{h:norm([k.zh,k.en,k.abbr,(k.aka||[]).join(' '),k.one,k.one_en].join(' ')),
   names:[k.zh,k.en,k.abbr,...(k.aka||[])].map(norm).filter(Boolean)}));
-function knowledgeHits(q){
-  if(q.length<2)return [];
-  // 名称 / 缩写 / 别名命中排前面，一句话解释里命中排后面
-  const scored=KIDX.map(k=>[k,k.names.some(n=>n===q)?3:k.names.some(n=>n.includes(q)||(q.length>=3&&q.includes(n)&&n.length>=3))?2:k.h.includes(q)?1:0]).filter(x=>x[1]);
-  return scored.sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]);
+function knowledgeHits(raw){
+  const q=norm(raw);if(q.length<2)return [];
+  // 名称 / 缩写 / 别名命中优先，其次一句话解释；同档按错字少的排前
+  const scored=KIDX.map(k=>{const nameS=Math.min(...k.names.map(n=>n===q?-1:fuzzyScore(raw,n)));const allS=fuzzyScore(raw,k.h);
+    return [k,nameS<99?nameS:(allS<99?10+allS:99)]}).filter(x=>x[1]<99);
+  return scored.sort((a,b)=>a[1]-b[1]).slice(0,6).map(x=>x[0]);
 }
 function renderFeed(){
   const raw=document.getElementById('q').value.trim(),q=norm(raw);
+  const hit=i=>!q||fuzzyScore(raw,itemHay(i))<99;
   const fp=document.getElementById('fpOnly').checked,pick=document.getElementById('pickOnly').checked;
-  const base=DATA.items.filter(i=>(!fp||i.first_party)&&(!pick||i.score>=70)&&(!q||itemHay(i).includes(q)));
+  const base=DATA.items.filter(i=>(!fp||i.first_party)&&(!pick||i.score>=70)&&hit(i));
   const list=base.filter(i=>CAT==='all'||i.cat===CAT).sort((a,b)=>a.date===b.date?b.score-a.score:(a.date<b.date?1:-1));
   const days={};list.forEach(i=>(days[i.date]=days[i.date]||[]).push(i));
   let html='';
   // 知识栏命中：搜索时始终显示在最前面
-  const kh=q?knowledgeHits(q):[];
+  const kh=q?knowledgeHits(raw):[];
   if(kh.length)html+=`<section class="khits"><h2>${T().kHits}</h2><ul>${kh.map(k=>`<li><a href="knowledge.html#${k.id}"><b>${esc(LANG==='zh'?k.zh:k.en)}</b>${k.abbr?`<span class="abbr">${esc(k.abbr)}</span>`:''}<span>${esc(LANG==='zh'?k.one:k.one_en)}</span></a></li>`).join('')}</ul></section>`;
   // 当前类别没有、其他类别有：提示并一键切到“全部”
   const other=CAT!=='all'?base.length-list.length:0;
