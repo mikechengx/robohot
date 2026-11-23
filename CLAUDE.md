@@ -1,7 +1,7 @@
 # RoboHot
 
 机器人 / 具身智能的「新闻热点 + 系统知识」平台，对标 aihot.news。
-产品全貌见 docs/产品构想_v0.2.md；当前进度与待办见 docs/ROADMAP.md；关键决定见 docs/DECISIONS.md。
+架构一页纸见 docs/ARCHITECTURE.md；产品全貌见 docs/产品构想_v0.2.md；当前进度与待办见 docs/ROADMAP.md；关键决定见 docs/DECISIONS.md。
 
 ## 目录
 - `run.py` 命令行入口；`robohot/` 爬虫包（fetch → store → llm → pipeline → build）
@@ -13,6 +13,7 @@
 ## 常用命令
 - `pip install -r requirements-dev.txt`
 - `pytest -q`：改完代码必须跑
+- `./update.sh`：日常用这个，一键抓取、处理、生成并打开网页
 - `python run.py seed`：不联网生成 site/index.html，用浏览器打开检查
 - `python run.py check`：真跑每个抓取器，报告条数与最新日期
 - `python run.py all`：完整流程。`.env` 有 ANTHROPIC_API_KEY 用模型；没有则用免费的规则模式（robohot/rules.py + translate.py 机翻）。`RH_LLM=anthropic|rules`、`RH_TRANSLATE=google|mymemory|none` 可强制

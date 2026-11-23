@@ -14,7 +14,7 @@ from bs4 import BeautifulSoup
 from dateutil import parser as dtparser
 
 # GitHub Actions 里未设置的变量会以空字符串传入，所以用 or 兜底
-UA = os.getenv("RH_USER_AGENT") or "RoboHotBot/0.2 (+https://github.com/mikex/robohot)"
+UA = os.getenv("RH_USER_AGENT") or "RoboHotBot/0.2 (personal reader; RSS only, polite crawling)"
 TIMEOUT = 20.0
 
 
