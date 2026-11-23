@@ -1,0 +1,957 @@
+# M2 学习方法：完整版概念页。键是 content/knowledge.yaml 里的概念 id。
+# 每种语言：analogy 类比 / problem 解决什么 / how 怎么工作（[步骤, 说明]）/ rigor 严谨版（HTML）
+#           confuse 容易混淆（[A 与 B, 区别]）/ pits 常见坑 / quiz 自测（[题, [选项], 正确选项序号, 解释]）
+# tl 发展脉络（可选）：[年份, 名称, 中文说明, 英文说明]
+# 中文里 [[中文|English]] 会显示为带英文注释的术语。
+
+# ===================== 强化学习 =====================
+reinforcement-learning:
+  zh:
+    analogy: "像训练小狗：它做对了给零食，做错了没有奖励。没人告诉它每一步怎么做，它自己试出了能拿到零食的做法。"
+    problem: "很多动作（比如在崎岖地面上行走）人很难写成规则，也很难示范得足够好。强化学习只需要定义“什么算成功”，让机器人在大量尝试中自己找到做法，甚至超过人类示范。"
+    how:
+      - ["观察", "机器人读取当前状态：关节角度、速度、相机画面等。"]
+      - ["行动", "[[策略|Policy]]根据状态选一个动作并执行。"]
+      - ["得分", "环境给出[[奖励|Reward]]，比如前进了加分、摔倒了扣分。"]
+      - ["改进", "算法调整策略，让高回报的动作以后更容易被选中；重复成千上万次。"]
+    rigor: "<p>强化学习把问题建模为[[马尔可夫决策过程|Markov Decision Process, MDP]]：状态 s、动作 a、转移 P(s'|s,a)、奖励 r(s,a)、折扣因子 γ。目标是找到策略 π(a|s)，最大化期望累计折扣回报 E[Σ γ<sup>t</sup> r<sub>t</sub>]。</p><p>主要路线有两类：[[基于价值|Value-based]]（学习每个状态或动作值多少分，如 DQN）和[[策略梯度|Policy Gradient]]（直接沿提高回报的方向更新策略，如 PPO）。机器人连续控制多用后者或两者结合的[[演员-评论家|Actor-Critic]]方法。</p><p>关键难点：[[探索与利用|Exploration vs Exploitation]]的平衡、奖励稀疏、样本效率低。机器人领域通常先在仿真中训练，再迁移到真机。</p>"
+    confuse:
+      - ["强化学习与模仿学习", "强化学习靠奖励自己试出来；模仿学习照着人的示范学。前者可能超越人类，但需要大量试错；后者学得快，但上限受示范质量限制。"]
+      - ["强化学习与监督学习", "监督学习每个输入都有标准答案；强化学习只有事后的好坏分数，而且当前动作的好坏可能要很久之后才显现。"]
+    pits:
+      - "奖励写得不严谨，机器人会钻空子（例如原地抖动刷分），这叫奖励投机。"
+      - "直接在真机上从零训练太慢也太危险，几乎都要先在仿真里训。"
+      - "仿真里学到的策略可能利用了仿真器的物理漏洞，到真机上就失效。"
+      - "超参数敏感，同一算法换个随机种子结果可能差很多，要多跑几次看平均。"
+    quiz:
+      - ["强化学习和监督学习最主要的区别是？", ["强化学习需要 GPU", "强化学习只有奖励信号，没有每一步的标准答案", "强化学习只能用于游戏", "强化学习不需要数据"], 1, "监督学习有逐条标注；强化学习只知道结果好不好，要自己摸索做法。"]
+      - ["为什么机器人强化学习通常先在仿真里训练？", ["仿真里的物理更真实", "真机试错慢、贵、可能损坏设备，仿真可以大规模并行", "真机不支持强化学习", "仿真不需要奖励函数"], 1, "仿真安全、便宜，还能同时跑成千上万个环境。"]
+  en:
+    analogy: "Like training a dog: a treat when it gets it right, nothing when it doesn't. Nobody explains each step; it discovers what earns the treat."
+    problem: "Many skills, such as walking over rough ground, are hard to write as rules and hard to demonstrate well. RL only needs a definition of success; the robot finds the behavior through many attempts and can even surpass human demonstrations."
+    how:
+      - ["Observe", "The robot reads its state: joint angles, velocities, camera images."]
+      - ["Act", "The policy picks an action and executes it."]
+      - ["Score", "The environment returns a reward: points for moving forward, a penalty for falling."]
+      - ["Improve", "The algorithm makes high-return actions more likely, repeated thousands of times."]
+    rigor: "<p>RL frames the problem as a Markov decision process: states s, actions a, transitions P(s'|s,a), rewards r(s,a) and a discount γ. The goal is a policy π(a|s) maximizing expected discounted return E[Σ γ<sup>t</sup> r<sub>t</sub>].</p><p>Two main families: value-based methods learn how good each state or action is (e.g. DQN); policy-gradient methods update the policy directly toward higher return (e.g. PPO). Continuous robot control mostly uses policy gradients or actor-critic hybrids.</p><p>Core difficulties are the exploration-exploitation trade-off, sparse rewards and poor sample efficiency, which is why robotics trains in simulation first.</p>"
+    confuse:
+      - ["RL vs imitation learning", "RL discovers behavior from rewards; imitation learning copies demonstrations. RL can exceed humans but needs heavy trial and error; imitation is faster but capped by demo quality."]
+      - ["RL vs supervised learning", "Supervised learning has a correct answer per input; RL only gets a score afterward, and an action's effect may show up much later."]
+    pits:
+      - "Sloppy rewards get exploited (e.g. jittering in place to farm points), known as reward hacking."
+      - "Training from scratch on hardware is too slow and risky; almost everyone trains in sim first."
+      - "Policies can exploit simulator physics bugs and fail on the real robot."
+      - "Results are sensitive to hyperparameters and random seeds; average over several runs."
+    quiz:
+      - ["What mainly distinguishes RL from supervised learning?", ["RL needs a GPU", "RL only gets reward signals, not a correct answer per step", "RL only works for games", "RL needs no data"], 1, "Supervised learning has labels; RL only knows whether outcomes were good."]
+      - ["Why is robot RL usually trained in simulation first?", ["Sim physics is more realistic", "Real-world trial and error is slow, costly and risky; sim runs massively in parallel", "Real robots can't run RL", "Sim needs no reward"], 1, "Simulation is safe, cheap and can run thousands of environments at once."]
+  tl:
+    - ["1989", "Q-learning", "Watkins 提出 Q-learning，奠定基于价值的强化学习", "Watkins introduces Q-learning, a foundation of value-based RL"]
+    - ["2015", "DQN", "深度网络 + Q-learning 在 Atari 游戏上达到人类水平", "Deep networks plus Q-learning reach human level on Atari"]
+    - ["2016", "AlphaGo", "强化学习结合搜索击败围棋世界冠军", "RL plus search defeats a Go world champion"]
+    - ["2017", "PPO", "稳定易用的策略梯度算法，成为机器人仿真训练的主力", "A stable, easy policy-gradient method that becomes the workhorse of robot sim training"]
+    - ["2019–2021", "腿式机器人 RL", "ANYmal 等在仿真中训练、迁移到真机，强化学习运动控制走向实用", "ANYmal and others train in sim and transfer to hardware; RL locomotion becomes practical"]
+
+policy:
+  zh:
+    analogy: "策略就像司机脑子里的驾驶习惯：看到红灯就踩刹车、看到前方空旷就加速。它把“看到什么”直接变成“做什么”。"
+    problem: "机器人每时每刻都要决定下一步动作。策略就是这个决定过程本身；所有学习方法，最终产出的都是一个策略。"
+    how:
+      - ["输入观测", "相机图像、关节状态、语言指令等。"]
+      - ["计算", "神经网络（或规则、优化器）处理输入。"]
+      - ["输出动作", "关节目标角度、末端位移、夹爪开合等，可以是一步，也可以是一段[[动作块|Action Chunk]]。"]
+    rigor: "<p>形式上策略是条件分布 π(a|o)：给定观测 o，输出动作 a 的概率。[[确定性策略|Deterministic Policy]]直接输出一个动作；[[随机策略|Stochastic Policy]]输出分布再采样，便于探索，也能表达多种可行做法。</p><p>动作空间的选择很关键：关节位置、关节速度、力矩，或末端执行器的位姿增量。选错动作空间会让同样的网络难以学好、难以迁移。</p>"
+    confuse:
+      - ["策略与模型", "策略决定怎么做；世界模型预测做了之后会怎样。一个系统可以只有策略，也可以先用世界模型想象，再由策略决定。"]
+      - ["策略与政策", "英文都是 policy，但机器人学里指控制策略，不是政府政策。读新闻时要分清。"]
+    pits:
+      - "训练时和部署时的观测不一致（相机位置、分辨率、坐标系变了），策略会直接失效。"
+      - "控制频率与训练时不同，动作的含义就变了。"
+      - "只看平均成功率，忽略了策略在少数情况下的危险动作。"
+    quiz:
+      - ["机器人里的“策略”最准确的说法是？", ["政府对机器人行业的政策", "从观测到动作的映射", "训练数据集", "电机的型号"], 1, "策略就是根据观测决定动作的那部分。"]
+      - ["随机策略相比确定性策略的一个好处是？", ["一定更快", "更容易探索，并能表达多种可行做法", "不需要训练", "不需要传感器"], 1, "输出分布便于探索，也能覆盖同一任务的多种做法。"]
+  en:
+    analogy: "A policy is like a driver's habits: brake at a red light, speed up on an open road. It turns what you see into what you do."
+    problem: "A robot must decide its next action at every moment. The policy is that decision process; every learning method ultimately produces a policy."
+    how:
+      - ["Take observations", "Camera images, joint states, language instructions."]
+      - ["Compute", "A neural network, rules or an optimizer processes the input."]
+      - ["Output actions", "Joint targets, end-effector deltas, gripper commands: one step or a chunk."]
+    rigor: "<p>Formally a policy is a conditional distribution π(a|o). A deterministic policy outputs one action; a stochastic policy outputs a distribution to sample from, which aids exploration and can represent several valid behaviors.</p><p>The action space matters: joint positions, velocities, torques or end-effector deltas. A poor choice makes the same network harder to train and transfer.</p>"
+    confuse:
+      - ["Policy vs model", "A policy decides what to do; a world model predicts what happens next. A system can use a world model to imagine and a policy to decide."]
+      - ["Policy in robotics vs public policy", "In robotics, policy means a controller, not government policy. Watch for this in news."]
+    pits:
+      - "If observations change between training and deployment (camera pose, resolution, frames), the policy breaks."
+      - "Running at a different control rate than in training changes what actions mean."
+      - "Average success can hide rare dangerous actions."
+    quiz:
+      - ["What does “policy” mean for a robot?", ["Government rules on robotics", "A mapping from observations to actions", "A training dataset", "A motor model"], 1, "The policy is the part that decides actions from observations."]
+      - ["One advantage of a stochastic policy?", ["Always faster", "Easier exploration and can represent several valid behaviors", "Needs no training", "Needs no sensors"], 1, "A distribution helps exploration and covers multiple ways to do a task."]
+
+reward-function:
+  zh:
+    analogy: "就像给员工定 KPI：定得好，大家朝目标努力；定得不好，大家会想办法“刷数据”而不是把事做好。"
+    problem: "强化学习完全依赖奖励来判断好坏。奖励函数就是把“我想要的行为”翻译成机器能优化的分数。"
+    how:
+      - ["定目标", "写出任务成功的条件，比如物体到达目标位置。"]
+      - ["加引导", "加入中间奖励，比如手离物体越近分越高，帮助早期学习，这叫[[奖励塑形|Reward Shaping]]。"]
+      - ["加约束", "对摔倒、碰撞、关节超限、耗能过大扣分。"]
+      - ["调权重", "反复训练、观察行为，调整各项比例。"]
+    rigor: "<p>奖励 r(s,a,s') 通常是多项加权和：r = w<sub>1</sub>·任务进度 + w<sub>2</sub>·姿态稳定 − w<sub>3</sub>·力矩 − w<sub>4</sub>·动作变化率 …… 腿式机器人的奖励常有十几项。</p><p>[[稀疏奖励|Sparse Reward]]（只在成功时给分）最不容易被钻空子，但很难学；[[稠密奖励|Dense Reward]]好学但易被利用。也可以从示范中反推奖励（[[逆强化学习|Inverse RL]]），或让大语言模型自动编写奖励代码（如 Eureka）。</p>"
+    confuse:
+      - ["奖励与目标", "目标是你真正想要的结果；奖励只是它的可计算近似。两者不一致时就会出现奖励投机。"]
+      - ["奖励塑形与课程学习", "奖励塑形改的是打分方式；课程学习改的是任务难度的顺序。"]
+    pits:
+      - "奖励投机：机器人找到意想不到的方式刷高分，比如翻过来用背走路。"
+      - "惩罚项太重，机器人学会“什么都不做最安全”。"
+      - "各项量纲不同却直接相加，某一项会压倒其他项。"
+    quiz:
+      - ["“奖励投机”指的是？", ["奖励太少", "机器人用意想不到的方式刷高分，却没完成真正目标", "奖励函数代码有语法错误", "训练时间太长"], 1, "奖励只是目标的近似，机器人会优化奖励本身。"]
+      - ["稀疏奖励的主要缺点是？", ["容易被钻空子", "学习信号太少，很难学起来", "计算太慢", "需要人工示范"], 1, "只在成功时给分，早期几乎得不到任何反馈。"]
+  en:
+    analogy: "Like setting KPIs: good ones focus effort on the real goal; bad ones invite people to game the numbers."
+    problem: "RL judges everything through reward. The reward function translates the behavior you want into a score a machine can optimize."
+    how:
+      - ["Define the goal", "State what success means, e.g. the object reaches the target."]
+      - ["Add guidance", "Intermediate rewards, such as being closer to the object, help early learning (reward shaping)."]
+      - ["Add constraints", "Penalize falls, collisions, joint limits and energy use."]
+      - ["Tune weights", "Train, watch the behavior, rebalance the terms."]
+    rigor: "<p>A reward r(s,a,s') is usually a weighted sum: progress, stability, minus torque, minus action jerk, and so on. Legged-robot rewards often have a dozen terms.</p><p>Sparse rewards (only on success) are hard to exploit but hard to learn from; dense rewards learn faster but invite exploitation. Rewards can also be inferred from demonstrations (inverse RL) or written by language models (e.g. Eureka).</p>"
+    confuse:
+      - ["Reward vs goal", "The goal is what you actually want; the reward is a computable proxy. When they diverge, reward hacking appears."]
+      - ["Reward shaping vs curriculum", "Shaping changes how you score; a curriculum changes the order of task difficulty."]
+    pits:
+      - "Reward hacking: unexpected ways to farm points, such as walking on its back."
+      - "Heavy penalties can teach the robot that doing nothing is safest."
+      - "Adding terms with different units lets one term dominate."
+    quiz:
+      - ["What is reward hacking?", ["Too little reward", "The robot finds unexpected ways to score high without achieving the real goal", "A bug in the reward code", "Training too long"], 1, "The reward is only a proxy; the robot optimizes the proxy."]
+      - ["Main drawback of sparse rewards?", ["Easy to exploit", "Too little learning signal to get started", "Slow to compute", "Requires demonstrations"], 1, "With reward only on success, early training gets almost no feedback."]
+
+ppo:
+  zh:
+    analogy: "像一个谨慎的教练：每次只让运动员把动作改一点点，确认更好了再继续，避免一下子改坏了前功尽弃。"
+    problem: "早期策略梯度方法一步更新太大就会让策略崩掉、很难恢复。PPO 用简单的“裁剪”限制每次更新的幅度，稳定又好实现，成了机器人仿真训练的默认选择。"
+    how:
+      - ["收集经验", "用当前策略在（通常成千上万个并行的）环境里跑一段，记录状态、动作、奖励。"]
+      - ["估计优势", "用[[评论家|Critic]]估计每个动作比平均水平好多少，即[[优势|Advantage]]。"]
+      - ["裁剪更新", "按优势调整策略，但新旧策略的概率比不能超出 1±ε（常取 0.2）。"]
+      - ["丢弃重来", "这批数据用几轮后丢掉，用新策略再收集。"]
+    rigor: "<p>PPO 优化裁剪目标：L = E[min(r<sub>t</sub>(θ)·Â<sub>t</sub>, clip(r<sub>t</sub>(θ), 1−ε, 1+ε)·Â<sub>t</sub>)]，其中 r<sub>t</sub>(θ)=π<sub>θ</sub>(a<sub>t</sub>|s<sub>t</sub>)/π<sub>old</sub>(a<sub>t</sub>|s<sub>t</sub>)，优势 Â 通常用[[广义优势估计|GAE]]计算。</p><p>PPO 是[[同策略|On-policy]]算法：只能用当前策略刚收集的数据，样本效率不高。但在 GPU 并行仿真里数据几乎免费，这个缺点不明显，所以腿式机器人运动控制几乎都用 PPO。</p>"
+    confuse:
+      - ["PPO 与 SAC", "PPO 同策略、稳定、适合大规模并行仿真；SAC 离策略、能反复利用旧数据，样本效率高，更适合真机等数据昂贵的场景。"]
+      - ["PPO 与 TRPO", "TRPO 用严格的信任域约束更新幅度，计算复杂；PPO 用裁剪近似实现同样目的，简单得多。"]
+    pits:
+      - "并行环境太少时，PPO 数据不够，学得很慢。"
+      - "观测和奖励不做归一化，训练容易不稳定。"
+      - "学习率、裁剪系数、每批迭代轮数相互影响，不要只调一个。"
+    quiz:
+      - ["PPO 中“裁剪”的作用是？", ["减少显存占用", "限制每次策略更新的幅度，避免学崩", "删除异常数据", "加快仿真速度"], 1, "概率比被限制在 1±ε 内，更新不会一步走太远。"]
+      - ["为什么 PPO 特别适合 GPU 并行仿真？", ["它是离策略算法", "它样本效率低，但并行仿真能便宜地提供海量新数据", "它不需要奖励", "它只能在 GPU 上运行"], 1, "同策略需要大量新数据，并行仿真正好能提供。"]
+  en:
+    analogy: "A cautious coach who lets the athlete change technique only a little at a time, so one bad change can't undo everything."
+    problem: "Early policy-gradient methods could collapse after one oversized update. PPO limits update size with a simple clip, making it stable and easy to implement, and the default for robot sim training."
+    how:
+      - ["Collect experience", "Run the current policy in (often thousands of parallel) environments and record states, actions, rewards."]
+      - ["Estimate advantage", "A critic estimates how much better each action was than average."]
+      - ["Clipped update", "Shift the policy toward advantageous actions while keeping the new/old probability ratio within 1±ε (often 0.2)."]
+      - ["Discard and repeat", "Use the batch for a few epochs, then collect fresh data with the new policy."]
+    rigor: "<p>PPO maximizes L = E[min(r<sub>t</sub>(θ)·Â<sub>t</sub>, clip(r<sub>t</sub>(θ), 1−ε, 1+ε)·Â<sub>t</sub>)], with r<sub>t</sub>(θ)=π<sub>θ</sub>(a<sub>t</sub>|s<sub>t</sub>)/π<sub>old</sub>(a<sub>t</sub>|s<sub>t</sub>) and advantages usually from GAE.</p><p>PPO is on-policy: it only uses data from the current policy, so it is sample-inefficient. In GPU-parallel simulation data is nearly free, which is why legged locomotion almost always uses PPO.</p>"
+    confuse:
+      - ["PPO vs SAC", "PPO is on-policy and stable, ideal for massive parallel sim; SAC is off-policy and reuses old data, better when data is expensive, as on real robots."]
+      - ["PPO vs TRPO", "TRPO enforces a strict trust region at high computational cost; PPO approximates it with a simple clip."]
+    pits:
+      - "Too few parallel environments starve PPO of data."
+      - "Without observation and reward normalization, training gets unstable."
+      - "Learning rate, clip range and epochs interact; don't tune just one."
+    quiz:
+      - ["What does clipping do in PPO?", ["Saves GPU memory", "Limits each policy update so training doesn't collapse", "Removes outliers", "Speeds up simulation"], 1, "The probability ratio is kept within 1±ε."]
+      - ["Why does PPO suit GPU-parallel simulation?", ["It is off-policy", "It needs lots of fresh data, which parallel sim provides cheaply", "It needs no reward", "It only runs on GPUs"], 1, "On-policy methods consume data fast; parallel sim supplies it."]
+  tl:
+    - ["2015", "TRPO", "用信任域约束保证策略稳步提升", "Trust-region constraints for steady policy improvement"]
+    - ["2017", "PPO", "以裁剪目标替代信任域，简单稳定", "A clipped objective replaces the trust region: simple and stable"]
+    - ["2021", "Isaac Gym + PPO", "GPU 上数千环境并行，几十分钟训出四足行走", "Thousands of GPU environments train quadruped walking in tens of minutes"]
+
+sac:
+  zh:
+    analogy: "像一个好奇心强的学生：不光追求高分，还鼓励自己多尝试不同解法；而且会反复复习以前的错题，而不是做完就扔。"
+    problem: "真机数据很贵，不能像 PPO 那样用完就丢。SAC 能把所有历史经验存起来反复学习，还通过鼓励随机性避免过早陷入一种死板做法。"
+    how:
+      - ["存经验", "所有交互数据放进[[经验回放池|Replay Buffer]]。"]
+      - ["学评分", "两个[[Q 网络|Q-network]]估计“在这个状态做这个动作值多少分”，取较小值防止高估。"]
+      - ["学策略", "策略既要选高分动作，也要保持一定随机性（[[熵|Entropy]]高）。"]
+      - ["自动调温度", "自动调节“探索”与“得分”之间的权重。"]
+    rigor: "<p>SAC 最大化熵正则化的回报：J(π) = E[Σ r<sub>t</sub> + α·H(π(·|s<sub>t</sub>))]，α 为温度系数，可自动调节以维持目标熵。</p><p>它是[[离策略|Off-policy]]的[[演员-评论家|Actor-Critic]]算法，用双 Q 网络和目标网络稳定训练。样本效率显著高于 PPO，是真机强化学习（如 HIL-SERL 等工作）常用的基础算法。</p>"
+    confuse:
+      - ["SAC 与 PPO", "SAC 反复利用旧数据，样本效率高；PPO 只用新数据，但在大规模并行仿真中更稳定、更快。"]
+      - ["SAC 与 DQN", "DQN 只适用于离散动作；SAC 面向连续动作，适合机器人关节控制。"]
+    pits:
+      - "回放池里的旧数据来自过时策略，太旧的数据可能误导学习。"
+      - "温度系数设置不当，要么只顾探索、要么过早收敛。"
+      - "真机上用 SAC 仍需安全机制，随机探索可能产生危险动作。"
+    quiz:
+      - ["SAC 为什么样本效率高？", ["它不需要奖励", "它离策略，能反复利用回放池里的历史数据", "它只训练一次", "它用更大的网络"], 1, "离策略算法可以重复学习旧经验。"]
+      - ["SAC 名字里的“Soft”指什么？", ["软体机器人", "在目标中加入熵，鼓励策略保持随机性", "软件实现", "只用于软材料"], 1, "熵正则化让策略不会过早变得死板。"]
+  en:
+    analogy: "A curious student who chases good grades but keeps trying different approaches, and reviews old mistakes instead of throwing them away."
+    problem: "Real-robot data is expensive, so you can't discard it after one use like PPO does. SAC stores all experience for repeated learning and encourages randomness to avoid settling on a rigid behavior too early."
+    how:
+      - ["Store experience", "Every interaction goes into a replay buffer."]
+      - ["Learn values", "Two Q-networks estimate how good an action is in a state; the smaller is used to curb overestimation."]
+      - ["Learn the policy", "Choose high-value actions while keeping entropy high."]
+      - ["Auto-tune temperature", "Automatically balance exploration against reward."]
+    rigor: "<p>SAC maximizes entropy-regularized return J(π) = E[Σ r<sub>t</sub> + α·H(π(·|s<sub>t</sub>))], with temperature α tuned to hit a target entropy.</p><p>It is an off-policy actor-critic with twin Q-networks and target networks. It is far more sample-efficient than PPO and underlies much real-robot RL work, such as HIL-SERL.</p>"
+    confuse:
+      - ["SAC vs PPO", "SAC reuses old data and is sample-efficient; PPO uses fresh data only but is faster and more stable with massive parallel sim."]
+      - ["SAC vs DQN", "DQN handles only discrete actions; SAC targets continuous actions like joint control."]
+    pits:
+      - "Very old buffer data comes from outdated policies and can mislead learning."
+      - "A badly set temperature means endless exploration or premature convergence."
+      - "On hardware, SAC still needs safety layers; random exploration can be dangerous."
+    quiz:
+      - ["Why is SAC sample-efficient?", ["It needs no reward", "It is off-policy and reuses replay-buffer data", "It trains only once", "It uses bigger networks"], 1, "Off-policy methods learn repeatedly from past experience."]
+      - ["What does “soft” in SAC refer to?", ["Soft robots", "Adding entropy to the objective to keep the policy random", "Software", "Soft materials"], 1, "Entropy regularization keeps the policy from becoming rigid too early."]
+
+curriculum-learning:
+  zh:
+    analogy: "就像学数学先学加减，再学乘除，最后学方程。一上来就做方程题，学生只会放弃。"
+    problem: "难任务一开始几乎拿不到奖励，策略无从学起。课程学习先给简单版本，等学会了再逐步加难，让学习一直有信号。"
+    how:
+      - ["从易开始", "比如先在平地行走、只推一点点力。"]
+      - ["评估表现", "成功率超过某个门槛，就认为这一档学会了。"]
+      - ["逐步加难", "增加台阶高度、地面粗糙度、扰动力度。"]
+      - ["混合复习", "保留一部分简单任务，防止学了新的忘了旧的。"]
+    rigor: "<p>课程可以手工设计，也可以自动生成：根据当前成功率动态调整难度，让任务始终处在“有点难但能学会”的区间。腿式机器人常用[[地形课程|Terrain Curriculum]]：数千个机器人分布在不同难度地形上，表现好的升级、差的降级。</p><p>与[[域随机化|Domain Randomization]]常配合使用：先在随机范围小的环境里学会，再逐步扩大随机范围。</p>"
+    confuse:
+      - ["课程学习与域随机化", "课程学习按顺序逐步加难；域随机化在训练中随机改变物理参数以提高鲁棒性。两者常一起用。"]
+      - ["课程学习与预训练再微调", "课程是在同一训练过程中逐步加难；预训练再微调是先学通用能力，再换数据学具体任务。"]
+    pits:
+      - "加难太快，策略跟不上会崩溃；太慢则浪费算力。"
+      - "只学最难的一档，可能忘掉简单情况的处理。"
+      - "人工设计的难度顺序不一定符合机器人真正觉得难的顺序。"
+    quiz:
+      - ["课程学习主要解决什么问题？", ["显存不足", "难任务一开始几乎拿不到奖励、学不起来", "数据集太大", "推理太慢"], 1, "先易后难，让学习过程始终有有效信号。"]
+      - ["“地形课程”通常怎样调整难度？", ["随机打乱", "表现好的机器人升到更难的地形，差的降级", "所有机器人同时换地形", "只用一种地形"], 1, "按表现自适应地升降难度。"]
+  en:
+    analogy: "Like learning arithmetic before algebra. Start with equations and most students give up."
+    problem: "Hard tasks give almost no reward at first, so the policy has nothing to learn from. A curriculum starts easy and raises difficulty as skills improve, keeping the learning signal alive."
+    how:
+      - ["Start easy", "Flat ground, small pushes."]
+      - ["Measure", "Once success passes a threshold, the level counts as learned."]
+      - ["Raise difficulty", "Higher steps, rougher terrain, stronger disturbances."]
+      - ["Keep reviewing", "Mix in easy tasks so old skills aren't forgotten."]
+    rigor: "<p>Curricula can be hand-designed or automatic, adjusting difficulty from current success so tasks stay hard but learnable. Legged robots often use terrain curricula: thousands of robots across difficulty levels, promoted or demoted by performance.</p><p>It pairs well with domain randomization: learn in a narrow range first, then widen it.</p>"
+    confuse:
+      - ["Curriculum vs domain randomization", "A curriculum raises difficulty in order; domain randomization varies physics randomly for robustness. They are often combined."]
+      - ["Curriculum vs pretrain-then-finetune", "A curriculum ramps difficulty within one training run; pretrain-then-finetune learns general skills first and then switches data."]
+    pits:
+      - "Ramping too fast collapses the policy; too slow wastes compute."
+      - "Training only on the hardest level can erase easy-case skills."
+      - "A hand-designed order may not match what the robot actually finds hard."
+    quiz:
+      - ["What problem does curriculum learning mainly solve?", ["Not enough GPU memory", "Hard tasks give almost no reward early on", "Datasets too large", "Slow inference"], 1, "Easy-to-hard keeps a useful learning signal."]
+      - ["How does a terrain curriculum adjust difficulty?", ["Random shuffling", "Robots that do well move to harder terrain; those that struggle move down", "Everyone switches at once", "Only one terrain"], 1, "Difficulty adapts to each robot's performance."]
+  tl:
+    - ["2009", "Curriculum Learning", "Bengio 等系统提出“先易后难”的训练思想", "Bengio et al. formalize easy-to-hard training"]
+    - ["2021", "地形课程", "GPU 并行仿真中用自适应地形课程训练四足行走", "Adaptive terrain curricula in GPU-parallel sim train quadruped walking"]
+
+parallel-training:
+  zh:
+    analogy: "一个人学骑车要摔很多年；如果有一万个分身同时练、共享经验，一个下午就能学会。"
+    problem: "强化学习需要海量试错。单个环境一秒只能跑几十步，真机更慢。把成千上万个环境放到 GPU 上同时跑，几小时就能积累相当于真实世界多年的经验。"
+    how:
+      - ["批量建环境", "在 GPU 上创建数千个相同或略有不同的仿真环境。"]
+      - ["一起推进", "所有环境的物理一次性批量计算，策略也一次性批量推理。"]
+      - ["数据不出 GPU", "观测、动作、奖励都留在显存里，避免 CPU 与 GPU 之间来回搬运。"]
+      - ["集中更新", "汇总所有环境的经验更新同一个策略。"]
+    rigor: "<p>关键在于把物理仿真和神经网络推理都放在 GPU 上并[[向量化|Vectorized]]：Isaac Gym（2021）首先展示了端到端 GPU 训练，在单卡上同时模拟数千个机器人，几十分钟训出四足行走。现在 Isaac Lab、MuJoCo Playground、ManiSkill、Genesis 都支持这种模式。</p><p>并行规模越大，PPO 这类同策略算法的效果越好；但视觉渲染（相机图像）仍是瓶颈，带图像观测的并行规模通常小得多。</p>"
+    confuse:
+      - ["并行训练与分布式训练", "并行仿真是在一张 GPU 上同时跑很多环境；分布式训练是把模型或数据拆到多张卡、多台机器上。"]
+      - ["环境数量与模型大小", "环境多是为了数据多；模型大是为了能力强，两者占用的资源不同。"]
+    pits:
+      - "开启相机渲染后，能并行的环境数量会大幅下降。"
+      - "所有环境参数完全相同，学到的策略容易过拟合，应配合域随机化。"
+      - "显存不够时盲目加环境数，训练会频繁崩溃。"
+    quiz:
+      - ["GPU 并行仿真为什么能大幅加速训练？", ["GPU 的物理更真实", "数千个环境同时计算，数据不用在 CPU 和 GPU 之间来回搬", "它不需要神经网络", "它降低了控制频率"], 1, "批量计算加上数据留在显存里，是速度的关键。"]
+      - ["带相机图像的训练，并行规模通常？", ["更大", "更小，因为渲染是瓶颈", "完全相同", "无法并行"], 1, "渲染图像很耗资源，能同时跑的环境少得多。"]
+  en:
+    analogy: "Learning to ride a bike takes years of falls. With ten thousand clones practicing at once and sharing experience, it takes an afternoon."
+    problem: "RL needs enormous trial and error. One environment runs only tens of steps per second, and hardware is slower still. Running thousands of environments on a GPU gathers years of experience in hours."
+    how:
+      - ["Batch the environments", "Create thousands of identical or slightly varied simulations on the GPU."]
+      - ["Step together", "Physics and policy inference run as one batch."]
+      - ["Keep data on the GPU", "Observations, actions and rewards stay in GPU memory."]
+      - ["Update centrally", "Experience from all environments updates one policy."]
+    rigor: "<p>The key is putting both physics and neural inference on the GPU in vectorized form. Isaac Gym (2021) showed end-to-end GPU training with thousands of robots on one card, learning quadruped walking in tens of minutes. Isaac Lab, MuJoCo Playground, ManiSkill and Genesis now support this.</p><p>On-policy methods like PPO benefit most from scale, but rendering camera images is still a bottleneck, so vision-based training runs far fewer environments.</p>"
+    confuse:
+      - ["Parallel sim vs distributed training", "Parallel sim runs many environments on one GPU; distributed training splits models or data across GPUs and machines."]
+      - ["Environment count vs model size", "More environments mean more data; bigger models mean more capacity. They consume different resources."]
+    pits:
+      - "Enabling camera rendering sharply reduces how many environments fit."
+      - "Identical environments cause overfitting; combine with domain randomization."
+      - "Adding environments beyond GPU memory causes frequent crashes."
+    quiz:
+      - ["Why does GPU-parallel simulation speed up training so much?", ["GPU physics is more realistic", "Thousands of environments compute at once without CPU-GPU data transfers", "It needs no neural network", "It lowers control rate"], 1, "Batching and keeping data on the GPU are the key."]
+      - ["With camera images, parallel scale is usually…", ["Larger", "Smaller, because rendering is the bottleneck", "The same", "Impossible"], 1, "Rendering is expensive, so far fewer environments run at once."]
+  tl:
+    - ["2021", "Isaac Gym", "端到端 GPU 仿真与训练，单卡数千环境", "End-to-end GPU simulation and training with thousands of environments per card"]
+    - ["2023–2024", "Isaac Lab · ManiSkill3 · Genesis", "并行仿真框架普及，扩展到操作与多种材料", "Parallel frameworks spread to manipulation and more materials"]
+    - ["2025", "MuJoCo Playground · Newton", "MuJoCo GPU 版与开源 Newton 引擎加入", "GPU MuJoCo and the open Newton engine join"]
+
+rl-locomotion:
+  zh:
+    analogy: "就像让机器人在“虚拟健身房”里摔几百万次跤，学会在各种地形上站稳走稳，再把这身本领带回现实。"
+    problem: "腿式机器人的平衡和步态很难用传统方法覆盖所有地形和意外。仿真强化学习能在海量随机地形和扰动中练出鲁棒的步态，已成为四足和人形行走的主流方法。"
+    how:
+      - ["建仿真", "导入机器人模型，生成楼梯、斜坡、碎石等随机地形。"]
+      - ["设奖励", "跟随速度指令加分，摔倒、打滑、能耗高扣分。"]
+      - ["大规模训练", "数千个机器人并行练习，配合[[地形课程|Terrain Curriculum]]和[[域随机化|Domain Randomization]]。"]
+      - ["迁移真机", "建好[[执行器模型|Actuator Model]]，把策略部署到真机，通常不需要真机微调。"]
+    rigor: "<p>常见做法是[[教师-学生|Teacher-Student]]训练：教师策略在仿真中能看到地形高度、摩擦等“特权信息”，先学会；学生策略只用真机可得的传感器（关节、IMU、深度相机），通过模仿教师学习，并从历史观测中隐式估计环境。</p><p>ANYmal 系列工作（2019 起）展示了这种方法在野外的可靠性；之后在人形机器人上，强化学习也被用于行走、跑跳以及全身动作跟踪。</p>"
+    confuse:
+      - ["RL 运动控制与传统模型控制", "传统方法（如 MPC）基于精确模型在线求解，可解释性强；RL 把控制器“学”出来，对未建模的地形更鲁棒。两者也常结合。"]
+      - ["运动与操作", "运动（locomotion）是让身体移动；操作（manipulation）是用手改变物体。RL 在前者上更成熟。"]
+    pits:
+      - "不建执行器模型，仿真里的电机太理想，真机会抖动或摔倒。"
+      - "奖励没约束动作平滑度，策略会学出高频抖动的步态。"
+      - "只在规则地形训练，真机遇到草地、软地面会失效。"
+    quiz:
+      - ["“教师-学生”训练中，教师策略的特点是？", ["只能在真机上运行", "能看到仿真里的特权信息（如精确地形）", "不用强化学习", "没有神经网络"], 1, "教师用特权信息先学会，学生只用真实可得的传感器去模仿。"]
+      - ["RL 运动控制迁移到真机，哪项最关键？", ["更大的显示器", "执行器建模和域随机化", "更长的电源线", "更多的语言数据"], 1, "缩小电机和物理参数差距是 Sim2Real 的关键。"]
+  en:
+    analogy: "Letting a robot fall millions of times in a virtual gym until it walks steadily on any terrain, then bringing that skill back to reality."
+    problem: "Traditional methods struggle to cover every terrain and disturbance for legged balance. Simulated RL builds robust gaits across huge randomized terrains and is now the mainstream approach for quadruped and humanoid walking."
+    how:
+      - ["Build the sim", "Import the robot and generate random stairs, slopes and rubble."]
+      - ["Design rewards", "Reward tracking velocity commands; penalize falls, slipping, energy use."]
+      - ["Train at scale", "Thousands of robots in parallel with terrain curricula and domain randomization."]
+      - ["Transfer", "Add an actuator model and deploy, often with no real-world fine-tuning."]
+    rigor: "<p>A common recipe is teacher-student training: a teacher policy sees privileged sim information such as terrain height and friction; a student uses only real sensors (joints, IMU, depth) and learns by imitating the teacher, inferring the environment from history.</p><p>The ANYmal line of work (from 2019) showed this is reliable outdoors; RL has since been applied to humanoid walking, running, jumping and whole-body motion tracking.</p>"
+    confuse:
+      - ["RL locomotion vs model-based control", "Model-based methods like MPC solve online with an accurate model and are interpretable; RL learns the controller and is more robust to unmodeled terrain. They are often combined."]
+      - ["Locomotion vs manipulation", "Locomotion moves the body; manipulation changes objects with the hands. RL is more mature for the former."]
+    pits:
+      - "Without actuator modeling, sim motors are too ideal and hardware jitters or falls."
+      - "Without smoothness terms, policies learn high-frequency jittery gaits."
+      - "Training only on regular terrain fails on grass or soft ground."
+    quiz:
+      - ["In teacher-student training, the teacher…", ["Runs only on hardware", "Sees privileged simulator information like exact terrain", "Uses no RL", "Has no neural network"], 1, "The teacher learns with privileged info; the student imitates using real sensors."]
+      - ["What matters most for transferring RL locomotion to hardware?", ["A bigger monitor", "Actuator modeling and domain randomization", "Longer power cables", "More language data"], 1, "Closing the motor and physics gap is the key to sim-to-real."]
+  tl:
+    - ["2019", "ANYmal 执行器网络", "用学习的执行器模型实现四足 Sim2Real", "Learned actuator models enable quadruped sim-to-real"]
+    - ["2020–2022", "野外行走与跑酷", "教师-学生训练让四足穿越野外、做跑酷动作", "Teacher-student training brings quadrupeds outdoors and into parkour"]
+    - ["2024–2026", "人形全身控制", "强化学习用于人形行走、跑跳与全身动作跟踪", "RL drives humanoid walking, jumping and whole-body motion tracking"]
+
+rl-finetune:
+  zh:
+    analogy: "像新员工先跟师傅学会基本操作（模仿学习），再在实际工作中自己琢磨、越做越快越稳（强化学习）。"
+    problem: "模仿学习得到的策略上限受示范质量限制，遇到没见过的情况也会出错。在真机上用强化学习继续练，可以把成功率和速度提升到超过示范者的水平。"
+    how:
+      - ["从预训练开始", "用模仿学习或大模型（如 VLA）得到一个“能干活但不完美”的策略。"]
+      - ["真机练习", "让机器人反复做任务，记录成功与失败。"]
+      - ["给出反馈", "自动判定成功（[[奖励模型|Reward Model]]）或由人在关键时刻纠正（[[人在回路|Human-in-the-loop]]）。"]
+      - ["更新策略", "用离策略强化学习等方法，从这些经验中改进。"]
+    rigor: "<p>难点在于真机样本少、奖励难定义、探索有风险。常见技巧：从示范数据初始化回放池；用视觉分类器或语言模型判断任务是否成功作为奖励；人类操作员在机器人犯错时接管，把纠正动作作为高价值数据（如 HIL-SERL）。</p><p>对大模型策略，常把强化学习信号转化为对模型的条件或加权（例如按“优势”区分好坏经验再训练），而不是直接做梯度更新，以保持训练稳定。</p>"
+    confuse:
+      - ["在线 RL 微调与离线微调", "在线微调让机器人边做边学；离线微调只用已收集的数据集再训练，不再与环境交互。"]
+      - ["RL 微调与继续模仿", "继续模仿是收集更多人类示范；RL 微调用机器人自己的成败经验，能超越示范质量。"]
+    pits:
+      - "奖励判定不准，会把失败当成功学进去。"
+      - "真机探索要有安全限位和人工急停。"
+      - "只在一个场景里微调，可能损失原本在其他场景的泛化能力。"
+    quiz:
+      - ["在线 RL 微调相对纯模仿学习的主要优势？", ["不需要任何数据", "能利用机器人自己的成败经验，超越示范水平", "训练一定更快", "不需要机器人"], 1, "自我练习可以突破示范者的上限。"]
+      - ["“人在回路”在 RL 微调中通常起什么作用？", ["负责写代码", "在机器人犯错时接管纠正，提供高价值数据", "负责供电", "替代奖励函数的所有作用"], 1, "人工纠正既保证安全，又提供宝贵的学习样本。"]
+  en:
+    analogy: "A new hire first learns the basics from a mentor (imitation), then improves on the job, getting faster and steadier through practice (RL)."
+    problem: "Imitation-learned policies are capped by demo quality and stumble in unseen situations. Continuing with RL on the real robot can raise success and speed beyond the demonstrators."
+    how:
+      - ["Start pretrained", "Get a working but imperfect policy from imitation learning or a VLA."]
+      - ["Practice on hardware", "Let the robot repeat the task and record successes and failures."]
+      - ["Provide feedback", "Detect success automatically with a reward model, or let a human correct critical moments (human-in-the-loop)."]
+      - ["Update", "Improve from this experience, often with off-policy RL."]
+    rigor: "<p>The difficulties are few real samples, hard-to-define rewards and risky exploration. Common tricks: seed the replay buffer with demonstrations; use vision classifiers or language models as success detectors; let an operator take over on mistakes and treat corrections as high-value data (e.g. HIL-SERL).</p><p>For large policies, RL signals are often turned into conditioning or weighting, for example retraining with experience labeled by advantage, rather than raw gradient updates, to keep training stable.</p>"
+    confuse:
+      - ["Online RL vs offline fine-tuning", "Online fine-tuning learns while acting; offline fine-tuning retrains on a fixed dataset without new interaction."]
+      - ["RL fine-tuning vs more imitation", "More imitation means more human demos; RL uses the robot's own successes and failures and can exceed demo quality."]
+    pits:
+      - "An inaccurate success detector teaches failures as successes."
+      - "Real-world exploration needs safety limits and an emergency stop."
+      - "Fine-tuning in one setting can erode generalization elsewhere."
+    quiz:
+      - ["Main advantage of online RL fine-tuning over pure imitation?", ["Needs no data", "Uses the robot's own experience to exceed demo quality", "Always trains faster", "Needs no robot"], 1, "Self-practice can surpass the demonstrator."]
+      - ["What does human-in-the-loop usually provide?", ["Writing code", "Taking over to correct mistakes, yielding high-value data", "Power", "Replacing all rewards"], 1, "Human corrections keep things safe and provide valuable samples."]
+
+# ===================== 模仿学习 =====================
+imitation-learning:
+  zh:
+    analogy: "像学徒看师傅干活：师傅做一遍，学徒照着做；看得多了，就能自己干，还能应付稍有不同的情况。"
+    problem: "很多操作任务（叠衣服、装配）很难写奖励函数，但人可以轻松演示。模仿学习直接从演示中学策略，是目前机器人操作和 VLA 训练的主要方式。"
+    how:
+      - ["采集示范", "人通过[[遥操作|Teleoperation]]、主从臂或手持设备完成任务，记录画面和动作。"]
+      - ["整理数据", "对齐时间戳、统一坐标和单位，剔除失败的示范。"]
+      - ["训练策略", "让模型在给定观测时输出与示范一致的动作。"]
+      - ["部署评测", "在真机上测试，针对失败场景补采数据。"]
+    rigor: "<p>最简单的形式是[[行为克隆|Behavior Cloning]]：最小化策略输出与示范动作的差距。核心问题是[[分布偏移|Distribution Shift]]：策略一旦犯小错，就进入示范里没出现过的状态，误差会越积越大。</p><p>缓解方法：[[DAgger|Dataset Aggregation]]（让专家在策略访问到的新状态上补标注）、一次预测一段动作（[[动作分块|Action Chunking]]）、用扩散或流匹配等生成模型表达多种做法，以及采集包含纠错过程的示范。</p>"
+    confuse:
+      - ["模仿学习与强化学习", "模仿学习照着示范学，快但受示范质量限制；强化学习靠奖励自己试，慢但能超越人。现在常先模仿、再用 RL 微调。"]
+      - ["模仿学习与示教编程", "传统示教编程是记录固定轨迹原样回放；模仿学习学的是能应对变化的策略。"]
+    pits:
+      - "示范风格不一致（不同人做法不同），简单的回归模型会学成“平均动作”，两边都不像。"
+      - "只示范成功过程，没有纠错示范，策略出错后不知道怎么救回来。"
+      - "示范数量很多但场景单一，泛化能力仍然很差。"
+    quiz:
+      - ["模仿学习最典型的问题“分布偏移”指什么？", ["数据存储位置不同", "策略犯小错后进入示范中没见过的状态，误差累积", "示范者太多", "GPU 型号不同"], 1, "训练只见过专家走过的状态，偏离之后就不知所措。"]
+      - ["为什么叠衣服这类任务更适合模仿学习而不是纯强化学习？", ["衣服太轻", "奖励难写、仿真难做，但人很容易演示", "强化学习不支持双臂", "模仿学习不需要数据"], 1, "演示比写奖励函数容易得多。"]
+  en:
+    analogy: "An apprentice watching the master: see it done, copy it, and after enough examples, handle slightly different cases too."
+    problem: "Many manipulation tasks, like folding laundry or assembly, are hard to reward but easy for people to demonstrate. Imitation learning learns policies directly from demonstrations and is the main way manipulation policies and VLAs are trained."
+    how:
+      - ["Collect demonstrations", "People do the task through teleoperation, leader arms or handheld devices; images and actions are recorded."]
+      - ["Clean the data", "Align timestamps, unify frames and units, drop failed demos."]
+      - ["Train", "Teach the model to output the demonstrated action for each observation."]
+      - ["Deploy and evaluate", "Test on hardware and collect more data where it fails."]
+    rigor: "<p>The simplest form is behavior cloning: minimize the gap between predicted and demonstrated actions. The core problem is distribution shift: after a small mistake the policy reaches states never seen in demos and errors compound.</p><p>Remedies include DAgger (experts label the new states the policy visits), action chunking, generative policies such as diffusion or flow matching that capture multiple behaviors, and demonstrations that include recoveries.</p>"
+    confuse:
+      - ["Imitation vs reinforcement learning", "Imitation copies demos, fast but capped by demo quality; RL learns from reward, slower but can surpass humans. Today: imitate first, then fine-tune with RL."]
+      - ["Imitation learning vs teach-and-repeat", "Teach-and-repeat replays a fixed trajectory; imitation learning learns a policy that adapts to changes."]
+    pits:
+      - "Inconsistent demo styles make a simple regressor average them into a motion that matches neither."
+      - "Demos with only clean successes leave the policy helpless after a mistake."
+      - "Many demos in one setting still generalize poorly."
+    quiz:
+      - ["What is distribution shift in imitation learning?", ["Data stored in different places", "After small mistakes the policy reaches unseen states and errors compound", "Too many demonstrators", "Different GPUs"], 1, "Training only covers expert states; off that path the policy is lost."]
+      - ["Why does laundry folding suit imitation more than pure RL?", ["Clothes are light", "Rewards and simulation are hard, but people demonstrate easily", "RL can't use two arms", "Imitation needs no data"], 1, "Demonstrating is far easier than writing a reward."]
+  tl:
+    - ["1989", "ALVINN", "神经网络从人类驾驶示范中学开车，行为克隆的早期代表", "A neural network learns to drive from human demos; early behavior cloning"]
+    - ["2011", "DAgger", "让专家在策略访问的新状态上补标注，缓解分布偏移", "Experts label states the policy visits, curbing distribution shift"]
+    - ["2023", "ACT · Diffusion Policy", "动作分块与扩散策略让低成本示范也能学出精细操作", "Action chunking and diffusion policies learn fine manipulation from low-cost demos"]
+    - ["2024–2026", "VLA", "在大规模多机器人示范上训练视觉-语言-动作模型", "Vision-language-action models trained on large multi-robot demonstrations"]
+
+behavior-cloning:
+  zh:
+    analogy: "像照着字帖临摹：每一笔都尽量和字帖一样。临得熟了能写好，但纸稍微歪一点就容易乱。"
+    problem: "它把模仿学习变成了最普通的监督学习问题：输入观测、输出动作，有现成标签，训练简单、稳定、好实现。"
+    how:
+      - ["配对数据", "把每一帧观测和该时刻示范者的动作配成一对。"]
+      - ["监督训练", "最小化预测动作与示范动作的误差。"]
+      - ["直接部署", "推理时每一步根据观测输出动作。"]
+    rigor: "<p>目标是 min<sub>θ</sub> E<sub>(o,a)~D</sub>[ℓ(π<sub>θ</sub>(o), a)]，ℓ 常用均方误差或负对数似然。</p><p>两个经典问题：一是[[复合误差|Compounding Error]]，每步小误差累积成大偏差；二是[[多模态|Multimodality]]，同一观测下示范者可能左绕也可能右绕，均方误差会学成“从中间撞过去”。改进方向包括输出动作分布（混合高斯、离散化、扩散、流匹配）和一次输出一段动作。</p>"
+    confuse:
+      - ["行为克隆与模仿学习", "行为克隆是模仿学习里最简单的一种；模仿学习还包括 DAgger、逆强化学习等。"]
+      - ["行为克隆与离线强化学习", "行为克隆不区分示范好坏全部照学；离线强化学习会利用奖励，偏向学好的部分。"]
+    pits:
+      - "用均方误差回归多种做法，会学出不存在的“平均动作”。"
+      - "验证集损失低，不代表闭环执行效果好，一定要实机或仿真闭环评测。"
+      - "示范里混入失败片段，会被一并学进去。"
+    quiz:
+      - ["行为克隆用均方误差学“左绕或右绕”两种示范，可能出现什么问题？", ["学得特别快", "学成两者的平均，直接撞向中间障碍", "只学会左绕", "无法训练"], 1, "均方误差回归会把多种做法平均掉。"]
+      - ["为什么行为克隆的离线损失低不代表实际好用？", ["损失函数写错了", "闭环执行时误差会累积，离线指标看不出来", "GPU 精度不够", "数据太少"], 1, "离线评估每步独立，闭环时小误差会滚雪球。"]
+  en:
+    analogy: "Like tracing a copybook: match every stroke. With practice it looks good, but tilt the paper and it falls apart."
+    problem: "It turns imitation into plain supervised learning: observation in, action out, labels provided. Simple, stable and easy to implement."
+    how:
+      - ["Pair data", "Match each observation with the demonstrator's action at that moment."]
+      - ["Supervised training", "Minimize the error between predicted and demonstrated actions."]
+      - ["Deploy", "At run time, output an action from each observation."]
+    rigor: "<p>The objective is min<sub>θ</sub> E<sub>(o,a)~D</sub>[ℓ(π<sub>θ</sub>(o), a)], with ℓ usually mean squared error or negative log-likelihood.</p><p>Two classic problems: compounding error, where small per-step errors snowball; and multimodality, where demonstrators sometimes go left and sometimes right, and MSE learns to drive straight into the obstacle. Fixes include predicting action distributions (mixtures, discretization, diffusion, flow matching) and predicting action chunks.</p>"
+    confuse:
+      - ["Behavior cloning vs imitation learning", "BC is the simplest form of imitation learning; the family also includes DAgger and inverse RL."]
+      - ["Behavior cloning vs offline RL", "BC copies all demos equally; offline RL uses rewards to favor the good parts."]
+    pits:
+      - "Regressing several behaviors with MSE yields an average action that nobody did."
+      - "Low validation loss doesn't mean good closed-loop performance; always evaluate in closed loop."
+      - "Failed segments in demos get learned too."
+    quiz:
+      - ["BC with MSE on demos that go either left or right may…", ["Learn very fast", "Average them and head straight into the obstacle", "Only learn left", "Fail to train"], 1, "MSE regression averages away distinct behaviors."]
+      - ["Why doesn't low offline loss guarantee good performance?", ["The loss is wrong", "Errors compound in closed loop, which offline metrics miss", "Not enough GPU precision", "Too little data"], 1, "Offline evaluation treats steps independently; in closed loop small errors snowball."]
+
+act:
+  zh:
+    analogy: "像弹钢琴不是一个音一个音地想，而是一看谱子就弹出一整个小节，动作更连贯，也不容易在中间卡住。"
+    problem: "一步一个动作的策略容易抖动、误差累积，在精细双臂操作上表现差。ACT 一次预测未来一段动作，并把重叠的预测平滑融合，用低成本硬件也能学会穿扎带、装电池等精细任务。"
+    how:
+      - ["编码观测", "多路相机图像和关节状态输入 Transformer。"]
+      - ["预测一段", "一次输出接下来 k 步（例如 100 步）的关节目标。"]
+      - ["时间融合", "每一步都重新预测，并对同一时刻的多次预测加权平均，让动作平滑。"]
+      - ["处理风格差异", "训练时用[[条件变分自编码器|CVAE]]吸收示范者风格的差异。"]
+    rigor: "<p>ACT（Action Chunking with Transformers）与低成本双臂系统 ALOHA 一起在 2023 年提出。动作分块把有效决策步数缩小 k 倍，从而减轻复合误差；[[时间集成|Temporal Ensembling]]对重叠的预测做指数加权平均，减少块与块之间的跳变。</p><p>“动作分块”这一思想后来被大量 VLA 继承，例如 π0 一次输出 50 步动作。</p>"
+    confuse:
+      - ["动作分块与降低控制频率", "动作分块仍以高频执行每一步，只是一次预测多步；降低控制频率是真的减少执行次数。"]
+      - ["ACT 与扩散策略", "两者都输出动作块；ACT 用 CVAE + Transformer 直接回归，扩散策略用去噪过程生成，更擅长表达多种做法。"]
+    pits:
+      - "块太长，策略对突发变化反应慢；太短则失去平滑优势。"
+      - "关闭时间集成时，块与块之间可能出现明显跳变。"
+      - "相机位置和训练时不一致，效果会大幅下降。"
+    quiz:
+      - ["动作分块为什么能减轻误差累积？", ["用了更大的模型", "一次预测多步，需要独立决策的次数变少", "降低了电机速度", "不需要相机"], 1, "决策次数减少，小误差滚雪球的机会也少了。"]
+      - ["ACT 中“时间集成”的作用是？", ["加快训练", "对同一时刻的多次预测加权平均，让动作平滑", "增加数据量", "压缩模型"], 1, "重叠预测平均后，块与块之间不会突然跳变。"]
+  en:
+    analogy: "A pianist doesn't think one note at a time but plays a whole bar at a glance, so the motion flows and doesn't stall."
+    problem: "Single-step policies jitter and compound errors, which hurts fine bimanual work. ACT predicts a chunk of future actions and blends overlapping predictions, so even low-cost hardware learns tasks like threading zip ties or inserting batteries."
+    how:
+      - ["Encode", "Camera images and joint states go into a Transformer."]
+      - ["Predict a chunk", "Output the next k steps (e.g. 100) of joint targets at once."]
+      - ["Blend over time", "Re-predict every step and average overlapping predictions for the same time."]
+      - ["Absorb style", "A conditional VAE captures differences between demonstrators during training."]
+    rigor: "<p>ACT (Action Chunking with Transformers) was introduced in 2023 with the low-cost ALOHA bimanual system. Chunking divides the number of effective decisions by k, reducing compounding error; temporal ensembling exponentially averages overlapping predictions to smooth transitions.</p><p>Many VLAs inherited action chunking; π0, for example, outputs 50 steps at a time.</p>"
+    confuse:
+      - ["Chunking vs lowering control rate", "Chunking still executes every step at high rate, just predicts many at once; lowering the rate actually executes fewer commands."]
+      - ["ACT vs diffusion policy", "Both output chunks; ACT regresses directly with a CVAE and Transformer, diffusion policy generates by denoising and handles multiple behaviors better."]
+    pits:
+      - "Long chunks react slowly to surprises; short chunks lose smoothness."
+      - "Without temporal ensembling, chunk boundaries can jump."
+      - "Camera placement different from training hurts badly."
+    quiz:
+      - ["Why does action chunking reduce compounding error?", ["A bigger model", "Predicting many steps at once means fewer independent decisions", "Slower motors", "No cameras"], 1, "Fewer decisions mean fewer chances for errors to snowball."]
+      - ["What does temporal ensembling do in ACT?", ["Speeds up training", "Averages overlapping predictions for smooth motion", "Adds data", "Compresses the model"], 1, "Averaging overlapping chunks removes jumps between them."]
+  tl:
+    - ["2023", "ACT · ALOHA", "低成本双臂遥操作 + 动作分块，学会精细双臂操作", "Low-cost bimanual teleop plus action chunking learns fine bimanual skills"]
+    - ["2024", "Mobile ALOHA · π0", "动作分块扩展到移动操作和 VLA", "Chunking extends to mobile manipulation and VLAs"]
+
+diffusion-policy:
+  zh:
+    analogy: "像画家从一团模糊的草稿开始，一遍遍修改细节，最后画出清晰的画。扩散策略从随机噪声出发，一步步“修”出合理的动作。"
+    problem: "示范里同一情况常有多种合理做法，普通回归会把它们平均成错误动作。扩散模型能完整表达这种多样性，训练也稳定，2023 年起成为模仿学习的主流方法之一。"
+    how:
+      - ["加噪训练", "把示范动作加上不同程度的噪声，训练网络预测噪声（或去噪方向）。"]
+      - ["条件输入", "网络同时看到当前观测（图像、状态）。"]
+      - ["推理去噪", "从纯噪声开始，迭代去噪若干步，得到一段动作。"]
+      - ["滚动执行", "执行动作块的一部分后重新观测、重新生成。"]
+    rigor: "<p>扩散策略把动作生成建模为条件[[去噪扩散概率模型|DDPM]]：训练时最小化 ‖ε − ε<sub>θ</sub>(a<sup>k</sup>, o, k)‖²，其中 a<sup>k</sup> 是加了第 k 级噪声的动作块；推理时从高斯噪声出发迭代去噪。</p><p>优点：能表达多峰分布、训练稳定、对高维动作块友好。缺点：推理需要多步去噪，速度较慢，常用 DDIM 等加速采样或改用[[流匹配|Flow Matching]]。</p>"
+    confuse:
+      - ["扩散策略与流匹配", "两者都是从噪声生成动作；流匹配学习直线化的“流动”路径，通常需要更少步数，π0 等 VLA 采用流匹配。"]
+      - ["扩散策略与图像扩散模型", "原理相同，但生成对象是机器人动作序列而不是图片，且以观测为条件。"]
+    pits:
+      - "去噪步数太多，推理慢，控制频率跟不上。"
+      - "观测编码器太弱时，生成的动作和场景对不上。"
+      - "示范质量差时，扩散模型会忠实地学出各种坏习惯。"
+    quiz:
+      - ["扩散策略相比普通回归的最大优势是？", ["推理更快", "能表达同一情况下的多种合理做法", "不需要数据", "不需要 GPU"], 1, "它建模的是完整分布，不会把多种做法平均掉。"]
+      - ["扩散策略的主要缺点是？", ["无法处理图像", "推理需要多步去噪，速度较慢", "只能用于仿真", "训练不稳定"], 1, "多步迭代带来延迟，常用加速采样或流匹配缓解。"]
+  en:
+    analogy: "A painter starts from a blurry sketch and refines it pass after pass into a clear picture. Diffusion policy starts from random noise and refines it into sensible actions."
+    problem: "Demos often contain several valid ways to act, and plain regression averages them into a wrong one. Diffusion models capture that diversity and train stably; since 2023 they have been a mainstream imitation method."
+    how:
+      - ["Train with noise", "Add noise of varying levels to demo actions and train a network to predict the noise."]
+      - ["Condition on observations", "The network also sees images and state."]
+      - ["Denoise at inference", "Start from pure noise and iteratively denoise into an action chunk."]
+      - ["Receding horizon", "Execute part of the chunk, observe again, regenerate."]
+    rigor: "<p>Diffusion policy models action generation as a conditional DDPM: training minimizes ‖ε − ε<sub>θ</sub>(a<sup>k</sup>, o, k)‖², where a<sup>k</sup> is the chunk with noise level k; inference denoises from Gaussian noise.</p><p>Strengths: multimodal distributions, stable training, suits high-dimensional chunks. Weakness: many denoising steps make inference slow, addressed with faster samplers such as DDIM or with flow matching.</p>"
+    confuse:
+      - ["Diffusion vs flow matching", "Both generate actions from noise; flow matching learns straighter paths and needs fewer steps, and VLAs like π0 use it."]
+      - ["Diffusion policy vs image diffusion", "Same principle, but the output is a robot action sequence conditioned on observations, not a picture."]
+    pits:
+      - "Too many denoising steps make inference too slow for the control rate."
+      - "A weak observation encoder produces actions that don't fit the scene."
+      - "With poor demos, diffusion faithfully learns bad habits."
+    quiz:
+      - ["The main advantage of diffusion policy over regression?", ["Faster inference", "It can represent several valid behaviors for the same situation", "Needs no data", "Needs no GPU"], 1, "It models the full distribution instead of averaging."]
+      - ["The main drawback of diffusion policy?", ["Can't use images", "Multi-step denoising makes inference slow", "Sim only", "Unstable training"], 1, "Iterative denoising adds latency; faster samplers or flow matching help."]
+  tl:
+    - ["2020", "DDPM", "去噪扩散模型在图像生成上取得突破", "Denoising diffusion models break through in image generation"]
+    - ["2023", "Diffusion Policy", "把扩散模型用于机器人动作生成，显著提升模仿学习效果", "Diffusion applied to robot actions, markedly improving imitation learning"]
+    - ["2024", "3D Diffusion Policy 等", "结合点云等 3D 表示，提升泛化与数据效率", "3D representations such as point clouds improve generalization and data efficiency"]
+
+flow-matching:
+  zh:
+    analogy: "如果扩散是“在雾里一步步摸索着走到目的地”，流匹配就是先学会一张从起点直通目的地的路线图，走得更直、步数更少。"
+    problem: "扩散模型推理步数多、速度慢，对需要每秒几十次动作的机器人是负担。流匹配用更直的生成路径，少量步数就能生成高质量动作，被 π0 等 VLA 的动作专家采用。"
+    how:
+      - ["连一条线", "在噪声样本和真实动作之间画一条直线路径。"]
+      - ["学速度场", "训练网络预测路径上每一点该往哪个方向、走多快。"]
+      - ["积分生成", "推理时从噪声出发，沿学到的速度场走几步（如 10 步）到达动作。"]
+    rigor: "<p>[[条件流匹配|Conditional Flow Matching]]在 x<sub>t</sub> = (1−t)·x<sub>0</sub> + t·x<sub>1</sub>（x<sub>0</sub> 为噪声、x<sub>1</sub> 为数据）上回归目标速度 x<sub>1</sub> − x<sub>0</sub>：min E‖v<sub>θ</sub>(x<sub>t</sub>, t, o) − (x<sub>1</sub> − x<sub>0</sub>)‖²。推理时用 ODE 求解器从 t=0 积分到 t=1。</p><p>与扩散相比，训练目标更简单、路径更直、采样步数更少。在 VLA 中，动作专家以 VLM 特征为条件，用流匹配一次生成一整段连续动作。</p>"
+    confuse:
+      - ["流匹配与扩散", "两者都从噪声生成数据；流匹配学的是确定性的速度场、路径更直，通常更快；扩散学的是逐步去噪。"]
+      - ["流匹配与归一化流", "归一化流要求网络可逆、可算雅可比行列式；流匹配没有这些限制，训练简单得多。"]
+    pits:
+      - "积分步数太少，动作质量下降，需要在速度和质量间权衡。"
+      - "时间 t 的采样分布会影响效果，并非随便均匀采样就最好。"
+      - "动作未归一化，不同维度尺度差异大，学习困难。"
+    quiz:
+      - ["流匹配相比扩散在机器人上的主要好处是？", ["不需要训练数据", "生成路径更直，采样步数少、推理快", "只能生成图片", "不需要 GPU"], 1, "少步数生成让高频控制更可行。"]
+      - ["流匹配的网络学习预测的是？", ["图片标签", "每一点的速度（移动方向）", "奖励值", "关节温度"], 1, "它学习从噪声流向数据的速度场。"]
+  en:
+    analogy: "If diffusion is feeling your way to a destination through fog, flow matching first learns a map with a direct route, so the trip is straighter and shorter."
+    problem: "Diffusion needs many inference steps, a burden for robots acting tens of times per second. Flow matching uses straighter paths and produces good actions in few steps; action experts such as π0's use it."
+    how:
+      - ["Draw a line", "Connect a noise sample and a real action with a straight path."]
+      - ["Learn a velocity field", "Train a network to predict the direction and speed at every point on the path."]
+      - ["Integrate", "At inference, start from noise and follow the field for a few steps (e.g. 10)."]
+    rigor: "<p>Conditional flow matching regresses the target velocity x<sub>1</sub> − x<sub>0</sub> along x<sub>t</sub> = (1−t)·x<sub>0</sub> + t·x<sub>1</sub>: min E‖v<sub>θ</sub>(x<sub>t</sub>, t, o) − (x<sub>1</sub> − x<sub>0</sub>)‖², then integrates an ODE from t=0 to t=1 at inference.</p><p>Compared with diffusion it has a simpler objective, straighter paths and fewer sampling steps. In VLAs, the action expert conditions on VLM features and generates a whole continuous chunk this way.</p>"
+    confuse:
+      - ["Flow matching vs diffusion", "Both generate from noise; flow matching learns a deterministic velocity field with straighter, usually faster paths; diffusion learns stepwise denoising."]
+      - ["Flow matching vs normalizing flows", "Normalizing flows need invertible networks and Jacobian determinants; flow matching has no such constraints and trains far more easily."]
+    pits:
+      - "Too few integration steps degrade actions; trade speed against quality."
+      - "How you sample t affects results; uniform isn't always best."
+      - "Unnormalized action dimensions with very different scales hurt learning."
+    quiz:
+      - ["The main benefit of flow matching over diffusion for robots?", ["No training data needed", "Straighter paths mean fewer steps and faster inference", "Images only", "No GPU needed"], 1, "Few-step generation makes high-rate control feasible."]
+      - ["What does the flow-matching network predict?", ["Image labels", "The velocity (direction of motion) at each point", "Rewards", "Joint temperatures"], 1, "It learns the velocity field from noise to data."]
+  tl:
+    - ["2022", "Flow Matching", "Lipman 等提出流匹配，简化连续归一化流的训练", "Lipman et al. propose flow matching, simplifying continuous normalizing flows"]
+    - ["2024", "π0", "VLA 用流匹配动作专家生成连续动作", "A VLA uses a flow-matching action expert for continuous actions"]
+
+demonstrations:
+  zh:
+    analogy: "示教数据就是机器人的“教材”。教材印错了、内容单一，学生学得再认真也考不好。"
+    problem: "模仿学习和 VLA 的能力上限很大程度取决于示教数据的数量、多样性和质量。怎么高效采到好数据，是整个领域最大的瓶颈之一。"
+    how:
+      - ["选采集方式", "VR 遥操作、主从臂、手持夹爪（UMI）、动作捕捉等。"]
+      - ["设计任务分布", "覆盖不同物体、位置、光照、背景和操作者。"]
+      - ["记录多模态", "同步记录多路相机、关节状态、动作、有时还有力和触觉。"]
+      - ["质检入库", "标注成功与否、剔除异常、统一格式。"]
+    rigor: "<p>一条示范通常是时间序列 {(o<sub>t</sub>, s<sub>t</sub>, a<sub>t</sub>)}，o 为图像、s 为本体状态、a 为动作，再加任务语言描述。动作的定义（关节位置还是末端位姿、绝对还是增量）要在采集前确定，并与部署时一致。</p><p>研究表明，提升场景和物体的多样性，往往比在同一场景堆更多重复示范更能提高泛化。采集中保留一部分“出错后纠正”的片段，有助于策略学会恢复。</p>"
+    confuse:
+      - ["示教数据与合成数据", "示教数据来自人在真实或仿真中操作；合成数据由程序自动生成或扩增。"]
+      - ["示范数量与多样性", "数量是条数；多样性是覆盖了多少不同情况。后者对泛化更关键。"]
+    pits:
+      - "采集时相机标定、时间同步没做好，数据看着多其实不可用。"
+      - "操作员太熟练、动作太“完美”，策略学不到如何纠错。"
+      - "采集用的动作空间与部署机器人不一致。"
+    quiz:
+      - ["想提升策略在新环境中的泛化，通常更有效的是？", ["在同一场景重复采更多条", "覆盖更多不同物体、位置和场景", "提高视频分辨率", "减少相机数量"], 1, "多样性比单纯的数量更能提升泛化。"]
+      - ["为什么要保留一些“出错后纠正”的示范？", ["凑数量", "让策略学会犯错后如何恢复", "让数据更难看", "减少存储"], 1, "只有完美示范，策略出错后就不知所措。"]
+  en:
+    analogy: "Demonstrations are the robot's textbook. If the book is wrong or narrow, even a diligent student fails the exam."
+    problem: "Imitation learning and VLAs are largely capped by the quantity, diversity and quality of demonstrations. Collecting good data efficiently is one of the field's biggest bottlenecks."
+    how:
+      - ["Pick a method", "VR teleop, leader arms, handheld grippers (UMI), motion capture."]
+      - ["Design the task distribution", "Vary objects, positions, lighting, backgrounds and operators."]
+      - ["Record multimodal streams", "Synchronize cameras, joint states, actions, sometimes force and touch."]
+      - ["Quality-check", "Label success, remove anomalies, standardize the format."]
+    rigor: "<p>A demonstration is a sequence {(o<sub>t</sub>, s<sub>t</sub>, a<sub>t</sub>)} of images, proprioceptive state and actions, plus a language description. The action definition (joint positions or end-effector poses, absolute or delta) must be fixed before collection and match deployment.</p><p>Studies show that increasing scene and object diversity usually improves generalization more than piling up repeats in one scene. Keeping some recover-from-mistake segments helps policies learn to recover.</p>"
+    confuse:
+      - ["Demonstrations vs synthetic data", "Demonstrations come from people operating in real or simulated settings; synthetic data is generated or augmented automatically."]
+      - ["Quantity vs diversity", "Quantity is how many episodes; diversity is how many different situations. Diversity matters more for generalization."]
+    pits:
+      - "Bad camera calibration or time sync makes lots of data unusable."
+      - "Overly polished operators never show recoveries."
+      - "Collection action spaces that differ from the deployed robot."
+    quiz:
+      - ["What usually improves generalization to new settings more?", ["More repeats in one scene", "Covering more objects, positions and scenes", "Higher video resolution", "Fewer cameras"], 1, "Diversity beats raw quantity for generalization."]
+      - ["Why keep some recover-from-mistake demos?", ["To pad the count", "So the policy learns to recover after errors", "To make data look worse", "To save storage"], 1, "With only perfect demos, a policy is lost after a mistake."]
+
+# ===================== 从人类视频学习 =====================
+human-video:
+  zh:
+    analogy: "人类学做饭，很多是看别人做饭的视频学会的。第一视角视频就是机器人的“做饭视频”，量大、便宜，还天然展示了真实世界里的操作。"
+    problem: "机器人示教数据昂贵、规模有限；而人戴着头戴相机做事的视频可以大规模采集，覆盖海量场景和物体，是扩大机器人学习数据的重要来源。"
+    how:
+      - ["采集视频", "人戴头戴相机或智能眼镜录下日常操作，有时同时记录手部姿态。"]
+      - ["提取信息", "从视频中估计手的位置、姿态、接触点和物体运动。"]
+      - ["弥合差异", "通过[[动作重定向|Motion Retargeting]]或[[隐式动作|Latent Actions]]，把人的动作转成机器人可用的信号。"]
+      - ["联合训练", "与少量机器人数据一起训练，或用于预训练表示和世界模型。"]
+    rigor: "<p>核心难点是[[本体差异|Embodiment Gap]]：人手和机器人夹爪 / 灵巧手的结构不同，视频里也没有机器人动作标签。主要路线有：用手部姿态估计直接重定向到灵巧手；学习与本体无关的表示（如物体运动、可供性）；学习隐式动作再用少量机器人数据映射到真实动作。</p><p>Ego4D、EgoDex 等数据集推动了这一方向；越来越多的 VLA 和世界动作模型在预训练中混入人类视频。</p>"
+    confuse:
+      - ["第一视角视频与遥操作数据", "遥操作数据有机器人动作标签、量小、贵；人类视频没有机器人动作、量大、便宜。"]
+      - ["第一视角与第三视角", "第一视角从操作者眼睛的角度拍，更接近机器人头部或腕部相机的视角。"]
+    pits:
+      - "直接把人手轨迹套到夹爪上，抓取方式完全不同，常常失败。"
+      - "视频里有大量与任务无关的画面，需要筛选和切分。"
+      - "隐私和授权问题：日常视频可能拍到他人和私人场所。"
+    quiz:
+      - ["人类第一视角视频用于机器人学习的最大难点是？", ["视频太少", "人和机器人身体不同，且视频没有机器人动作标签", "视频不能存储", "相机太贵"], 1, "本体差异和缺少动作标签是主要障碍。"]
+      - ["相比遥操作数据，人类视频的优势是？", ["自带精确的机器人动作", "规模大、成本低、场景丰富", "不需要任何处理", "一定更准确"], 1, "人类视频便宜量大，覆盖面广。"]
+  en:
+    analogy: "People learn to cook partly by watching cooking videos. Egocentric video is the robot's cooking channel: plentiful, cheap and full of real-world manipulation."
+    problem: "Robot demonstrations are expensive and limited, while video of people wearing head cameras can be collected at scale across countless scenes and objects, making it a key way to grow robot training data."
+    how:
+      - ["Capture", "People record daily tasks with head cameras or smart glasses, sometimes with hand tracking."]
+      - ["Extract", "Estimate hand pose, contacts and object motion from video."]
+      - ["Bridge the gap", "Convert human motion into robot signals via retargeting or latent actions."]
+      - ["Co-train", "Train with a little robot data, or use for pretraining representations and world models."]
+    rigor: "<p>The core difficulty is the embodiment gap: human hands differ from grippers and robot hands, and videos have no robot action labels. Routes include retargeting estimated hand poses to dexterous hands, learning embodiment-agnostic representations such as object motion or affordances, and learning latent actions that a little robot data maps to real actions.</p><p>Datasets such as Ego4D and EgoDex drive this direction, and more VLAs and world action models mix human video into pretraining.</p>"
+    confuse:
+      - ["Egocentric video vs teleoperation data", "Teleop data has robot action labels but is small and costly; human video has no robot actions but is large and cheap."]
+      - ["First-person vs third-person", "First-person footage matches the viewpoint of a robot's head or wrist camera more closely."]
+    pits:
+      - "Copying human hand trajectories onto a gripper fails because grasps differ."
+      - "Videos contain lots of irrelevant footage that needs filtering and segmentation."
+      - "Privacy and consent: everyday video can capture other people and private spaces."
+    quiz:
+      - ["The biggest difficulty in learning from human egocentric video?", ["Too few videos", "Different bodies and no robot action labels", "Can't store video", "Cameras too expensive"], 1, "The embodiment gap and missing actions are the main obstacles."]
+      - ["Advantage of human video over teleop data?", ["Precise robot actions", "Large scale, low cost, diverse scenes", "No processing needed", "Always more accurate"], 1, "Human video is cheap, plentiful and broad."]
+
+motion-retargeting:
+  zh:
+    analogy: "像把一支舞从高个子演员改编给矮个子演员：动作的意思不变，但每个动作的幅度和姿势要按对方的身材重新调整。"
+    problem: "人的动作数据（动作捕捉、视频）很丰富，但机器人的身材、关节数量和活动范围都和人不同。重定向把人的动作“翻译”成机器人能执行、又尽量保持原意的动作。"
+    how:
+      - ["获取人体动作", "从动作捕捉或视频中估计人的关节位置与姿态。"]
+      - ["建立对应", "把人的关键部位（手、脚、骨盆、指尖）对应到机器人身上。"]
+      - ["优化求解", "在机器人关节限制内，求一组尽量贴合人体关键点的关节角。"]
+      - ["物理修正", "检查自碰撞、平衡和接触，必要时用强化学习跟踪策略在仿真中修正。"]
+    rigor: "<p>常见做法是把重定向写成优化问题：min<sub>q</sub> Σ w<sub>i</sub>‖FK<sub>i</sub>(q) − p<sub>i</sub><sup>human</sup>‖² + 正则项，约束为关节限位和自碰撞，FK 为机器人[[正运动学|Forward Kinematics]]。</p><p>对人形机器人，单纯运动学重定向得到的动作可能在物理上不平衡，常再训练一个[[动作跟踪策略|Motion Tracking Policy]]，在仿真里用强化学习学会在保持平衡的同时尽量模仿参考动作。灵巧手重定向则重点保持指尖相对位置和接触关系。</p>"
+    confuse:
+      - ["运动学重定向与物理跟踪", "运动学重定向只让姿态看起来像；物理跟踪还要保证在真实物理下站得稳、能执行。"]
+      - ["重定向与模仿学习", "重定向是把人的动作转成机器人动作的数据处理步骤；模仿学习是用这些数据训练策略。"]
+    pits:
+      - "只匹配关节角而不匹配末端位置，手会够不到物体。"
+      - "忽略机器人的速度和力矩上限，动作在真机上执行不了。"
+      - "人体估计本身有误差，脚底打滑、穿透地面等问题需要清理。"
+    quiz:
+      - ["为什么人形机器人通常不能直接执行运动学重定向的结果？", ["文件格式不同", "姿态像人但物理上可能不平衡，需物理跟踪修正", "机器人没有关节", "不支持动作捕捉"], 1, "运动学上相似不代表在物理世界里站得住。"]
+      - ["灵巧手重定向最需要保持的是？", ["手腕颜色", "指尖相对位置和接触关系", "手指长度", "动作的时长"], 1, "抓取成败取决于指尖和物体的接触关系。"]
+  en:
+    analogy: "Like adapting a dance from a tall dancer to a short one: the meaning stays, but every move is rescaled to the new body."
+    problem: "Human motion data from mocap and video is plentiful, but robots differ in proportions, joint count and range. Retargeting translates human motion into motion the robot can execute while keeping its intent."
+    how:
+      - ["Get human motion", "Estimate human joint positions and poses from mocap or video."]
+      - ["Map correspondences", "Match key points (hands, feet, pelvis, fingertips) to the robot."]
+      - ["Optimize", "Find joint angles within limits that best match the human key points."]
+      - ["Fix physics", "Check self-collision, balance and contact; refine with an RL tracking policy in sim if needed."]
+    rigor: "<p>A common formulation is min<sub>q</sub> Σ w<sub>i</sub>‖FK<sub>i</sub>(q) − p<sub>i</sub><sup>human</sup>‖² plus regularizers, subject to joint limits and self-collision, where FK is the robot's forward kinematics.</p><p>For humanoids, kinematic retargeting can be physically unbalanced, so a motion-tracking policy is trained with RL in sim to follow the reference while staying upright. Dexterous-hand retargeting focuses on fingertip relative positions and contacts.</p>"
+    confuse:
+      - ["Kinematic retargeting vs physical tracking", "Kinematic retargeting only makes poses look alike; physical tracking also keeps the robot balanced and executable."]
+      - ["Retargeting vs imitation learning", "Retargeting is a data step converting human motion to robot motion; imitation learning trains a policy on that data."]
+    pits:
+      - "Matching joint angles but not end positions leaves the hand short of the object."
+      - "Ignoring speed and torque limits produces motions hardware can't execute."
+      - "Human pose estimates have errors like foot sliding and ground penetration that need cleanup."
+    quiz:
+      - ["Why can't humanoids usually execute kinematic retargeting directly?", ["Different file formats", "Poses look human but may be physically unbalanced", "Robots have no joints", "Mocap unsupported"], 1, "Looking similar doesn't mean standing up in real physics."]
+      - ["What matters most in dexterous-hand retargeting?", ["Wrist color", "Fingertip relative positions and contacts", "Finger length", "Motion duration"], 1, "Grasp success depends on fingertip-object contact."]
+
+latent-actions:
+  zh:
+    analogy: "看一段没有字幕的外语电影，虽然听不懂台词，但能从前后画面推断出“他把门打开了”。隐式动作就是从画面变化里推断出“发生了什么动作”。"
+    problem: "海量视频没有动作标签，没法直接用来训练机器人策略。隐式动作方法从相邻两帧的变化里自动学出一套抽象“动作词汇”，让无标签视频也能用于预训练。"
+    how:
+      - ["看前后两帧", "给模型输入第 t 帧和第 t+1 帧。"]
+      - ["压缩变化", "编码器把两帧之间的变化压缩成一个小的离散或连续编码，即隐式动作。"]
+      - ["重建验证", "解码器只用第 t 帧和这个编码，必须能还原出第 t+1 帧，迫使编码抓住真正的动作信息。"]
+      - ["映射真实动作", "用少量有标签的机器人数据，学习从隐式动作到真实关节动作的映射。"]
+    rigor: "<p>典型结构是[[逆动力学|Inverse Dynamics]]编码器 z = E(x<sub>t</sub>, x<sub>t+1</sub>) 加前向解码器 x̂<sub>t+1</sub> = D(x<sub>t</sub>, z)，z 的容量被刻意限制（如向量量化成少量离散码），避免直接“抄”下一帧。</p><p>Genie 用这种方法从游戏视频中学出可控的世界；LAPA 等工作先让 VLA 预测隐式动作进行预训练，再用少量机器人数据微调到真实动作，大幅减少对标注数据的依赖。</p>"
+    confuse:
+      - ["隐式动作与真实动作", "真实动作是关节角度、末端位移等具体指令；隐式动作是从视频变化中学到的抽象编码，需要再映射才能执行。"]
+      - ["隐式动作与光流", "光流描述每个像素怎么移动；隐式动作是对“整体发生了什么”的紧凑表示。"]
+    pits:
+      - "编码容量太大，模型会把背景变化、相机抖动也当成“动作”。"
+      - "视频里相机在动（第一视角），需要区分相机运动和物体运动。"
+      - "隐式动作空间与机器人动作空间差异太大时，映射需要更多标注数据。"
+    quiz:
+      - ["隐式动作方法的主要价值是？", ["让机器人跑得更快", "让没有动作标签的视频也能用于预训练", "替代所有传感器", "压缩视频文件"], 1, "它把无标签视频变成可学习的“动作”信号。"]
+      - ["为什么要限制隐式动作编码的容量？", ["节省电量", "防止编码直接抄下一帧，迫使它只记录动作信息", "加快下载", "让图像更清晰"], 1, "容量小，编码只能装下最关键的变化。"]
+  en:
+    analogy: "Watching a foreign film without subtitles: you can't follow the dialogue, but from the frames you infer that someone opened the door. Latent actions infer what action happened from how the image changed."
+    problem: "Most video has no action labels, so it can't directly train robot policies. Latent action methods learn an abstract action vocabulary from frame-to-frame changes, making unlabeled video usable for pretraining."
+    how:
+      - ["Look at two frames", "Feed the model frame t and frame t+1."]
+      - ["Compress the change", "An encoder squeezes the change into a small discrete or continuous code: the latent action."]
+      - ["Reconstruct", "A decoder must rebuild frame t+1 from frame t and the code, forcing the code to capture the real action."]
+      - ["Map to real actions", "A little labeled robot data learns the mapping from latent to real actions."]
+    rigor: "<p>A typical design pairs an inverse-dynamics encoder z = E(x<sub>t</sub>, x<sub>t+1</sub>) with a forward decoder x̂<sub>t+1</sub> = D(x<sub>t</sub>, z), deliberately limiting z's capacity (e.g. vector quantization into a few codes) so it can't copy the next frame.</p><p>Genie learned controllable worlds from game videos this way; LAPA-style work pretrains a VLA to predict latent actions, then fine-tunes on a little robot data, greatly reducing labeled-data needs.</p>"
+    confuse:
+      - ["Latent vs real actions", "Real actions are concrete joint or end-effector commands; latent actions are abstract codes from video and must be mapped before execution."]
+      - ["Latent actions vs optical flow", "Optical flow describes per-pixel motion; a latent action compactly represents what happened overall."]
+    pits:
+      - "Too much code capacity captures background changes and camera shake as actions."
+      - "In egocentric video the camera moves; separate camera motion from object motion."
+      - "If latent and robot action spaces differ greatly, mapping needs more labeled data."
+    quiz:
+      - ["The main value of latent action methods?", ["Faster robots", "Making unlabeled video usable for pretraining", "Replacing sensors", "Compressing video files"], 1, "They turn unlabeled video into a learnable action signal."]
+      - ["Why limit the latent code's capacity?", ["Save power", "So it can't copy the next frame and must encode only the action", "Faster downloads", "Sharper images"], 1, "A small code can only hold the essential change."]
+
+action-free-pretraining:
+  zh:
+    analogy: "先大量阅读积累“世界是怎么运作的”常识，再去学一门具体手艺。有了常识，学手艺快得多。"
+    problem: "带机器人动作标签的数据太少，但互联网视频、人类视频几乎无限。先在无动作标签的视频上学习“世界怎么变化”，再用少量机器人数据学“怎么动手”，可以显著提高数据效率和泛化。"
+    how:
+      - ["大规模预训练", "在海量视频上训练模型预测未来画面、隐式动作或视觉表示。"]
+      - ["获得通用知识", "模型学到物体怎么运动、手和物体怎么交互等规律。"]
+      - ["少量机器人数据微调", "接上动作输出头，用机器人示范学习真实动作。"]
+    rigor: "<p>常见目标包括：[[视频预测|Video Prediction]]（预测未来帧或特征）、[[隐式动作|Latent Actions]]预测、[[对比学习|Contrastive Learning]]或掩码重建学视觉表示。V-JEPA 等方法在特征空间而非像素空间做预测，更关注语义而不是纹理细节。</p><p>迁移效果取决于预训练视频与机器人任务的相关性：操作类第一视角视频通常比电影、游戏视频更有帮助。</p>"
+    confuse:
+      - ["无动作预训练与 VLM 预训练", "VLM 预训练学的是图文对应（看懂）；无动作视频预训练学的是时间上的变化（会动）。"]
+      - ["预训练与微调", "预训练用海量通用数据学基础能力；微调用少量目标数据学具体任务。"]
+    pits:
+      - "预训练视频与机器人场景差距太大，带来的提升有限。"
+      - "像素级预测容易浪费容量在无关细节（光影、纹理）上。"
+      - "微调数据太少时，可能破坏预训练学到的表示。"
+    quiz:
+      - ["无动作标签预训练主要利用的是？", ["机器人关节数据", "大量没有动作标签的视频", "人工写的规则", "语音数据"], 1, "它从视频中学习世界变化的规律。"]
+      - ["为什么在特征空间预测往往比在像素空间预测更好？", ["文件更小", "更关注语义和运动，不浪费在纹理细节上", "不需要 GPU", "可以不用数据"], 1, "特征预测聚焦于真正与动作相关的信息。"]
+  en:
+    analogy: "Read widely to build common sense about how the world works, then learn a specific craft. With common sense, the craft comes much faster."
+    problem: "Robot-labeled data is scarce, but internet and human video is nearly unlimited. Learn how the world changes from action-free video first, then learn control from a little robot data, for better data efficiency and generalization."
+    how:
+      - ["Pretrain at scale", "Train on vast video to predict future frames, latent actions or visual features."]
+      - ["Gain general knowledge", "The model learns how objects move and how hands interact with things."]
+      - ["Fine-tune with robot data", "Attach an action head and learn real actions from robot demos."]
+    rigor: "<p>Common objectives include video prediction (future frames or features), latent action prediction, and contrastive or masked reconstruction for representations. Methods such as V-JEPA predict in feature space rather than pixels, focusing on semantics instead of texture.</p><p>Transfer depends on how relevant the video is: egocentric manipulation video usually helps more than films or games.</p>"
+    confuse:
+      - ["Action-free pretraining vs VLM pretraining", "VLM pretraining learns image-text correspondence (understanding); action-free video pretraining learns change over time (dynamics)."]
+      - ["Pretraining vs fine-tuning", "Pretraining builds general ability from vast data; fine-tuning learns a task from a little target data."]
+    pits:
+      - "Video too far from robot scenes gives little benefit."
+      - "Pixel prediction wastes capacity on irrelevant detail like lighting and texture."
+      - "Tiny fine-tuning sets can damage pretrained representations."
+    quiz:
+      - ["Action-free pretraining mainly uses…", ["Robot joint data", "Large amounts of video without action labels", "Hand-written rules", "Speech data"], 1, "It learns how the world changes from video."]
+      - ["Why is predicting in feature space often better than in pixels?", ["Smaller files", "It focuses on semantics and motion, not texture details", "No GPU needed", "No data needed"], 1, "Feature prediction concentrates on action-relevant information."]
+
+# ===================== 测试时适应 =====================
+in-context-learning:
+  zh:
+    analogy: "像给新同事看两个例子：“这类单子这样填”，他不用重新培训就会了。模型参数不变，只是看了输入里的例子就照着做。"
+    problem: "为每个新任务重新训练或微调成本高、速度慢。上下文学习让机器人在部署时只看几个示范或说明，就能完成新任务。"
+    how:
+      - ["给示例", "在输入里放入几段新任务的示范（视频、轨迹）或文字说明。"]
+      - ["给当前情况", "接着输入当前的观测。"]
+      - ["直接推理", "模型根据示例的模式，输出当前该做的动作，不更新任何参数。"]
+    rigor: "<p>上下文学习依赖模型在预训练时见过大量“任务多样”的序列，从而学会在输入中识别任务并泛化。对机器人而言，难点在于示范是高维的视频和动作序列，上下文长度和推理延迟都受限。</p><p>相关方向包括[[提示式策略|Prompt-conditioned Policy]]（用示范视频作为提示）、检索增强（从库里检索相似示范放进上下文），以及用语言描述代替示范。</p>"
+    confuse:
+      - ["上下文学习与微调", "微调会改模型参数；上下文学习只改输入，参数不变，可随时切换任务。"]
+      - ["上下文学习与具身记忆", "上下文学习用示例学新任务；具身记忆用历史经历帮助完成当前任务。"]
+    pits:
+      - "示范太长，超出模型上下文长度，或推理太慢。"
+      - "示范和当前环境差异太大，模型抓不住要点。"
+      - "预训练任务不够多样，模型根本没学会“从示例中学”。"
+    quiz:
+      - ["上下文学习和微调的根本区别是？", ["上下文学习更贵", "上下文学习不改变模型参数，只改输入", "微调不需要数据", "两者完全相同"], 1, "参数不变是上下文学习的关键特征。"]
+      - ["机器人做上下文学习的主要难点是？", ["没有 GPU", "示范是高维视频和动作，上下文长度和延迟受限", "机器人不能看视频", "语言模型不支持"], 1, "高维示范会占满上下文，拖慢推理。"]
+  en:
+    analogy: "Show a new colleague two examples of how a form is filled and they can do it without retraining. The model's weights stay the same; it just follows the examples in its input."
+    problem: "Retraining or fine-tuning for every new task is slow and costly. In-context learning lets a deployed robot do a new task after seeing a few demos or instructions."
+    how:
+      - ["Provide examples", "Put a few demos (video, trajectories) or written instructions in the input."]
+      - ["Provide the current state", "Then add the current observation."]
+      - ["Infer directly", "The model follows the pattern and outputs an action without updating any weights."]
+    rigor: "<p>In-context learning relies on pretraining over many diverse tasks so the model learns to identify the task from its input. For robots, demos are high-dimensional video and action sequences, so context length and latency are tight.</p><p>Related directions include prompt-conditioned policies using demo videos, retrieval of similar demos into context, and language instead of demos.</p>"
+    confuse:
+      - ["In-context learning vs fine-tuning", "Fine-tuning changes weights; in-context learning changes only the input, so tasks can switch instantly."]
+      - ["In-context learning vs embodied memory", "In-context learning uses examples to learn a new task; embodied memory uses past experience to complete the current one."]
+    pits:
+      - "Demos exceed the context length or make inference too slow."
+      - "Demos too different from the current scene lose the point."
+      - "Without diverse pretraining, the model never learns to learn from examples."
+    quiz:
+      - ["The fundamental difference from fine-tuning?", ["In-context is more expensive", "In-context learning changes only the input, not the weights", "Fine-tuning needs no data", "They are the same"], 1, "Unchanged weights are the defining trait."]
+      - ["The main difficulty for robots?", ["No GPU", "Demos are high-dimensional video and actions, straining context and latency", "Robots can't see video", "Language models don't support it"], 1, "High-dimensional demos fill the context and slow inference."]
+
+embodied-memory:
+  zh:
+    analogy: "收拾房间时，你记得钥匙刚才放在了哪、哪个抽屉已经整理过。没有记忆的机器人每一步都像“刚醒来”，会重复做或漏做。"
+    problem: "大多数策略只看当前画面，无法处理需要记住过去的长任务，比如“把刚才拿出来的东西放回原处”。具身记忆让机器人保留并利用历史信息。"
+    how:
+      - ["记录", "保存关键观测、物体位置、已完成的步骤。"]
+      - ["压缩", "把长历史整理成摘要、关键帧或场景地图，避免太长。"]
+      - ["检索", "需要时取出相关记忆，比如“钥匙在哪”。"]
+      - ["使用", "把记忆和当前观测一起输入策略或规划器。"]
+    rigor: "<p>实现方式包括：在策略中输入多帧历史（[[短期记忆|Short-term Memory]]）；维护语义地图或物体级场景图；用语言模型把经历写成文字日志，再检索使用（[[长期记忆|Long-term Memory]]）。</p><p>挑战在于记什么、记多久、何时更新：环境会被人改变，过期的记忆可能误导机器人。双系统架构中，记忆通常由慢速的“思考”模块维护。</p>"
+    confuse:
+      - ["具身记忆与上下文学习", "具身记忆利用自己过去的经历完成当前任务；上下文学习利用给定的示例学习新任务。"]
+      - ["记忆与地图", "地图是记忆的一种形式（记录空间信息）；记忆还包括做过什么、看到过什么。"]
+    pits:
+      - "直接堆叠很长的历史画面，计算量爆炸，还会干扰模型。"
+      - "环境被人改动后，记忆没更新，机器人去错地方找东西。"
+      - "只记录图像不记录语义（这是什么、在哪），检索很困难。"
+    quiz:
+      - ["哪类任务最需要具身记忆？", ["单次抓取眼前的杯子", "把刚才拿出来的东西放回原处", "原地挥手", "读取电池电量"], 1, "需要记住过去发生的事。"]
+      - ["记忆过期会带来什么问题？", ["没有影响", "环境变了但记忆没更新，导致错误行动", "机器人变快", "图像更清晰"], 1, "过期信息会误导决策。"]
+  en:
+    analogy: "When tidying a room you remember where you just put the keys and which drawer is done. A memoryless robot wakes up fresh every step and repeats or skips things."
+    problem: "Most policies only see the current frame and can't handle long tasks that require remembering, such as “put back what you just took out”. Embodied memory keeps and uses history."
+    how:
+      - ["Record", "Store key observations, object locations and completed steps."]
+      - ["Compress", "Summarize long history into notes, keyframes or a scene map."]
+      - ["Retrieve", "Pull out relevant memories when needed, like where the keys are."]
+      - ["Use", "Feed memories along with the current observation to the policy or planner."]
+    rigor: "<p>Approaches include feeding multiple past frames (short-term memory), maintaining semantic maps or object-level scene graphs, and having a language model write experience logs for later retrieval (long-term memory).</p><p>The challenges are what to remember, for how long and when to update: people change the environment, and stale memories mislead. In dual-system designs, the slow reasoning module usually maintains memory.</p>"
+    confuse:
+      - ["Embodied memory vs in-context learning", "Memory uses your own past experience for the current task; in-context learning uses given examples to learn a new task."]
+      - ["Memory vs maps", "A map is one form of memory (spatial); memory also covers what was done and seen."]
+    pits:
+      - "Stacking long frame histories explodes compute and distracts the model."
+      - "When people rearrange things, stale memory sends the robot to the wrong place."
+      - "Storing images without semantics makes retrieval hard."
+    quiz:
+      - ["Which task most needs embodied memory?", ["Grasping the cup in view", "Putting back what was just taken out", "Waving in place", "Reading battery level"], 1, "It requires remembering what happened before."]
+      - ["What problem do stale memories cause?", ["None", "The world changed but memory didn't, leading to wrong actions", "Faster robots", "Sharper images"], 1, "Outdated information misleads decisions."]
+
+failure-recovery:
+  zh:
+    analogy: "人拿杯子没拿稳，会下意识再抓一次，或者换个角度。机器人如果失败了还按原计划继续，就会一错到底。"
+    problem: "真实环境中失败不可避免：东西滑落、抓偏、被人碰到。能否察觉失败并自行恢复，决定了机器人能不能长时间无人值守地工作。"
+    how:
+      - ["察觉失败", "通过视觉、力觉判断：物体是否还在手里、是否到达预期位置。"]
+      - ["分析原因", "判断是抓偏、滑落还是被阻挡，有时借助语言模型推理。"]
+      - ["选择恢复", "重试、调整抓取角度、回退到上一步，或请求人类帮助。"]
+      - ["从失败中学", "记录失败案例，用于后续训练或强化学习微调。"]
+    rigor: "<p>失败检测可以用专门训练的分类器、视觉语言模型判断任务进度，或比较预测结果与实际观测的差异（例如世界模型的预测误差）。</p><p>让策略本身具备恢复能力，关键在于训练数据中包含“出错—纠正”的片段：可以在采集时刻意制造扰动，用 DAgger 让专家在失败状态补示范，或通过强化学习让机器人在练习中自己学会。商业部署中，常用[[平均干预次数|Interventions per Hour]]衡量恢复能力。</p>"
+    confuse:
+      - ["失败恢复与安全停止", "安全停止是检测到危险时立即停下；失败恢复是任务出错后想办法完成它。"]
+      - ["失败检测与成功检测", "成功检测判断任务是否完成；失败检测要尽早发现中途出错，后者要求更及时。"]
+    pits:
+      - "只用成功示范训练，策略从未见过失败状态，无法恢复。"
+      - "失败检测太敏感，频繁误报，导致机器人反复重试。"
+      - "无限重试而不求助，可能损坏物体或设备。"
+    quiz:
+      - ["要让模仿学习策略具备失败恢复能力，最直接的办法是？", ["换更大的电机", "在数据中加入出错后纠正的示范", "减少相机", "提高屏幕亮度"], 1, "策略只能学会数据里出现过的行为。"]
+      - ["商业部署中常用来衡量恢复能力的指标是？", ["模型参数量", "每小时人工干预次数", "论文引用数", "电池容量"], 1, "干预越少，说明自主恢复能力越强。"]
+  en:
+    analogy: "When a cup slips, people instinctively regrasp or change angle. A robot that keeps following the plan after a failure fails all the way."
+    problem: "Failures are inevitable in the real world: things slip, grasps miss, people bump into things. Detecting and recovering from failure determines whether a robot can run unattended for long."
+    how:
+      - ["Detect failure", "Use vision and force to check whether the object is still held and the goal was reached."]
+      - ["Diagnose", "Decide whether it missed, slipped or was blocked, sometimes with a language model."]
+      - ["Recover", "Retry, adjust the grasp, back up a step, or ask a human."]
+      - ["Learn from it", "Log failures for later training or RL fine-tuning."]
+    rigor: "<p>Failure detection can use trained classifiers, vision-language models judging progress, or mismatches between predictions and observations (e.g. world-model prediction error).</p><p>For policies to recover themselves, training data needs mistake-and-correction segments: inject disturbances during collection, use DAgger for expert labels in failure states, or let RL learn recovery through practice. Commercial deployments often track interventions per hour.</p>"
+    confuse:
+      - ["Failure recovery vs safety stop", "A safety stop halts immediately on danger; recovery works out how to still finish the task."]
+      - ["Failure detection vs success detection", "Success detection checks completion; failure detection must catch mid-task errors early."]
+    pits:
+      - "Training only on successful demos means the policy never sees failure states."
+      - "Over-sensitive detection triggers false alarms and endless retries."
+      - "Retrying forever without asking for help can damage objects or equipment."
+    quiz:
+      - ["The most direct way to give an imitation policy recovery skills?", ["Bigger motors", "Add mistake-and-correction demos to the data", "Fewer cameras", "Brighter screens"], 1, "A policy only learns behaviors present in its data."]
+      - ["A common metric for recovery ability in deployment?", ["Parameter count", "Human interventions per hour", "Citations", "Battery capacity"], 1, "Fewer interventions mean stronger autonomous recovery."]
+
+test-time-compute:
+  zh:
+    analogy: "下棋时，快棋凭直觉走，慢棋会多想几步、比较几种走法再落子。测试时计算就是让机器人在关键时刻“多想一会儿”。"
+    problem: "一次前向推理给出的动作未必最好。部署时多花一些计算，比如多采样几个方案、用世界模型预演、让大模型推理，常常能显著提高成功率，而不需要重新训练。"
+    how:
+      - ["多生成", "从策略中采样多个候选动作或计划。"]
+      - ["多评估", "用价值函数、世界模型或视觉语言模型给候选打分。"]
+      - ["选最优", "执行得分最高的方案，或逐步修正。"]
+      - ["控制预算", "只在困难时刻多算，平时快速执行，保证实时性。"]
+    rigor: "<p>常见形式：[[最优 N 选一|Best-of-N]]采样后用验证器挑选；基于世界模型的[[模型预测控制|MPC]]或想象式规划；[[思维链|Chain of Thought]]式推理先生成中间子目标再执行；迭代优化动作直到验证通过。</p><p>核心权衡是成功率与延迟：机器人控制需要实时，常见做法是让慢速的“思考”模块低频运行，快速的执行模块高频运行（双系统架构）。</p>"
+    confuse:
+      - ["测试时计算与扩大模型", "扩大模型是在训练时投入更多算力；测试时计算是在使用时投入更多算力，可按需开关。"]
+      - ["测试时计算与测试时训练", "测试时计算不改参数，只多算；测试时训练会在部署时更新参数。"]
+    pits:
+      - "评估器本身不准，多采样也选不出好方案，甚至选出投机的方案。"
+      - "推理时间过长，错过动作时机，动态任务中反而更差。"
+      - "每一步都大量计算，功耗和延迟都不可接受。"
+    quiz:
+      - ["测试时计算提升效果的方式是？", ["重新训练模型", "使用时多采样、多评估、多推理，再选最好的方案", "换一台机器人", "增加训练数据"], 1, "在推理阶段投入更多计算来换取更好的决策。"]
+      - ["机器人使用测试时计算的主要约束是？", ["存储空间", "实时性和延迟", "颜色显示", "网络带宽"], 1, "想得太久会错过动作时机。"]
+  en:
+    analogy: "In blitz chess you move on instinct; in classical chess you think a few moves ahead and compare options. Test-time compute lets the robot think longer at critical moments."
+    problem: "One forward pass doesn't always give the best action. Spending more compute at deployment, by sampling options, rehearsing with a world model or reasoning with a large model, often raises success without retraining."
+    how:
+      - ["Generate more", "Sample several candidate actions or plans from the policy."]
+      - ["Evaluate more", "Score candidates with a value function, world model or vision-language model."]
+      - ["Pick the best", "Execute the highest-scoring option, or refine step by step."]
+      - ["Budget it", "Think longer only when it's hard; act fast otherwise to stay real-time."]
+    rigor: "<p>Forms include best-of-N sampling with a verifier, world-model-based MPC or planning in imagination, chain-of-thought style subgoal reasoning before acting, and iterative action refinement until a check passes.</p><p>The core trade-off is success versus latency. A common pattern runs a slow thinking module at low frequency and a fast executor at high frequency (dual-system architecture).</p>"
+    confuse:
+      - ["Test-time compute vs bigger models", "Bigger models spend more compute in training; test-time compute spends it at use time and can be switched on demand."]
+      - ["Test-time compute vs test-time training", "Test-time compute doesn't change weights; test-time training updates them during deployment."]
+    pits:
+      - "An inaccurate evaluator can't pick good options and may pick exploitative ones."
+      - "Thinking too long misses the moment, making dynamic tasks worse."
+      - "Heavy compute at every step makes power and latency unacceptable."
+    quiz:
+      - ["How does test-time compute improve results?", ["Retraining the model", "Sampling, evaluating and reasoning more at use time, then choosing the best", "Switching robots", "More training data"], 1, "Spending compute at inference buys better decisions."]
+      - ["The main constraint on test-time compute for robots?", ["Storage", "Real-time latency", "Display color", "Network bandwidth"], 1, "Thinking too long misses the moment to act."]

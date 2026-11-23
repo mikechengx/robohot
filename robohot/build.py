@@ -24,10 +24,20 @@ def _inject(template: str, mark: str, payload, out: str) -> str:
     return out
 
 
-def load_kb(path: str = KB_PATH) -> dict:
+def load_kb(path: str = KB_PATH, full_dir: str = "content/full") -> dict:
+    """读取知识地图；content/full/<模块>.yaml 里写了完整版的概念，挂到对应概念的 full 字段。"""
     import yaml
     p = Path(path)
-    return yaml.safe_load(p.read_text(encoding="utf-8")) if p.exists() else {"modules": []}
+    kb = yaml.safe_load(p.read_text(encoding="utf-8")) if p.exists() else {"modules": []}
+    full = {}
+    for f in sorted(Path(full_dir).glob("*.yaml")):
+        full.update(yaml.safe_load(f.read_text(encoding="utf-8")) or {})
+    for m in kb.get("modules", []):
+        for g in m["groups"]:
+            for c in g["concepts"]:
+                if c["id"] in full:
+                    c["full"] = full[c["id"]]
+    return kb
 
 
 def kb_index(kb: dict) -> list[dict]:

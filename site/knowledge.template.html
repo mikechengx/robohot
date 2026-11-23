@@ -538,8 +538,8 @@ const UI={
   ovLead:'这一模块讲清楚：机器人怎样用一个大模型，同时“看、听、想、动”，以及怎么判断这样的模型到底行不行。',
   layersTitle:'怎么读',layers:[['L1','领域：先看全貌，比如本模块'],['L2','主题：一组相关概念，比如 VLA'],['L3','概念：每个都有独立页面，从一句话讲到严谨原理']],
   gl:{title:'术语表',lead:'本模块出现的全部术语，中文、英文、缩写都能搜。',zh:'中文',en:'English',abbr:'缩写',where:'出现在',filter:'筛选术语'},
-  rel:{prereq:{in:'前置知识',out:'学完可以继续'},part:{in:'组成部分',out:'属于'},evolve:{in:'演进自',out:'演进为'},contrast:{in:'对比',out:'对比'},enable:{in:'由此实现',out:'实现的能力'},require:{in:'需要它的概念',out:'需要的技能'},debate:{in:'相关观点',out:'争论对象'}},
-  relShort:{prereq:'前置',part:'组成',evolve:'演进',contrast:'对比',enable:'实现',require:'需要',debate:'争论'},
+  rel:{prereq:{in:'前置知识',out:'学完可以继续'},part:{in:'组成部分',out:'属于'},evolve:{in:'演进自',out:'演进为'},contrast:{in:'对比',out:'对比'},enable:{in:'由此实现',out:'实现的能力'},require:{in:'需要它的概念',out:'需要的技能'},debate:{in:'相关观点',out:'争论对象'},related:{in:'相关概念',out:'相关概念'}},
+  relShort:{prereq:'前置',part:'组成',evolve:'演进',contrast:'对比',enable:'实现',require:'需要',debate:'争论',related:'相关'},
   empty:'没有找到匹配的概念。试试英文、缩写或模型名，比如 VLA、GR00T、Isaac Lab。',
   latest:'最新动态',noNews:'最近 14 天的新闻里还没有提到它。',related:'相关概念',sameGroup:'同一主题',aka:'也叫 / 相关模型：',
   lightNote:'简版：先给出一句话定义和关联。类比、原理、常见坑和自测题待补充（M3 已有完整版）。',homeTitle:'知识地图',homeLead:'八个模块，从机器人学基础到产业生态。先看全貌，再点进模块和概念。',nConcepts:n=>`${n} 个概念`,fullPages:'含完整版概念页'},
@@ -553,8 +553,8 @@ const UI={
   ovLead:'This module explains how robots use one large model to see, listen, think and act, and how to judge whether such a model really works.',
   layersTitle:'How to read it',layers:[['L1','Field: the big picture, like this module'],['L2','Topic: a group of related concepts, like VLA'],['L3','Concept: each has its own page, from one sentence to the rigorous details']],
   gl:{title:'Glossary',lead:'Every term in this module, searchable in Chinese, English or by abbreviation.',zh:'中文',en:'English',abbr:'Abbr.',where:'Appears in',filter:'Filter terms'},
-  rel:{prereq:{in:'Prerequisites',out:'Leads to'},part:{in:'Components',out:'Part of'},evolve:{in:'Evolved from',out:'Evolves into'},contrast:{in:'Contrasts with',out:'Contrasts with'},enable:{in:'Enabled by',out:'Enables'},require:{in:'Needed by',out:'Skills needed'},debate:{in:'Viewpoints',out:'Debates'}},
-  relShort:{prereq:'prereq',part:'part of',evolve:'evolves',contrast:'vs',enable:'enables',require:'needs',debate:'debate'},
+  rel:{prereq:{in:'Prerequisites',out:'Leads to'},part:{in:'Components',out:'Part of'},evolve:{in:'Evolved from',out:'Evolves into'},contrast:{in:'Contrasts with',out:'Contrasts with'},enable:{in:'Enabled by',out:'Enables'},require:{in:'Needed by',out:'Skills needed'},debate:{in:'Viewpoints',out:'Debates'},related:{in:'Related concepts',out:'Related concepts'}},
+  relShort:{prereq:'prereq',part:'part of',evolve:'evolves',contrast:'vs',enable:'enables',require:'needs',debate:'debate',related:'related'},
   empty:'No matching concepts. Try a Chinese name, an abbreviation or a model name such as VLA, GR00T, Isaac Lab.',
   latest:'Latest news',noNews:'Not mentioned in the last 14 days of news.',related:'Related concepts',sameGroup:'In this topic',aka:'Also known as / models: ',
   lightNote:'Short version: definition and links first. Analogy, details, pitfalls and quiz are still to come (M3 has full pages).',homeTitle:'Knowledge Map',homeLead:'Eight modules, from robotics fundamentals to the industry. Start with the big picture, then open a module or concept.',nConcepts:n=>`${n} concepts`,fullPages:'with full pages'}
@@ -572,10 +572,14 @@ const KB=JSON.parse(document.getElementById('rh-kb').textContent);
   KB.modules.forEach(m=>{MODULES.push({id:m.id,zh:m.zh,en:m.en,lead:m.lead,lead_en:m.lead_en,live:true});
     m.groups.forEach(g=>{GROUPS.push(Object.assign({},richG[g.id]||{},{id:g.id,m:m.id,zh:g.zh,en:g.en}));
       g.concepts.forEach(k=>{const r=RICH[k.id];
-        const o=r?Object.assign(r,{m:m.id,g:g.id}):{id:k.id,g:g.id,m:m.id,abbr:k.abbr||null,light:true,zh:{name:k.zh,en:k.en,one:k.one},en:{name:k.en,one:k.one_en}};
+        const o=r?Object.assign(r,{m:m.id,g:g.id})
+          :k.full?{id:k.id,g:g.id,m:m.id,abbr:k.abbr||null,zh:Object.assign({name:k.zh,en:k.en,one:k.one},k.full.zh),en:Object.assign({name:k.en,one:k.one_en},k.full.en),tl:k.full.tl||null}
+          :{id:k.id,g:g.id,m:m.id,abbr:k.abbr||null,light:true,zh:{name:k.zh,en:k.en,one:k.one},en:{name:k.en,one:k.one_en}};
         o.aka=k.aka||[];o.rel=k.rel||[];ALL.push(o)})})});
   C.filter(c=>!ALL.includes(c)).forEach(c=>{c.m=c.m||'m3';c.aka=c.aka||[];c.rel=c.rel||[];ALL.push(c)});
   C.length=0;C.push(...ALL);
+  const linked=new Set(EDGES.map(([a,b])=>a+'|'+b));
+  ALL.forEach(c=>c.rel.forEach(r=>{if(!linked.has(c.id+'|'+r)&&!linked.has(r+'|'+c.id)){EDGES.push([c.id,r,'related']);linked.add(c.id+'|'+r)}}));
 }
 const NEWS=KB.news||[];
 /* 模糊搜索：忽略大小写 / 空格 / 标点，允许打错字（4–7 个字符容 1 处、8 个以上容 2 处），多个词同时满足 */
@@ -685,7 +689,7 @@ function shape(t,x,y,r,isCenter){
 }
 function edgeStyle(rel){
   return {prereq:['var(--muted)',1.4,''],part:['var(--ink)',2.2,''],evolve:['var(--accent-ink)',2.2,''],contrast:['var(--muted)',1.4,'2 4'],
-    enable:['var(--cap)',1.6,''],require:['var(--skill)',1.6,''],debate:['var(--view)',1.6,'6 4']}[rel]||['var(--muted)',1.2,''];
+    enable:['var(--cap)',1.6,''],require:['var(--skill)',1.6,''],debate:['var(--view)',1.6,'6 4'],related:['var(--muted)',1.2,'']}[rel]||['var(--muted)',1.2,''];
 }
 function trunc(s,n){return [...s].length>n?[...s].slice(0,n-1).join('')+'…':s}
 
@@ -790,7 +794,7 @@ function renderConcept(c){
   const g=GROUPS.find(x=>x.id===c.g);
   const idx=C.indexOf(c),prev=C[idx-1],next=C[idx+1];
   let h=`<article class="page">
-   <div class="crumb"><a href="#m3">M3 ${LANG==='zh'?'机器人基础模型':'Robot Foundation Models'}</a> › ${esc(LANG==='zh'?g.zh:g.en)}</div>
+   <div class="crumb"><a href="#${c.m}">${c.m.toUpperCase()} ${esc(modName(c.m))}</a> › ${esc(LANG==='zh'?g.zh:g.en)}</div>
    <h1>${esc(L.name)}</h1>
    <div class="h1-en">${LANG==='zh'?`<span>${esc(c.zh.en)}</span>`:''}${c.abbr?`<span class="abbr">${c.abbr}</span>`:''}</div>
    <p class="lead">${md(L.one)}</p>
@@ -807,13 +811,17 @@ function renderConcept(c){
       <div class="gwrap"></div>
       <div class="info"><p class="k">${t.pick}</p></div>
     </div><p class="note">${t.graphHint}</p><div class="rels" id="rels"></div>`);
-  h+=sec(t.quiz,'Quiz',L.quiz.map((q,qi)=>`<div class="quiz-q" data-a="${q[2]}"><p>${qi+1}. ${esc(q[0])}</p>${q[1].map((o,oi)=>`<label><input type="radio" name="q${qi}" value="${oi}"><span>${esc(o)}</span></label>`).join('')}<div class="fb hidden" data-why="${esc(q[3])}"></div></div>`).join(''));
+  // 选项顺序按概念 id + 题号固定打乱：正确答案不会总在同一个位置，刷新后顺序不变
+  const perm=(seed,n)=>{let h=2166136261;for(const ch of seed)h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;const p=[...Array(n).keys()];
+    for(let i=n-1;i>0;i--){h=Math.imul(h^(h>>>15),2246822519)>>>0;const j=h%(i+1);[p[i],p[j]]=[p[j],p[i]]}return p};
+  h+=sec(t.quiz,'Quiz',L.quiz.map((q,qi)=>{const p=perm(c.id+'#'+qi,q[1].length);
+    return `<div class="quiz-q" data-a="${p.indexOf(q[2])}"><p>${qi+1}. ${esc(q[0])}</p>${p.map((oi,pos)=>`<label><input type="radio" name="q${qi}" value="${pos}"><span>${esc(q[1][oi])}</span></label>`).join('')}<div class="fb hidden" data-why="${esc(q[3])}"></div></div>`}).join(''));
   h+=`<nav class="pager">${prev?`<a href="#${prev.id}"><small>${t.prev}</small>${esc(prev[LANG].name)}</a>`:''}${next?`<a class="nx" href="#${next.id}"><small>${t.next}</small>${esc(next[LANG].name)}</a>`:''}</nav></article>`;
   const main=document.getElementById('main');main.innerHTML=h;
   // relations list
   const groups={};
   neighbors(c.id).forEach(x=>{const k=x.rel+'|'+x.dir;(groups[k]=groups[k]||[]).push(x.id)});
-  const order=['prereq|in','part|in','part|out','evolve|in','evolve|out','prereq|out','contrast|in','contrast|out','enable|out','require|out','debate|in'];
+  const order=['prereq|in','part|in','part|out','evolve|in','evolve|out','prereq|out','contrast|in','contrast|out','enable|out','require|out','debate|in','related|out','related|in'];
   document.getElementById('rels').innerHTML=order.filter(k=>groups[k]).map(k=>{const [r,d]=k.split('|');
     return `<div class="rel-group"><h4>${esc(t.rel[r][d])}</h4><div class="chips">${groups[k].map(id=>{const n=node(id);
       const sw=`<i style="background:${typeColor(n.type)}"></i>`;
