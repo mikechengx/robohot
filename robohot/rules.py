@@ -39,7 +39,7 @@ NOISE = re.compile(
 HEAD = 200  # 摘要只看开头：长摘要里零散出现的关键词会造成误判
 ACADEMIC_SOURCES = re.compile(r"arxiv|papers", re.I)
 ARXIV = re.compile(r"arxiv", re.I)
-AGGREGATORS = re.compile(r"hacker news|reddit", re.I)  # 搜索结果会命中正文里顺带提到 robot 的帖子
+AGGREGATORS = re.compile(r"hacker news|reddit|github 新星", re.I)  # 搜索类信源：会命中正文或标签里顺带提到 robot 的内容（含刷星的垃圾仓库）
 # 非机器人科技要闻的“价值”关键词：没有模型判断，只收 AI / 芯片 / 科技巨头 / 资本与监管相关的标题
 VALUE = re.compile(
     r"\bai\b|人工智能|大模型|\bllms?\b|openai|anthropic|claude|\bgpt|gemini|deepseek|qwen|mistral|nvidia|英伟达|\bamd\b|intel|tsmc|台积电"
@@ -87,6 +87,9 @@ def triage(rows) -> list[dict]:
             continue
         # 机器人垂直信源默认相关；综合科技信源和聚合站（HN 搜索会命中正文顺带提到 robot 的帖子）要求标题本身与机器人相关
         robotic = _robotic(r["title"]) if (AGGREGATORS.search(r["source"]) or r["lane"] != "robotics") else True
+        if not robotic and "github" in r["source"].lower():  # GitHub 仓库不是新闻：与机器人无关就直接丢弃
+            out.append({"id": r["id"], "relevant": False, "cat": "tech", "event_key": "", "quick_score": 0, "mode": "rules"})
+            continue
         weight = r["weight"] or 1.0
         if robotic:
             cat, _ = classify(r["title"], r["source"], r["summary"] or "")

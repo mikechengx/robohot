@@ -15,7 +15,7 @@ from pathlib import Path
 
 import yaml
 
-from robohot.build import build
+from robohot.build import build, build_knowledge
 
 
 def load_dotenv(path: str = ".env"):
@@ -92,12 +92,12 @@ def cmd_build(store):
         prev = Path("data/highlights.json")
         highlights = json.loads(prev.read_text(encoding="utf-8")) if prev.exists() else {}
     Path("data/highlights.json").write_text(json.dumps(highlights, ensure_ascii=False, indent=1), encoding="utf-8")
-    print("built", build(items, highlights))
+    print("built", build(items, highlights), build_knowledge(items))
 
 
 def cmd_seed():
     seed = json.loads(Path("data/seed.json").read_text(encoding="utf-8"))
-    print("built", build(seed["items"], seed["highlights"], updated=seed.get("updated")))
+    print("built", build(seed["items"], seed["highlights"], updated=seed.get("updated")), build_knowledge(seed["items"]))
 
 
 def main():

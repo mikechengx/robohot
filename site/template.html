@@ -112,6 +112,15 @@ button{font:inherit;color:inherit}
 .srcs a{text-decoration:none}
 .srcs a:hover{text-decoration:underline}
 .empty{padding:40px 0;color:var(--muted)}
+.khits{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:4px 0 16px}
+.khits h2{font-size:13px;color:var(--muted);font-weight:600;margin:0 0 6px}
+.khits ul{list-style:none;margin:0;padding:0}
+.khits li a{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:6px 0;text-decoration:none;color:inherit}
+.khits li a:hover b{text-decoration:underline}
+.khits li span:last-child{flex-basis:100%;font-size:13px;color:var(--muted)}
+.khits .abbr{font-size:11px;border:1px solid var(--line);border-radius:3px;padding:0 4px;color:var(--muted)}
+.xcat{margin:0 0 12px;color:var(--muted)}
+.xcat button{margin-left:6px;border:1px solid var(--line);background:none;border-radius:999px;padding:2px 10px;cursor:pointer;color:inherit;font:inherit}
 
 /* rail */
 .rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--header-h) + 20px);display:flex;flex-direction:column;gap:20px}
@@ -218,13 +227,13 @@ const CATS=[
 const UI={
  zh:{news:'新闻',know:'知识',hero:'本周机器人生态与科技热点',updated:'数据更新于',items:'条',all:'全部',search:'搜索标题、摘要、公司',fp:'只看一手信源',pick:'只看精选（评分 70+）',
   hot:'当前热点',hotSub:'按热度，机器人优先',heat:'热度',mix:'本期构成',mixSub:'按看点',score:'AI 评分',firstParty:'一手',reason:'推荐理由',
-  moreSrc:n=>`另外 ${n} 家也报道了`,hideSrc:'收起来源',source:'来源',srcCount:'个来源',empty:'没有符合条件的资讯。试试清空搜索或取消筛选。',
+  moreSrc:n=>`另外 ${n} 家也报道了`,hideSrc:'收起来源',source:'来源',srcCount:'个来源',empty:'没有符合条件的资讯。试试清空搜索或取消筛选。',kHits:'知识栏',otherCats:(c,n)=>`「${c}」里没有，其他类别找到 ${n} 条。`,showAll:'看全部',noNewsYet:'最近 14 天的新闻里还没有提到它，可以先看上面的知识条目。',
   knowTitle:'延伸阅读：知识栏',aboutTitle:'关于数据',
   about:'由 RoboHot 爬虫从官方博客、开源仓库、arXiv、社区热榜与中英文主流科技媒体抓取，AI 聚合同一事件、写中英文摘要并打分。只展示摘要与原文链接；厂商自称的成绩会注明。热度综合 AI 评分、报道来源数、社区热度（Hacker News、Reddit、Hugging Face 点赞、GitHub 星标）和时效。',
   week:['星期日','星期一','星期二','星期三','星期四','星期五','星期六'],theme:{auto:'外观：跟随系统',light:'外观：浅色',dark:'外观：深色'}},
  en:{news:'News',know:'Knowledge',hero:'Robotics ecosystem and tech headlines this week',updated:'Updated',items:'items',all:'All',search:'Search titles, summaries, companies',fp:'First-party sources only',pick:'Top picks only (70+)',
   hot:'Trending',hotSub:'by heat, robotics first',heat:'Heat',mix:'This edition',mixSub:'by lens',score:'AI score',firstParty:'First-party',reason:'Why read',
-  moreSrc:n=>`${n} more outlet${n>1?'s':''} covered this`,hideSrc:'Hide sources',source:'Source',srcCount:'sources',empty:'Nothing matches. Clear the search or turn off a filter.',
+  moreSrc:n=>`${n} more outlet${n>1?'s':''} covered this`,hideSrc:'Hide sources',source:'Source',srcCount:'sources',empty:'Nothing matches. Clear the search or turn off a filter.',kHits:'Knowledge',otherCats:(c,n)=>`Nothing in “${c}”, but ${n} in other categories.`,showAll:'Show all',noNewsYet:'Not in the last 14 days of news yet; see the knowledge entries above.',
   knowTitle:'Go deeper: knowledge base',aboutTitle:'About the data',
   about:'Collected by the RoboHot crawler from company blogs, open-source repos, arXiv, community rankings and mainstream Chinese and English tech media. AI groups coverage of the same event, writes bilingual summaries and scores each item. Only summaries and links to originals are shown; company-reported results are labeled. Heat combines the AI score, number of outlets, community engagement (Hacker News, Reddit, Hugging Face upvotes, GitHub stars) and recency.',
   week:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],theme:{auto:'Theme: system',light:'Theme: light',dark:'Theme: dark'}}
@@ -293,15 +302,36 @@ function card(i){
   </div>${i.image?`<a class="thumb" href="${esc(first.url||'#')}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${esc(i.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="const a=this.closest('.card');a.classList.remove('has-img');this.parentNode.remove()"></a>`:''}
   </article>`;
 }
+/* 搜索归一化：忽略大小写、空格、连字符、标点，0 与 o 视为相同（gr00t2 = GR00T 2 = groot-2） */
+const norm=x=>String(x||'').toLowerCase().replace(/[\s\-_·.,:：，、/()（）'"’“”]/g,'').replace(/0/g,'o');
+const itemHay=i=>norm([i.title.zh,i.title.en,i.orig,i.summary.zh,i.summary.en,(i.tags||[]).join(' '),(i.sources||[]).map(s=>s.name).join(' ')].join(' '));
+const KIDX=(DATA.kindex||[]).map(k=>Object.assign(k,{h:norm([k.zh,k.en,k.abbr,(k.aka||[]).join(' '),k.one,k.one_en].join(' ')),
+  names:[k.zh,k.en,k.abbr,...(k.aka||[])].map(norm).filter(Boolean)}));
+function knowledgeHits(q){
+  if(q.length<2)return [];
+  // 名称 / 缩写 / 别名命中排前面，一句话解释里命中排后面
+  const scored=KIDX.map(k=>[k,k.names.some(n=>n===q)?3:k.names.some(n=>n.includes(q)||(q.length>=3&&q.includes(n)&&n.length>=3))?2:k.h.includes(q)?1:0]).filter(x=>x[1]);
+  return scored.sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]);
+}
 function renderFeed(){
-  const q=document.getElementById('q').value.trim().toLowerCase();
+  const raw=document.getElementById('q').value.trim(),q=norm(raw);
   const fp=document.getElementById('fpOnly').checked,pick=document.getElementById('pickOnly').checked;
-  const list=DATA.items.filter(i=>(CAT==='all'||i.cat===CAT)&&(!fp||i.first_party)&&(!pick||i.score>=70)&&
-    (!q||[i.title.zh,i.title.en,i.summary.zh,i.summary.en,(i.tags||[]).join(' '),(i.sources||[]).map(s=>s.name).join(' ')].join(' ').toLowerCase().includes(q)))
-    .sort((a,b)=>a.date===b.date?b.score-a.score:(a.date<b.date?1:-1));
+  const base=DATA.items.filter(i=>(!fp||i.first_party)&&(!pick||i.score>=70)&&(!q||itemHay(i).includes(q)));
+  const list=base.filter(i=>CAT==='all'||i.cat===CAT).sort((a,b)=>a.date===b.date?b.score-a.score:(a.date<b.date?1:-1));
   const days={};list.forEach(i=>(days[i.date]=days[i.date]||[]).push(i));
-  const html=Object.keys(days).sort().reverse().map(d=>`<section class="day"><div class="day-h"><h2>${fmtDate(d)}</h2><span>${days[d].length} ${T().items}</span></div>${days[d].map(card).join('')}</section>`).join('');
-  const feed=document.getElementById('feed');feed.innerHTML=html||`<p class="empty">${T().empty}</p>`;
+  let html='';
+  // 知识栏命中：搜索时始终显示在最前面
+  const kh=q?knowledgeHits(q):[];
+  if(kh.length)html+=`<section class="khits"><h2>${T().kHits}</h2><ul>${kh.map(k=>`<li><a href="knowledge.html#${k.id}"><b>${esc(LANG==='zh'?k.zh:k.en)}</b>${k.abbr?`<span class="abbr">${esc(k.abbr)}</span>`:''}<span>${esc(LANG==='zh'?k.one:k.one_en)}</span></a></li>`).join('')}</ul></section>`;
+  // 当前类别没有、其他类别有：提示并一键切到“全部”
+  const other=CAT!=='all'?base.length-list.length:0;
+  if(q&&other>0)html+=`<p class="xcat">${T().otherCats(catOf(CAT)[LANG==='zh'?'zh':'en'],other)} <button type="button" id="showAll">${T().showAll}</button></p>`;
+  html+=Object.keys(days).sort().reverse().map(d=>`<section class="day"><div class="day-h"><h2>${fmtDate(d)}</h2><span>${days[d].length} ${T().items}</span></div>${days[d].map(card).join('')}</section>`).join('');
+  const feed=document.getElementById('feed');
+  feed.innerHTML=html||`<p class="empty">${T().empty}</p>`;
+  if(!list.length&&!other&&kh.length===0&&q)feed.innerHTML=`<p class="empty">${T().empty}</p>`;
+  else if(!list.length&&!other&&q)feed.insertAdjacentHTML('beforeend',`<p class="empty">${T().noNewsYet}</p>`);
+  const sa=document.getElementById('showAll');if(sa)sa.onclick=()=>setCat('all');
   feed.querySelectorAll('.more').forEach(b=>b.onclick=()=>{const id=b.dataset.id;open.has(id)?open.delete(id):open.add(id);renderFeed()});
 }
 function renderRail(){

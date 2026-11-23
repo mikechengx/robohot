@@ -187,3 +187,28 @@ def test_seed_schema():
             assert i[f]["zh"] and i[f]["en"]
         assert i["sources"] and all(s["url"].startswith("http") for s in i["sources"])
     assert set(seed["highlights"]) == cats
+
+
+def test_github_spam_needs_robot_title():
+    from robohot import rules
+    row = lambda t: {"id": t, "source": "GitHub 新星仓库", "title": t, "summary": "topics: robotics", "lane": "robotics",
+                     "engagement": 500, "weight": 0.7, "first_party": 0}
+    out = {t["id"]: t for t in rules.triage([row("someone/descript-win：Descript - AI-powered video editor for Windows"),
+                                             row("podomy/weld：modern robotics middleware")])}
+    assert out["someone/descript-win：Descript - AI-powered video editor for Windows"]["relevant"] is False
+    assert out["podomy/weld：modern robotics middleware"]["relevant"] is True
+
+
+def test_build_knowledge_and_index(tmp_path):
+    from robohot.build import build_knowledge, kb_index, load_kb
+    kb = load_kb()
+    idx = kb_index(kb)
+    ids = [k["id"] for k in idx]
+    assert len(ids) == len(set(ids)) >= 100
+    assert any("GR00T 2" in k["aka"] for k in idx)
+    tpl = tmp_path / "k.html"
+    tpl.write_text('<script id="rh-kb" type="application/json">/*RH_KB*/</script>', encoding="utf-8")
+    out = build_knowledge([{"id": "c1", "date": "2026-11-23", "title": {"zh": "a", "en": "a"}, "sources": [{"name": "s", "url": "https://x"}]}],
+                          kb=kb, template=str(tpl), out=str(tmp_path / "o.html"))
+    data = json.loads(open(out, encoding="utf-8").read().split(">", 1)[1].rsplit("<", 1)[0])
+    assert len(data["modules"]) == 8 and data["news"][0]["url"] == "https://x"

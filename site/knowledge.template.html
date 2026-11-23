@@ -211,6 +211,18 @@ ul.pits li{margin-bottom:6px}
   .lead{font-size:18px}
   h2{margin-top:40px}
 }
+/* 知识地图 / 简版页 / 最新动态 */
+.tree .mod a{display:flex;align-items:baseline;gap:6px;color:inherit;text-decoration:none}
+.tree .mod a[aria-current]{color:var(--accent-ink,inherit);font-weight:600}
+.ov-groups.mods h3 a{text-decoration:none;color:inherit;display:inline-flex;gap:8px;align-items:baseline}
+.ov-groups.mods .mid,.tree .mid{font-size:11px;font-weight:600;color:var(--muted)}
+.aka{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;font-size:14px;color:var(--muted);margin:4px 0 12px}
+.aka b{font-weight:500;color:var(--ink)}
+.aka span{border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+.light-note{font-size:13px;color:var(--muted);border-left:3px solid var(--line);padding:4px 10px;margin:12px 0 4px}
+ul.news{list-style:none;padding:0;margin:0}
+ul.news li{padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+ul.news .news-meta{font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -235,6 +247,7 @@ ul.pits li{margin-bottom:6px}
 </div>
 <div class="scrim" id="scrim"></div>
 
+<script id="rh-kb" type="application/json">/*RH_KB*/</script>
 <script>
 /* ============ DATA ============ */
 const MODULES=[
@@ -527,7 +540,9 @@ const UI={
   gl:{title:'术语表',lead:'本模块出现的全部术语，中文、英文、缩写都能搜。',zh:'中文',en:'English',abbr:'缩写',where:'出现在',filter:'筛选术语'},
   rel:{prereq:{in:'前置知识',out:'学完可以继续'},part:{in:'组成部分',out:'属于'},evolve:{in:'演进自',out:'演进为'},contrast:{in:'对比',out:'对比'},enable:{in:'由此实现',out:'实现的能力'},require:{in:'需要它的概念',out:'需要的技能'},debate:{in:'相关观点',out:'争论对象'}},
   relShort:{prereq:'前置',part:'组成',evolve:'演进',contrast:'对比',enable:'实现',require:'需要',debate:'争论'},
-  empty:'没有找到匹配的概念。试试英文或缩写，比如 VLA、WAM。'},
+  empty:'没有找到匹配的概念。试试英文、缩写或模型名，比如 VLA、GR00T、Isaac Lab。',
+  latest:'最新动态',noNews:'最近 14 天的新闻里还没有提到它。',related:'相关概念',sameGroup:'同一主题',aka:'也叫 / 相关模型：',
+  lightNote:'简版：先给出一句话定义和关联。类比、原理、常见坑和自测题待补充（M3 已有完整版）。',homeTitle:'知识地图',homeLead:'八个模块，从机器人学基础到产业生态。先看全貌，再点进模块和概念。',nConcepts:n=>`${n} 个概念`,fullPages:'含完整版概念页'},
  en:{sub:'Knowledge',search:'Search concepts or terms',overview:'Module overview',glossary:'Glossary',soon:'Coming soon',
   analogy:'An analogy',problem:'What problem it solves',how:'How it works',rigor:'Show the rigorous version',timeline:'How it evolved',confuse:'Easily confused with',
   pits:'Common pitfalls',graph:'Relationship map',quiz:'Check yourself',l1:'First-degree links',l2:'Show second degree',prev:'Previous',next:'Next',open:'Open concept page',
@@ -540,19 +555,44 @@ const UI={
   gl:{title:'Glossary',lead:'Every term in this module, searchable in Chinese, English or by abbreviation.',zh:'中文',en:'English',abbr:'Abbr.',where:'Appears in',filter:'Filter terms'},
   rel:{prereq:{in:'Prerequisites',out:'Leads to'},part:{in:'Components',out:'Part of'},evolve:{in:'Evolved from',out:'Evolves into'},contrast:{in:'Contrasts with',out:'Contrasts with'},enable:{in:'Enabled by',out:'Enables'},require:{in:'Needed by',out:'Skills needed'},debate:{in:'Viewpoints',out:'Debates'}},
   relShort:{prereq:'prereq',part:'part of',evolve:'evolves',contrast:'vs',enable:'enables',require:'needs',debate:'debate'},
-  empty:'No matching concepts. Try a Chinese name or an abbreviation such as VLA or WAM.'}
+  empty:'No matching concepts. Try a Chinese name, an abbreviation or a model name such as VLA, GR00T, Isaac Lab.',
+  latest:'Latest news',noNews:'Not mentioned in the last 14 days of news.',related:'Related concepts',sameGroup:'In this topic',aka:'Also known as / models: ',
+  lightNote:'Short version: definition and links first. Analogy, details, pitfalls and quiz are still to come (M3 has full pages).',homeTitle:'Knowledge Map',homeLead:'Eight modules, from robotics fundamentals to the industry. Start with the big picture, then open a module or concept.',nConcepts:n=>`${n} concepts`,fullPages:'with full pages'}
 };
 
 /* ============ STATE ============ */
 let LANG='zh', THEME='auto', depth2=false, selected=null;
 try{LANG=localStorage.getItem('rh-lang')||'zh';THEME=localStorage.getItem('rh-theme')||'auto'}catch(e){}
 if(LANG!=='zh'&&LANG!=='en')LANG='zh';
+/* ---- 合并 content/knowledge.yaml（构建时注入）：全部模块、分组、概念；M3 同 id 的概念用页面里的详细版 ---- */
+const KB=JSON.parse(document.getElementById('rh-kb').textContent);
+{
+  const RICH=Object.fromEntries(C.map(c=>[c.id,c])),richG=Object.fromEntries(GROUPS.map(g=>[g.id,g]));
+  MODULES.length=0;GROUPS.length=0;const ALL=[];
+  KB.modules.forEach(m=>{MODULES.push({id:m.id,zh:m.zh,en:m.en,lead:m.lead,lead_en:m.lead_en,live:true});
+    m.groups.forEach(g=>{GROUPS.push(Object.assign({},richG[g.id]||{},{id:g.id,m:m.id,zh:g.zh,en:g.en}));
+      g.concepts.forEach(k=>{const r=RICH[k.id];
+        const o=r?Object.assign(r,{m:m.id,g:g.id}):{id:k.id,g:g.id,m:m.id,abbr:k.abbr||null,light:true,zh:{name:k.zh,en:k.en,one:k.one},en:{name:k.en,one:k.one_en}};
+        o.aka=k.aka||[];o.rel=k.rel||[];ALL.push(o)})})});
+  C.filter(c=>!ALL.includes(c)).forEach(c=>{c.m=c.m||'m3';c.aka=c.aka||[];c.rel=c.rel||[];ALL.push(c)});
+  C.length=0;C.push(...ALL);
+}
+const NEWS=KB.news||[];
+/* 搜索归一化：忽略大小写、空格、连字符、标点，0 与 o 视为相同（GR00T = groot） */
+const norm=s=>String(s||'').toLowerCase().replace(/[\s\-_·.,:：，、/()（）'"’“”]/g,'').replace(/0/g,'o');
+const termsOf=c=>{const t=[...c.aka];if(c.abbr&&c.abbr.length>=3)t.push(c.abbr);
+  const en=c.en.name;if(/\s/.test(en)||/[a-z][A-Z]/.test(en))t.push(en);if([...c.zh.name].length>=3)t.push(c.zh.name);
+  return [...new Set(t.map(norm).filter(x=>x.length>=3))]};
+const hay=c=>norm([c.zh.name,c.en.name,c.zh.en||'',c.abbr||'',c.aka.join(' '),c.zh.one,c.en.one].join(' '));
+function newsFor(c,n=6){const ts=termsOf(c);if(!ts.length)return [];
+  return NEWS.filter(x=>{const h=norm([x.title.zh,x.title.en,x.orig,(x.summary||{}).zh,(x.summary||{}).en].join(' '));return ts.some(t=>h.includes(t))})
+    .sort((a,b)=>a.date<b.date?1:-1).slice(0,n)}
 const byId=Object.fromEntries(C.map(c=>[c.id,c]));
 function node(id){
-  if(byId[id]){const c=byId[id];return {id,type:'concept',zh:c.zh.name,en:c.en.name,abbr:c.abbr,dzh:c.zh.one,den:c.en.one,m:'m3'}}
+  if(byId[id]){const c=byId[id];return {id,type:'concept',zh:c.zh.name,en:c.en.name,abbr:c.abbr,dzh:c.zh.one,den:c.en.one,m:c.m}}
   if(EXT[id])return Object.assign({id},EXT[id]);
   const g=GROUPS.find(x=>x.id===id); if(g)return {id,type:'group',zh:g.zh,en:g.en,dzh:g.dzh,den:g.den};
-  if(id==='m3')return {id,type:'module',zh:'机器人基础模型',en:'Robot Foundation Models'};
+  const mo=MODULES.find(m=>m.id===id);if(mo)return {id,type:'module',zh:mo.zh,en:mo.en};
   return null;
 }
 const T=()=>UI[LANG];
@@ -581,18 +621,20 @@ document.getElementById('search').addEventListener('input',renderTree);
 function route(){const h=(location.hash||'').slice(1);return h||'overview'}
 
 function renderTree(){
-  const q=document.getElementById('search').value.trim().toLowerCase();
-  const r=route();
+  const q=norm(document.getElementById('search').value.trim());
+  const r=route(),cur=byId[r];
   document.getElementById('quick').innerHTML=
     `<a href="#overview" ${r==='overview'?'aria-current="page"':''}>${T().overview}</a><a href="#glossary" ${r==='glossary'?'aria-current="page"':''}>${T().glossary}</a>`;
-  const match=c=>!q||[c.zh.name,c.en.name,c.abbr||'',c.zh.one,c.en.one].join(' ').toLowerCase().includes(q);
   let h='',any=false;
   MODULES.forEach(m=>{
     const mname=`<span class="mid">${m.id.toUpperCase()}</span>${esc(LANG==='zh'?m.zh:m.en)}${LANG==='zh'?`<span class="en-inline">${m.en}</span>`:''}`;
-    if(!m.live){ if(!q) h+=`<li class="mod off"><span>${mname}</span><span class="soon">${T().soon}</span></li>`; return;}
-    h+=`<li class="mod">${mname}</li>`;
-    GROUPS.forEach(g=>{
-      const items=C.filter(c=>c.g===g.id&&match(c)); if(!items.length)return; any=true;
+    // 未搜索时只展开当前模块，其余模块只显示标题；搜索时展示所有命中
+    const open=q||r===m.id||(cur&&cur.m===m.id);
+    const mods=GROUPS.filter(g=>g.m===m.id).map(g=>[g,C.filter(c=>c.g===g.id&&(!q||hay(c).includes(q)))]).filter(x=>x[1].length);
+    if(q&&!mods.length)return;
+    h+=`<li class="mod"><a href="#${m.id}" ${r===m.id?'aria-current="page"':''}>${mname}</a></li>`;
+    if(!open)return;
+    mods.forEach(([g,items])=>{any=true;
       h+=`<li class="grp">${esc(LANG==='zh'?g.zh:g.en)}</li>`;
       items.forEach(c=>{h+=`<li class="leaf"><a href="#${c.id}" ${r===c.id?'aria-current="page"':''}>${esc(c[LANG].name)}${c.abbr&&LANG==='zh'?`<span class="en-inline">${c.abbr}</span>`:''}</a></li>`});
     });
@@ -710,8 +752,8 @@ function conceptGraph(box,id){
 }
 function overviewGraph(box){
   const center=Object.assign(node('m3'),{ring:0});
-  const ring1=GROUPS.map(g=>Object.assign(node(g.id),{ring:1}));
-  const ring2=C.map(c=>Object.assign(node(c.id),{ring:2,parent:c.g}));
+  const ring1=GROUPS.filter(g=>g.m==='m3').map(g=>Object.assign(node(g.id),{ring:1}));
+  const ring2=C.filter(c=>c.m==='m3'&&!c.light).map(c=>Object.assign(node(c.id),{ring:2,parent:c.g}));
   const edges=[...ring1.map(g=>({a:g.id,b:'m3',rel:null})),...ring2.map(c=>({a:c.id,b:c.parent,rel:null,outer:true}))];
   const wrap=box.querySelector('.gwrap');
   // overview: show ring2 labels even on narrow
@@ -728,7 +770,7 @@ function renderConcept(c){
   const g=GROUPS.find(x=>x.id===c.g);
   const idx=C.indexOf(c),prev=C[idx-1],next=C[idx+1];
   let h=`<article class="page">
-   <div class="crumb"><a href="#overview">M3 ${LANG==='zh'?'机器人基础模型':'Robot Foundation Models'}</a> › ${esc(LANG==='zh'?g.zh:g.en)}</div>
+   <div class="crumb"><a href="#m3">M3 ${LANG==='zh'?'机器人基础模型':'Robot Foundation Models'}</a> › ${esc(LANG==='zh'?g.zh:g.en)}</div>
    <h1>${esc(L.name)}</h1>
    <div class="h1-en">${LANG==='zh'?`<span>${esc(c.zh.en)}</span>`:''}${c.abbr?`<span class="abbr">${c.abbr}</span>`:''}</div>
    <p class="lead">${md(L.one)}</p>
@@ -739,6 +781,7 @@ function renderConcept(c){
   if(c.tl)h+=sec(t.timeline,'Timeline',`<ol class="tl">${c.tl.map(r=>`<li><span class="tl-y">${r[0]}</span><b>${esc(r[1])}</b><br><span>${esc(LANG==='zh'?r[2]:r[3])}</span></li>`).join('')}</ol>`);
   h+=sec(t.confuse,'Don’t mix up',`<div class="tbl-wrap"><table><tbody>${L.confuse.map(r=>`<tr><th scope="row" style="width:30%;background:none;color:var(--ink);font-size:14px">${md(r[0])}</th><td>${md(r[1])}</td></tr>`).join('')}</tbody></table></div>`);
   h+=sec(t.pits,'Pitfalls',`<ul class="pits">${L.pits.map(p=>`<li>${md(p)}</li>`).join('')}</ul>`);
+  h+=newsSec(c);
   h+=sec(t.graph,'Knowledge graph',`<div class="graph-box" id="gbox">
       <div class="graph-bar"><div class="seg" role="group"><button type="button" data-d="1" aria-pressed="${!depth2}">${t.l1}</button><button type="button" data-d="2" aria-pressed="${depth2}">${t.l2}</button></div>${legendHTML()}</div>
       <div class="gwrap"></div>
@@ -776,7 +819,7 @@ function renderOverview(){
    </div>
    <div class="graph-box" id="gbox"><div class="graph-bar">${legendHTML()}</div><div class="gwrap"></div><div class="info"><p class="k">${t.pick}</p></div></div>
    </div>
-   <div class="ov-groups">${GROUPS.map(g=>`<section class="ov-group"><h3>${esc(LANG==='zh'?g.zh:g.en)}${LANG==='zh'?`<span class="en-inline">${g.en}</span>`:''}</h3><div class="gd">${esc(LANG==='zh'?g.dzh:g.den)}</div>
+   <div class="ov-groups">${GROUPS.filter(g=>g.m==='m3').map(g=>`<section class="ov-group"><h3>${esc(LANG==='zh'?g.zh:g.en)}${LANG==='zh'?`<span class="en-inline">${g.en}</span>`:''}</h3><div class="gd">${esc((LANG==='zh'?g.dzh:g.den)||'')}</div>
      ${C.filter(c=>c.g===g.id).map(c=>`<a href="#${c.id}"><span class="ov-name">${esc(c[LANG].name)}</span>${LANG==='zh'?`<span class="en-inline">${esc(c.zh.en)}</span>`:''}<span class="ov-one">${esc(c[LANG].one)}</span></a>`).join('')}</section>`).join('')}</div></article>`;
   document.getElementById('main').innerHTML=h;
   overviewGraph(document.getElementById('gbox'));
@@ -801,6 +844,53 @@ function renderGlossary(){
   draw('');document.getElementById('gq').addEventListener('input',e=>draw(e.target.value));
 }
 
+/* ============ 全部模块 / 单个模块 / 简版概念页 ============ */
+const modName=id=>{const m=MODULES.find(x=>x.id===id);return m?(LANG==='zh'?m.zh:m.en):''};
+function chip(id){const c=byId[id];if(!c)return '';return `<a class="chip" href="#${id}"><i style="background:${typeColor('concept')}"></i>${esc(c[LANG].name)}</a>`}
+function newsSec(c){
+  const t=T(),ns=newsFor(c);
+  const body=ns.length?`<ul class="news">${ns.map(n=>`<li><a href="${esc(n.url||('index.html#n-'+n.id))}" target="_blank" rel="noopener">${esc(LANG==='zh'?(n.title.zh||n.title.en):(n.title.en||n.title.zh))}</a><span class="news-meta">${esc(n.date)} · ${esc(n.src||'')}</span></li>`).join('')}</ul>`
+    :`<p class="note">${t.noNews}</p>`;
+  return sec(t.latest,'Latest news',body);
+}
+function renderHome(){
+  const t=T();
+  document.getElementById('main').innerHTML=`<article class="page wide"><h1>${t.homeTitle}</h1>${LANG==='zh'?'<div class="h1-en"><span>Knowledge Map</span></div>':''}
+    <p class="lead">${t.homeLead}</p>
+    <ul class="layers">${t.layers.map(l=>`<li><b>${l[0]}</b><span>${l[1]}</span></li>`).join('')}</ul>
+    <div class="ov-groups mods">${MODULES.map(m=>{const gs=GROUPS.filter(g=>g.m===m.id),n=C.filter(c=>c.m===m.id).length;
+      return `<section class="ov-group"><h3><a href="#${m.id}"><span class="mid">${m.id.toUpperCase()}</span>${esc(LANG==='zh'?m.zh:m.en)}</a>${LANG==='zh'?`<span class="en-inline">${m.en}</span>`:''}</h3>
+        <div class="gd">${esc(LANG==='zh'?m.lead:m.lead_en)}</div>
+        <div class="chips">${gs.map(g=>`<a class="chip" href="#${m.id}"><i style="background:var(--accent)"></i>${esc(LANG==='zh'?g.zh:g.en)}</a>`).join('')}</div>
+        <p class="note">${t.nConcepts(n)}${m.id==='m3'?' · '+t.fullPages:''}</p></section>`}).join('')}</div></article>`;
+}
+function renderModule(mid){
+  if(mid==='m3')return renderOverview();
+  const t=T(),m=MODULES.find(x=>x.id===mid);
+  document.getElementById('main').innerHTML=`<article class="page wide"><div class="crumb"><a href="#overview">${t.overview}</a></div>
+    <h1>${esc(LANG==='zh'?m.zh:m.en)}</h1><div class="h1-en">${LANG==='zh'?`<span>${esc(m.en)}</span>`:''}<span class="abbr">${m.id.toUpperCase()}</span></div>
+    <p class="lead">${esc(LANG==='zh'?m.lead:m.lead_en)}</p>
+    <div class="ov-groups">${GROUPS.filter(g=>g.m===mid).map(g=>`<section class="ov-group"><h3>${esc(LANG==='zh'?g.zh:g.en)}${LANG==='zh'?`<span class="en-inline">${g.en}</span>`:''}</h3>
+      ${C.filter(c=>c.g===g.id).map(c=>`<a href="#${c.id}"><span class="ov-name">${esc(c[LANG].name)}</span>${LANG==='zh'?`<span class="en-inline">${esc(c.zh.en)}${c.abbr?' · '+esc(c.abbr):''}</span>`:''}<span class="ov-one">${esc(c[LANG].one)}</span></a>`).join('')}</section>`).join('')}</div></article>`;
+}
+function renderLight(c){
+  const t=T(),L=c[LANG],g=GROUPS.find(x=>x.id===c.g);
+  const sib=C.filter(x=>x.m===c.m),i=sib.indexOf(c),prev=sib[i-1],next=sib[i+1];
+  const rel=[...new Set([...c.rel,...C.filter(x=>x.rel.includes(c.id)).map(x=>x.id)])].filter(id=>id!==c.id&&byId[id]);
+  const same=C.filter(x=>x.g===c.g&&x!==c);
+  document.getElementById('main').innerHTML=`<article class="page">
+   <div class="crumb"><a href="#${c.m}">${c.m.toUpperCase()} ${esc(modName(c.m))}</a> › ${esc(LANG==='zh'?g.zh:g.en)}</div>
+   <h1>${esc(L.name)}</h1>
+   <div class="h1-en">${LANG==='zh'?`<span>${esc(c.zh.en)}</span>`:''}${c.abbr?`<span class="abbr">${esc(c.abbr)}</span>`:''}</div>
+   <p class="lead">${esc(L.one)}</p>
+   ${c.aka.length?`<p class="aka"><b>${t.aka}</b>${c.aka.map(a=>`<span>${esc(a)}</span>`).join('')}</p>`:''}
+   <p class="light-note">${t.lightNote}</p>
+   ${rel.length?sec(t.related,'Related concepts',`<div class="chips">${rel.map(chip).join('')}</div>`):''}
+   ${same.length?sec(t.sameGroup,'In this topic',`<div class="chips">${same.map(x=>chip(x.id)).join('')}</div>`):''}
+   ${newsSec(c)}
+   <nav class="pager">${prev?`<a href="#${prev.id}"><small>${t.prev}</small>${esc(prev[LANG].name)}</a>`:''}${next?`<a class="nx" href="#${next.id}"><small>${t.next}</small>${esc(next[LANG].name)}</a>`:''}</nav></article>`;
+}
+
 function renderAll(){
   document.documentElement.lang=LANG==='zh'?'zh-CN':'en';
   document.querySelectorAll('.seg button[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===LANG)));
@@ -810,12 +900,13 @@ function renderAll(){
   menuBtn.setAttribute('aria-label',LANG==='zh'?'目录':'Contents');
   applyTheme();renderTree();
   const r=route();
-  if(byId[r])renderConcept(byId[r]);else if(r==='glossary')renderGlossary();else renderOverview();
-  const name=byId[r]?byId[r][LANG].name:(r==='glossary'?T().glossary:(LANG==='zh'?'机器人基础模型':'Robot Foundation Models'));
+  const isMod=MODULES.some(m=>m.id===r);
+  if(byId[r])(byId[r].light?renderLight:renderConcept)(byId[r]);else if(r==='glossary')renderGlossary();else if(isMod)renderModule(r);else renderHome();
+  const name=byId[r]?byId[r][LANG].name:(r==='glossary'?T().glossary:(isMod?modName(r):T().homeTitle));
   document.title=`${name} · RoboHot`;
 }
 window.addEventListener('hashchange',()=>{selected=null;renderAll();window.scrollTo(0,0);document.getElementById('main').focus({preventScroll:true})});
-let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const r=route();const box=document.getElementById('gbox');if(!box)return;if(byId[r])conceptGraph(box,r);else if(r!=='glossary')overviewGraph(box)},150)});
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const r=route();const box=document.getElementById('gbox');if(!box)return;if(byId[r]&&!byId[r].light)conceptGraph(box,r);else if(r==='m3')overviewGraph(box)},150)});
 renderAll();
 </script>
 </body>

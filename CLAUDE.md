@@ -6,7 +6,8 @@
 ## 目录
 - `run.py` 命令行入口；`robohot/` 爬虫包（fetch → store → llm → pipeline → build）
 - `config/sources.yaml` 全部信源（加信源只改这里）
-- `site/template.html` 新闻页模板（数据注入到 `/*RH_DATA*/`）；`site/knowledge.html` 知识栏（M3 样板，内容目前写在页面内的 JS 里）
+- `site/template.html` 新闻页模板（数据注入到 `/*RH_DATA*/`）；`site/knowledge.template.html` 知识栏模板（注入 `/*RH_KB*/`），生成 `site/knowledge.html`
+- `content/knowledge.yaml` 知识内容（模块 → 主题 → 概念；别名 aka 用于搜索和挂新闻）。写知识只改这里；M3 完整版概念页在模板 JS 里
 - `data/seed.json` 人工核对过的种子数据，结构见 docs/DATA_SCHEMA.md
 - `tests/` 离线测试，不联网、不调 API
 

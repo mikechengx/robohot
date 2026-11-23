@@ -9,3 +9,4 @@ data/p0.db
 data/items.json
 data/highlights.json
 .pytest_cache/
+site/knowledge.html
