@@ -1,0 +1,543 @@
+# M7 硬件与本体：完整版概念页。格式同 m2.yaml（自测题选项在页面上会自动打乱）。
+# 具体产品的算力、续航等参数随型号变化很快，这里只写原理和稳定的事实。
+
+# ===================== 形态 =====================
+humanoid:
+  zh:
+    analogy: "我们的世界是按人的身材设计的：楼梯的高度、门把手的位置、工具的握柄。人形机器人就像一个“标准尺寸的新员工”，不用改造环境，就能用人用的东西、走人走的路。"
+    problem: "专用机器人（机械臂、AGV）需要为它改造环境，适用场景有限。人形机器人用两条腿、两只手和接近人的身体比例，理论上可以直接进入为人设计的工厂、仓库和家庭，并能从大量人类视频和动作数据中学习。"
+    how:
+      - ["双足行走", "通过平衡控制在不平整地面上行走、上下楼梯。"]
+      - ["双臂与手", "双臂配夹爪或灵巧手，完成搬运和操作。"]
+      - ["全身协调", "[[全身控制|Whole-Body Control]]让腿、躯干、手臂一起配合，比如弯腰捡东西时保持平衡。"]
+      - ["感知与大脑", "头部和腕部相机、IMU、力传感，加上端侧计算平台运行控制和 AI 模型。"]
+    rigor: "<p>人形机器人的难点在于欠驱动和高维度：脚与地面的接触决定了它能获得多少支撑，任何动作都要考虑[[零力矩点|Zero Moment Point, ZMP]]或质心动力学约束；全身通常有二三十个以上的自由度（不含灵巧手），控制和学习都很复杂。</p><p>技术路线从早期的液压驱动（如早期 Atlas）转向电驱动，控制方法从基于模型的 ZMP、MPC 转向与强化学习、模仿学习结合。产业上，人形机器人目前多处于工厂、仓储中的试点阶段，可靠性、续航、成本和安全是规模化的主要门槛。</p>"
+    confuse:
+      - ["人形机器人与具身智能", "具身智能是有身体的 AI 这一大方向；人形机器人是其中一种身体形态，也可以是机械臂、四足等。"]
+      - ["人形机器人与轮式双臂机器人", "人形用双腿行走，适应楼梯和复杂地形；轮式双臂用轮子底盘，更稳定、续航更长、成本更低，但不能上楼梯。"]
+    pits:
+      - "只看演示视频，忽略了成功率、是否遥操作、是否剪辑。"
+      - "认为“像人”就一定比专用机器人更高效，很多场景专用机器人性价比更高。"
+      - "忽略了摔倒风险：人形一旦失去平衡，可能伤人或损坏自身。"
+    quiz:
+      - ["人形机器人最核心的优势论点是？", ["能直接使用为人设计的环境和工具，并可借助人类数据学习", "速度一定最快", "成本一定最低", "不需要任何传感器"], 0, "环境兼容性和数据来源是人形路线的主要理由。"]
+      - ["看人形机器人演示视频时最应该追问的是？", ["是否自主、成功率多少、是否剪辑或加速", "机器人的颜色", "背景音乐", "视频分辨率"], 0, "演示视频往往展示的是最好的一次。"]
+  en:
+    analogy: "Our world is built for human bodies: stair heights, door handles, tool grips. A humanoid is a standard-sized new hire that can use human things and walk human paths without changing the environment."
+    problem: "Specialized robots like arms and AGVs need environments adapted to them. Humanoids, with two legs, two hands and human-like proportions, can in principle enter factories, warehouses and homes built for people, and can learn from vast human video and motion data."
+    how:
+      - ["Biped walking", "Balance control for uneven ground and stairs."]
+      - ["Arms and hands", "Two arms with grippers or dexterous hands for carrying and manipulation."]
+      - ["Whole-body coordination", "Whole-body control coordinates legs, torso and arms, e.g. staying balanced while bending to pick something up."]
+      - ["Perception and brain", "Head and wrist cameras, IMUs and force sensing, plus onboard compute for control and AI models."]
+    rigor: "<p>Humanoids are hard because they are underactuated and high-dimensional: foot-ground contact limits the support available, so every motion must respect zero-moment-point or centroidal dynamics constraints, and the body usually has twenty to thirty-plus degrees of freedom excluding hands.</p><p>The field moved from hydraulics (early Atlas) to electric actuation, and from model-based ZMP and MPC toward combining them with RL and imitation learning. Commercially, humanoids are mostly in factory and warehouse pilots, with reliability, runtime, cost and safety as the main barriers to scale.</p>"
+    confuse:
+      - ["Humanoids vs embodied AI", "Embodied AI is the broad direction of AI with a body; humanoids are one body form among arms, quadrupeds and others."]
+      - ["Humanoids vs wheeled bimanual robots", "Humanoids walk on legs and handle stairs and rough terrain; wheeled bimanual robots are more stable, longer-running and cheaper but can't climb stairs."]
+    pits:
+      - "Judging by demo videos without asking about success rate, teleoperation or editing."
+      - "Assuming human-like means more efficient; specialized robots often win on cost-effectiveness."
+      - "Ignoring fall risk: a humanoid losing balance can hurt people or itself."
+    quiz:
+      - ["The core argument for humanoids?", ["They can use human environments and tools directly and learn from human data", "Always fastest", "Always cheapest", "No sensors needed"], 0, "Environment compatibility and data sources are the main rationale."]
+      - ["What should you ask about a humanoid demo video?", ["Is it autonomous, what's the success rate, is it edited or sped up", "Robot color", "Background music", "Video resolution"], 0, "Demo videos often show the best take."]
+  tl:
+    - ["2000", "ASIMO", "本田发布 ASIMO，展示双足行走与上下楼梯", "Honda's ASIMO shows biped walking and stair climbing"]
+    - ["2013", "液压 Atlas", "波士顿动力液压人形用于 DARPA 机器人挑战赛", "Boston Dynamics' hydraulic humanoid enters the DARPA Robotics Challenge"]
+    - ["2021–2024", "电动人形兴起", "特斯拉 Optimus、Figure、宇树、电动版 Atlas 等相继发布", "Tesla Optimus, Figure, Unitree, electric Atlas and others appear"]
+    - ["2025–2026", "工厂试点与量产", "多家公司进入工厂试点和小批量交付阶段", "Several companies move into factory pilots and small-batch deliveries"]
+
+quadruped:
+  zh:
+    analogy: "四条腿就像一张天生稳当的桌子：随时有三条腿着地也能站住。四足机器人因此比两条腿的更容易保持平衡，能在碎石、楼梯、草地上走。"
+    problem: "轮式机器人在台阶、碎石、草地上寸步难行；双足平衡难度又很大。四足机器人在越野能力和稳定性之间取得了好的平衡，已经在巡检、救援、科研和教育中商业化应用。"
+    how:
+      - ["四腿关节", "每条腿通常 3 个电机（髋两个、膝一个），共约 12 个自由度。"]
+      - ["步态", "根据速度切换步态，如小跑、溜蹄、奔跑、跳跃。"]
+      - ["感知地形", "用深度相机或激光雷达感知台阶和障碍。"]
+      - ["学习控制", "用仿真强化学习训练出适应各种地形的步态，再部署到真机。"]
+    rigor: "<p>四足平台推动了腿式机器人控制方法的发展：早期以模型预测控制（基于简化的单刚体模型）为主；MIT Cheetah 等研究推动了低减速比、高带宽的[[准直驱|Quasi-Direct Drive]]电机；之后仿真强化学习（如 ANYmal 系列工作）显著提升了野外鲁棒性。</p><p>现在的研究热点是给四足装机械臂做[[移动操作|Mobile Manipulation]]，以及更敏捷的跑酷、攀爬。四足商业化较早，波士顿动力 Spot 于 2020 年开始销售，宇树等公司推出了低成本消费级产品。</p>"
+    confuse:
+      - ["四足与人形", "四足更稳定、技术更成熟、已规模化商用；人形更适合用人的工具和环境，但平衡和操作更难。"]
+      - ["步态与路径规划", "步态决定腿怎么交替迈步；路径规划决定往哪儿走。"]
+    pits:
+      - "以为四足能直接干活：大多数四足没有手，需要另装机械臂才能操作。"
+      - "只在平地测试，野外湿滑、松软地面表现差。"
+      - "忽略关节过热，长时间奔跑后电机降额。"
+    quiz:
+      - ["四足机器人相比双足的主要优势是？", ["更容易保持平衡，地形适应性好", "更容易使用人类工具", "一定更便宜", "不需要电机"], 0, "多条腿支撑让平衡问题容易得多。"]
+      - ["四足机器人想做操作任务通常需要？", ["加装机械臂，做移动操作", "换成轮子", "去掉一条腿", "不需要任何改动"], 0, "大多数四足本身没有手。"]
+  en:
+    analogy: "Four legs are like a naturally stable table: it stands even with only three on the ground. Quadrupeds therefore balance more easily than bipeds and can walk on rubble, stairs and grass."
+    problem: "Wheeled robots get stuck on steps, rubble and grass, while biped balance is hard. Quadrupeds strike a good balance between terrain capability and stability and are already sold for inspection, rescue, research and education."
+    how:
+      - ["Leg joints", "Usually three motors per leg (two at the hip, one at the knee), about 12 degrees of freedom."]
+      - ["Gaits", "Switch gaits with speed: trot, pace, gallop, jump."]
+      - ["Terrain sensing", "Depth cameras or LiDAR perceive steps and obstacles."]
+      - ["Learned control", "Gaits trained with simulated RL for many terrains, then deployed."]
+    rigor: "<p>Quadrupeds drove advances in legged control: early work relied on MPC with simplified single-rigid-body models; research such as MIT Cheetah popularized low-ratio, high-bandwidth quasi-direct-drive motors; simulated RL (e.g. the ANYmal line) then sharply improved outdoor robustness.</p><p>Current hot topics are mounting arms for mobile manipulation and more agile parkour and climbing. Quadrupeds commercialized early: Boston Dynamics began selling Spot in 2020, and Unitree and others launched low-cost consumer models.</p>"
+    confuse:
+      - ["Quadrupeds vs humanoids", "Quadrupeds are steadier, more mature and commercially deployed; humanoids suit human tools and spaces but balance and manipulation are harder."]
+      - ["Gait vs path planning", "Gait decides how legs alternate; path planning decides where to go."]
+    pits:
+      - "Assuming quadrupeds can do work; most have no hands and need an arm added."
+      - "Testing only on flat ground; wet and soft terrain performs worse."
+      - "Ignoring joint overheating that derates motors after long runs."
+    quiz:
+      - ["The main advantage of quadrupeds over bipeds?", ["Easier balance and good terrain handling", "Easier use of human tools", "Always cheaper", "No motors needed"], 0, "More legs on the ground make balance much easier."]
+      - ["To do manipulation, a quadruped usually needs…", ["An added arm for mobile manipulation", "Wheels instead", "One fewer leg", "Nothing"], 0, "Most quadrupeds have no hands."]
+  tl:
+    - ["2005", "BigDog", "波士顿动力液压四足，展示复杂地形行走", "Boston Dynamics' hydraulic quadruped walks rough terrain"]
+    - ["2017–2019", "准直驱与 RL", "MIT Cheetah 推广准直驱电机；ANYmal 用强化学习实现鲁棒迁移", "MIT Cheetah popularizes QDD motors; ANYmal transfers robust RL policies"]
+    - ["2020", "Spot 商用", "波士顿动力开始销售 Spot", "Boston Dynamics begins selling Spot"]
+    - ["2021–2023", "低成本四足", "宇树等推出消费级四足产品", "Unitree and others launch consumer quadrupeds"]
+
+robot-arm:
+  zh:
+    analogy: "机械臂就像一条加长版的人类手臂：肩、肘、腕都是关节，末端装上“手”（夹爪或工具），能在固定位置反复、精确地干活。"
+    problem: "制造业需要大量重复、精确、耐久的动作：焊接、喷涂、搬运、装配。工业机械臂几十年来是自动化的主力；协作机械臂则让机器人能安全地和人在同一空间工作，也是机器人学习研究最常用的平台。"
+    how:
+      - ["关节串联", "通常 6 个或 7 个旋转关节串联，从底座到末端。"]
+      - ["末端执行器", "夹爪、吸盘、焊枪等，根据任务更换。"]
+      - ["运动控制", "通过逆运动学把末端目标位姿转换成关节角，按轨迹运动。"]
+      - ["编程方式", "示教器编程、拖动示教，或由学习到的策略控制。"]
+    rigor: "<p>6 个自由度足以让末端到达工作空间内任意位置和姿态；7 自由度机械臂多出一个[[冗余自由度|Redundant DoF]]，可以在末端不动的情况下调整肘部位置，避开障碍或奇异位形，更接近人类手臂。</p><p>工业机械臂追求速度、精度（重复定位精度常达亚毫米级）和耐久性，通常需要安全围栏；[[协作机器人|Cobot]]限制速度和力，并配备力矩传感或碰撞检测，可以与人共处。研究中常用的有 Franka、UR、xArm 等协作臂，以及 SO-100 等低成本开源臂。</p>"
+    confuse:
+      - ["工业机械臂与协作机械臂", "工业臂快、精、负载大，通常要隔离；协作臂速度和力受限，能与人共处，部署更灵活。"]
+      - ["6 自由度与 7 自由度", "6 自由度刚好能确定末端位姿；7 自由度多一个冗余，能在保持末端不动时调整姿态。"]
+    pits:
+      - "只看最大负载，忽略了负载与臂展、速度的关系。"
+      - "把重复定位精度当作绝对定位精度，后者通常差很多。"
+      - "低成本臂的刚度和精度有限，不适合高精度任务。"
+    quiz:
+      - ["7 自由度机械臂相比 6 自由度的主要好处是？", ["有冗余，可在末端不动时调整肘部避障", "一定更便宜", "负载一定更大", "不需要控制器"], 0, "冗余自由度带来更灵活的姿态选择。"]
+      - ["协作机械臂与传统工业臂最大的区别是？", ["速度和力受限、有碰撞检测，可与人共处", "颜色不同", "只能单关节", "不能编程"], 0, "安全设计让协作臂能与人在同一空间工作。"]
+  en:
+    analogy: "A robot arm is an extended human arm: shoulder, elbow and wrist are joints, and a hand (gripper or tool) at the end does repetitive, precise work from a fixed spot."
+    problem: "Manufacturing needs lots of repetitive, precise, durable motion: welding, painting, handling, assembly. Industrial arms have been automation's workhorse for decades; collaborative arms let robots work safely alongside people and are the most common research platforms."
+    how:
+      - ["Serial joints", "Usually six or seven revolute joints in series from base to tip."]
+      - ["End effector", "Grippers, suction cups, welding torches, swapped per task."]
+      - ["Motion control", "Inverse kinematics converts target poses into joint angles along trajectories."]
+      - ["Programming", "Teach pendants, hand guiding, or learned policies."]
+    rigor: "<p>Six degrees of freedom are enough to reach any position and orientation within the workspace; seven add a redundant degree that can move the elbow while keeping the tip still, avoiding obstacles or singularities, closer to a human arm.</p><p>Industrial arms pursue speed, precision (repeatability often sub-millimeter) and durability, typically behind safety fences; cobots limit speed and force and use torque sensing or collision detection to share space with people. Research commonly uses cobots such as Franka, UR and xArm, plus low-cost open arms like SO-100.</p>"
+    confuse:
+      - ["Industrial vs collaborative arms", "Industrial arms are fast, precise and strong but usually fenced; cobots limit speed and force, share space with people and deploy flexibly."]
+      - ["6-DoF vs 7-DoF", "Six DoF exactly determine the tip pose; seven add redundancy to adjust posture with the tip fixed."]
+    pits:
+      - "Reading only maximum payload, ignoring how it depends on reach and speed."
+      - "Confusing repeatability with absolute accuracy, which is usually much worse."
+      - "Low-cost arms have limited stiffness and accuracy for precision work."
+    quiz:
+      - ["Main benefit of a 7-DoF arm over 6-DoF?", ["Redundancy to move the elbow around obstacles with the tip fixed", "Always cheaper", "Always stronger", "No controller needed"], 0, "Redundancy gives more flexible postures."]
+      - ["The biggest difference between cobots and industrial arms?", ["Limited speed and force with collision detection, safe near people", "Color", "Single joint only", "Not programmable"], 0, "Safety design lets cobots share space with people."]
+  tl:
+    - ["1961", "Unimate", "第一台工业机器人在汽车工厂投入使用", "The first industrial robot goes to work in a car plant"]
+    - ["2008", "协作机器人", "优傲（Universal Robots）推出 UR5，协作机器人兴起", "Universal Robots launches the UR5; cobots take off"]
+    - ["2017–2024", "研究平台普及", "Franka 等协作臂与低成本开源臂成为机器人学习常用平台", "Franka-type cobots and low-cost open arms become common learning platforms"]
+
+mobile-manipulation:
+  zh:
+    analogy: "固定机械臂像只能坐在工位上的工人；移动操作机器人像能起身走到储物间、拿东西回来再干活的工人，活动范围大得多。"
+    problem: "家庭、仓库、医院里的任务分散在各个地方，需要“走过去、再动手”。移动操作把移动底盘（轮式、四足或双足）和机械臂结合起来，让机器人在大范围内完成取放、整理、开门等任务。"
+    how:
+      - ["导航", "建图、定位，规划路线走到目标附近。"]
+      - ["定位目标", "用相机识别并定位要操作的物体或把手。"]
+      - ["协调身体", "底盘和手臂一起动，必要时边走边操作。"]
+      - ["执行操作", "抓取、开门、放置，完成后继续下一个目标。"]
+    rigor: "<p>难点在于移动与操作的耦合：底盘的定位误差会传递到手臂末端；边走边操作需要[[全身控制|Whole-Body Control]]统一规划底盘和手臂；长程任务需要记忆场景布局和任务进度。足式平台（四足加臂、人形）进一步要求在保持平衡的同时施加操作力，这被称为[[移动-操作一体|Loco-manipulation]]。</p><p>学习方法上，Mobile ALOHA 等工作用低成本全身遥操作采集数据，再用模仿学习训练全身策略；VLA 和双系统架构常用于把高层任务分解成导航和操作子任务。</p>"
+    confuse:
+      - ["移动操作与导航", "导航只解决“走到哪”；移动操作还要在目的地动手改变物体。"]
+      - ["移动操作与 loco-manipulation", "移动操作泛指底盘加手臂；loco-manipulation 特指腿式机器人在行走、平衡的同时进行操作。"]
+    pits:
+      - "底盘停的位置不合适，手臂够不到目标。"
+      - "导航定位误差没考虑，抓取总是偏一点。"
+      - "长任务中忘了做到哪一步，重复或遗漏。"
+    quiz:
+      - ["移动操作比固定机械臂多解决了什么问题？", ["任务分散在大范围内，需要先移动再操作", "提高了焊接精度", "减少了自由度", "不需要相机"], 0, "移动让操作范围扩大到整个空间。"]
+      - ["“loco-manipulation”特指什么？", ["腿式机器人在行走和平衡的同时进行操作", "只用轮子移动", "只做导航", "固定在桌上的机械臂"], 0, "腿式平台要兼顾平衡和施力，难度更高。"]
+  en:
+    analogy: "A fixed arm is a worker stuck at a desk; a mobile manipulator is a worker who can walk to the storeroom, fetch something and come back to work, covering far more ground."
+    problem: "Tasks in homes, warehouses and hospitals are spread out, requiring going there and then acting. Mobile manipulation combines a mobile base (wheels, quadruped or biped) with arms so robots can fetch, tidy and open doors across large spaces."
+    how:
+      - ["Navigate", "Map, localize and plan a path near the target."]
+      - ["Locate the target", "Use cameras to identify and localize the object or handle."]
+      - ["Coordinate the body", "Move base and arm together, sometimes while moving."]
+      - ["Manipulate", "Grasp, open, place, then move to the next goal."]
+    rigor: "<p>The difficulty is coupling: base localization errors propagate to the end effector; acting while moving needs whole-body control to plan base and arm together; long tasks need memory of layout and progress. Legged platforms (quadruped with arm, humanoid) must also stay balanced while applying manipulation forces, known as loco-manipulation.</p><p>On the learning side, Mobile ALOHA and similar work collect data with low-cost whole-body teleoperation and train whole-body policies by imitation; VLAs and dual-system architectures often decompose high-level tasks into navigation and manipulation subtasks.</p>"
+    confuse:
+      - ["Mobile manipulation vs navigation", "Navigation only gets you there; mobile manipulation also changes objects at the destination."]
+      - ["Mobile manipulation vs loco-manipulation", "Mobile manipulation generally means a base plus arms; loco-manipulation specifically means legged robots manipulating while walking and balancing."]
+    pits:
+      - "Parking the base in the wrong spot leaves the target out of reach."
+      - "Ignoring navigation localization error makes grasps consistently off."
+      - "Losing track of progress in long tasks repeats or skips steps."
+    quiz:
+      - ["What does mobile manipulation add over a fixed arm?", ["Handling tasks spread over large spaces by moving first, then acting", "Better welding precision", "Fewer DoF", "No cameras"], 0, "Mobility extends manipulation to the whole space."]
+      - ["What does loco-manipulation specifically mean?", ["Legged robots manipulating while walking and balancing", "Wheels only", "Navigation only", "A table-mounted arm"], 0, "Legged platforms must balance and apply force at once."]
+
+dexterous-hand:
+  zh:
+    analogy: "夹爪像一把钳子，能夹住东西但做不了精细活；灵巧手像人手，能拧瓶盖、转笔、用剪刀。工具越精细，越需要“手指”。"
+    problem: "很多日常和工业任务需要精细的手部动作：拧螺丝、插线、使用为人手设计的工具。两指夹爪做不到这些。灵巧手用多根手指和多个关节，让机器人具备手内操作能力，是人形机器人走向通用的关键部件。"
+    how:
+      - ["多指多关节", "通常 4–5 根手指，总共十几到二十多个自由度。"]
+      - ["驱动方式", "电机直驱、连杆、腱绳（像人的肌腱）等。"]
+      - ["触觉感知", "指尖或指腹装触觉传感器，感受接触和滑动。"]
+      - ["控制学习", "用遥操作、动作捕捉或仿真强化学习训练灵巧操作。"]
+    rigor: "<p>人手约有 27 个自由度，机器人灵巧手通常做简化：主动自由度（由电机直接驱动）少于总关节数，部分关节通过耦合或[[欠驱动|Underactuation]]被动跟随。驱动方式影响很大：电机放在手指内部结构紧凑但出力受限；腱绳驱动把电机放在前臂，手更轻但有摩擦和弹性；连杆结构坚固、成本低，但灵活性有限。</p><p>OpenAI 在 2018–2019 年用仿真强化学习加域随机化，让灵巧手完成手内转方块和解魔方，展示了学习方法的潜力。当前的挑战是成本、耐用性（手指易损）、触觉集成，以及大规模高质量的手部操作数据。</p>"
+    confuse:
+      - ["灵巧手与夹爪", "夹爪简单可靠、便宜，适合抓取；灵巧手能做手内操作和使用工具，但复杂、昂贵、易损。"]
+      - ["主动自由度与总关节数", "主动自由度是能独立控制的关节数；总关节数还包括被动或耦合运动的关节。"]
+    pits:
+      - "只比较自由度数量，忽略出力、速度、耐用性和传感。"
+      - "以为有了灵巧手就能做精细操作，没有触觉和好的数据仍然很难。"
+      - "忽略维护成本：手指和腱绳是易损件。"
+    quiz:
+      - ["灵巧手相比两指夹爪的主要优势是？", ["能做手内操作、使用为人手设计的工具", "一定更便宜", "一定更耐用", "不需要控制"], 0, "多指多关节带来精细操作能力。"]
+      - ["腱绳驱动灵巧手的特点是？", ["电机放在前臂，手更轻，但有摩擦和弹性问题", "电机全在指尖", "不需要电机", "只能单指运动"], 0, "像人的肌腱一样远程传动。"]
+  en:
+    analogy: "A gripper is like pliers: it holds things but can't do fine work. A dexterous hand is like a human hand that can twist caps, spin pens and use scissors. The finer the tool, the more you need fingers."
+    problem: "Many everyday and industrial tasks need fine hand motion: driving screws, plugging cables, using tools made for human hands. Two-finger grippers can't. Dexterous hands use multiple fingers and joints for in-hand manipulation and are key to general-purpose humanoids."
+    how:
+      - ["Many fingers and joints", "Usually four or five fingers with a dozen to twenty-plus degrees of freedom."]
+      - ["Actuation", "Direct motors, linkages or tendons like human ones."]
+      - ["Touch", "Tactile sensors at fingertips or pads sense contact and slip."]
+      - ["Learning control", "Train dexterous skills via teleoperation, mocap or simulated RL."]
+    rigor: "<p>The human hand has about 27 degrees of freedom; robot hands simplify, with fewer actively driven joints than total joints and some coupled or underactuated joints following passively. Actuation matters: motors inside fingers are compact but force-limited; tendon drives move motors to the forearm for a lighter hand but add friction and elasticity; linkages are sturdy and cheap but less flexible.</p><p>In 2018–2019 OpenAI used simulated RL with domain randomization to make a dexterous hand reorient a block and solve a Rubik's cube, showing learning's potential. Current challenges are cost, durability (fingers wear), tactile integration and large-scale, high-quality hand data.</p>"
+    confuse:
+      - ["Dexterous hands vs grippers", "Grippers are simple, reliable and cheap for grasping; dexterous hands manipulate in hand and use tools but are complex, costly and fragile."]
+      - ["Active DoF vs total joints", "Active DoF are independently controlled joints; total joints include passive or coupled ones."]
+    pits:
+      - "Comparing only DoF counts while ignoring force, speed, durability and sensing."
+      - "Assuming a dexterous hand alone enables fine manipulation; without touch and good data it's still hard."
+      - "Ignoring maintenance: fingers and tendons wear out."
+    quiz:
+      - ["The main advantage of a dexterous hand over a two-finger gripper?", ["In-hand manipulation and using human tools", "Always cheaper", "Always more durable", "No control needed"], 0, "Multiple fingers and joints enable fine manipulation."]
+      - ["A trait of tendon-driven hands?", ["Motors in the forearm for a lighter hand, but friction and elasticity", "All motors at the fingertips", "No motors", "One finger at a time"], 0, "Remote transmission like human tendons."]
+  tl:
+    - ["2004 起", "Shadow Hand", "高自由度腱绳驱动灵巧手，长期用作研究平台", "A high-DoF tendon-driven hand, a long-standing research platform"]
+    - ["2018–2019", "OpenAI 灵巧手", "仿真强化学习加域随机化实现手内转方块、解魔方", "Simulated RL with domain randomization for block reorientation and Rubik's cube"]
+    - ["2024–2026", "人形灵巧手量产", "人形机器人厂商与零部件企业推出成本更低的灵巧手", "Humanoid and component makers release lower-cost dexterous hands"]
+
+# ===================== 核心部件 =====================
+actuator:
+  zh:
+    analogy: "关节模组就是机器人的“肌肉”：把电能变成转动的力。肌肉好不好，决定了机器人有多大劲、动作多快、多灵敏、能撑多久。"
+    problem: "机器人每个关节都要一个能精确输出力和位置的执行单元。把电机、减速器、编码器、驱动器、有时还有力矩传感器集成到一个紧凑的模组里，便于设计、制造和维护，也是人形机器人成本和性能的关键。"
+    how:
+      - ["电机", "通常是无刷电机，把电能变成高速转动。"]
+      - ["减速器", "把高转速低力矩变成低转速大力矩。"]
+      - ["编码器", "测量转角和速度，供控制使用。"]
+      - ["驱动器", "执行电流、速度、位置控制环，按指令输出力矩。"]
+    rigor: "<p>设计上的核心取舍是减速比：高减速比（如谐波减速器）力矩大、精度高，但[[反向驱动性|Backdrivability]]差、对冲击敏感；低减速比的[[准直驱|Quasi-Direct Drive, QDD]]模组带宽高、可反向驱动、能靠电流估计力矩，抗冲击，适合腿式机器人，但单位重量力矩较低。</p><p>其他方案还有[[串联弹性执行器|Series Elastic Actuator]]（在输出端串联弹簧，测力准、更安全）和直线执行器（如行星滚柱丝杠，用于人形的腿部和手臂）。关键指标包括峰值和持续力矩、力矩密度、速度、带宽、发热和寿命。</p>"
+    confuse:
+      - ["关节模组与电机", "电机只负责产生转动；关节模组还集成了减速器、编码器、驱动器等，是完整的执行单元。"]
+      - ["峰值力矩与持续力矩", "峰值力矩是短时间能达到的最大值；持续力矩是长时间运行不过热的值，后者通常小很多。"]
+    pits:
+      - "只看峰值力矩，按峰值设计，结果长时间运行过热降额。"
+      - "高减速比关节受冲击（摔倒、碰撞）时容易损坏。"
+      - "忽略关节的摩擦和背隙，仿真与真机差距大。"
+    quiz:
+      - ["准直驱（QDD）关节模组适合腿式机器人的原因是？", ["带宽高、可反向驱动、抗冲击", "减速比最高", "最便宜", "不需要电机"], 0, "落地冲击大，需要能吸收冲击、快速响应的关节。"]
+      - ["设计时只按峰值力矩选型会导致？", ["长时间运行过热、力矩降额", "关节更轻", "成本降低", "精度提高"], 0, "持续力矩才决定能否长时间工作。"]
+  en:
+    analogy: "An actuator is the robot's muscle, turning electricity into rotational force. Its quality determines how strong, fast, responsive and enduring the robot is."
+    problem: "Every joint needs a unit that outputs force and position precisely. Integrating motor, gearbox, encoder, driver and sometimes a torque sensor into one compact module simplifies design, manufacturing and maintenance, and is central to humanoid cost and performance."
+    how:
+      - ["Motor", "Usually brushless, turning electricity into fast rotation."]
+      - ["Gearbox", "Turns high speed and low torque into low speed and high torque."]
+      - ["Encoder", "Measures angle and speed for control."]
+      - ["Driver", "Runs current, velocity and position loops to output commanded torque."]
+    rigor: "<p>The key trade-off is gear ratio: high ratios (e.g. harmonic drives) give high torque and precision but poor backdrivability and shock sensitivity; low-ratio quasi-direct-drive (QDD) modules have high bandwidth, are backdrivable, estimate torque from current and survive impacts, suiting legged robots, at lower torque per weight.</p><p>Other options include series elastic actuators (a spring at the output for accurate, safer force sensing) and linear actuators such as planetary roller screws for humanoid legs and arms. Key metrics: peak and continuous torque, torque density, speed, bandwidth, heat and lifetime.</p>"
+    confuse:
+      - ["Actuator vs motor", "A motor only produces rotation; an actuator module integrates gearbox, encoder and driver into a complete unit."]
+      - ["Peak vs continuous torque", "Peak torque is the brief maximum; continuous torque is what it can sustain without overheating, usually much lower."]
+    pits:
+      - "Sizing by peak torque leads to overheating and derating in long runs."
+      - "High-ratio joints break under impacts like falls and collisions."
+      - "Ignoring joint friction and backlash widens the sim-to-real gap."
+    quiz:
+      - ["Why do QDD actuators suit legged robots?", ["High bandwidth, backdrivable, impact-tolerant", "Highest gear ratio", "Cheapest", "No motor"], 0, "Landing impacts need joints that absorb shocks and respond fast."]
+      - ["Sizing only by peak torque leads to…", ["Overheating and torque derating in long runs", "Lighter joints", "Lower cost", "Higher precision"], 0, "Continuous torque decides sustained work."]
+
+reducer:
+  zh:
+    analogy: "骑自行车上坡要换小齿轮：踩得快、走得慢，但更省力。减速器就是机器人关节里的“变速器”，让小电机也能输出大力气。"
+    problem: "电机本身转得快、力气小，而关节需要转得慢、力气大。减速器按一定比例降低转速、放大力矩，是关节模组的核心部件，也是机器人成本、精度和寿命的关键因素。"
+    how:
+      - ["输入高速", "电机以高转速驱动减速器输入端。"]
+      - ["齿轮传动", "通过不同的齿轮结构降低转速。"]
+      - ["放大力矩", "输出端力矩约等于输入力矩乘以减速比（扣除效率损失）。"]
+      - ["选型匹配", "根据精度、刚度、抗冲击、体积选择类型和减速比。"]
+    rigor: "<p>主要类型：[[谐波减速器|Harmonic Drive]]利用柔轮的弹性变形实现大减速比，体积小、精度高、背隙小，常用于机械臂小关节和人形手臂，但抗冲击能力有限；[[行星减速器|Planetary Gear]]结构紧凑、效率高、抗冲击，常与低减速比配合用于腿部关节；[[RV 减速器|RV Reducer]]（摆线针轮类）刚度高、负载大，常用于工业机器人的底座和大关节。</p><p>直线运动常用[[行星滚柱丝杠|Planetary Roller Screw]]，承载力大，被用于部分人形机器人的腿部和手臂直线执行器。高精度减速器长期是机器人成本中占比较高的部件，也是国产化和降本的重点方向。</p>"
+    confuse:
+      - ["谐波减速器与行星减速器", "谐波精度高、背隙小、体积小，但怕冲击；行星效率高、抗冲击，精度和减速比相对较低。"]
+      - ["减速比与力矩", "减速比越大，输出力矩越大、速度越慢，但反向驱动性越差。"]
+    pits:
+      - "腿部关节用高减速比谐波，落地冲击下容易损坏。"
+      - "忽略背隙，精细操作和力控效果变差。"
+      - "只看单价，不考虑寿命和维护成本。"
+    quiz:
+      - ["哪种减速器以高精度、小背隙著称，常用于机械臂小关节？", ["谐波减速器", "行星减速器", "皮带传动", "没有减速器"], 0, "柔轮结构实现大减速比和高精度。"]
+      - ["减速比越大，通常意味着？", ["输出力矩更大、速度更慢、反向驱动性更差", "速度更快", "更容易被手推动", "电机更大"], 0, "减速比在力矩和速度、可反驱性之间取舍。"]
+  en:
+    analogy: "Cycling uphill you shift to a small gear: pedal fast, move slowly, push less. A reducer is the gearbox in a robot joint that lets a small motor deliver big force."
+    problem: "Motors spin fast with little torque, while joints need slow, strong motion. A reducer lowers speed and multiplies torque by a set ratio; it is the core of actuator modules and a major factor in robot cost, precision and lifetime."
+    how:
+      - ["High-speed input", "The motor drives the input at high speed."]
+      - ["Gear transmission", "Different gear structures reduce speed."]
+      - ["Torque multiplication", "Output torque is roughly input torque times the ratio, minus efficiency losses."]
+      - ["Match the type", "Choose type and ratio for precision, stiffness, shock tolerance and size."]
+    rigor: "<p>Main types: harmonic drives use an elastic flexspline for high ratios in small, precise, low-backlash packages, common in arm and humanoid arm joints but less shock-tolerant; planetary gears are compact, efficient and shock-tolerant, often paired with low ratios in leg joints; RV (cycloidal) reducers are stiff and strong, common in industrial robot bases and large joints.</p><p>Linear motion often uses planetary roller screws, with high load capacity, in some humanoid leg and arm linear actuators. Precision reducers have long been a large share of robot cost and a focus of localization and cost reduction.</p>"
+    confuse:
+      - ["Harmonic vs planetary", "Harmonic drives are precise, low-backlash and compact but dislike shocks; planetary gears are efficient and shock-tolerant with lower precision and ratios."]
+      - ["Gear ratio vs torque", "A higher ratio gives more torque and less speed but worse backdrivability."]
+    pits:
+      - "High-ratio harmonic drives in legs break under landing impacts."
+      - "Ignoring backlash hurts fine manipulation and force control."
+      - "Judging only by unit price, ignoring lifetime and maintenance."
+    quiz:
+      - ["Which reducer is known for high precision and low backlash in small arm joints?", ["Harmonic drive", "Planetary gear", "Belt drive", "No reducer"], 0, "The flexspline enables high ratios and precision."]
+      - ["A higher gear ratio usually means…", ["More torque, less speed, worse backdrivability", "More speed", "Easier to push by hand", "A bigger motor"], 0, "The ratio trades torque against speed and backdrivability."]
+
+torque-sensor:
+  zh:
+    analogy: "人拿鸡蛋时会下意识控制力度，靠的是手和手臂对力的感觉。力矩传感器就是机器人的“力觉”，让它知道自己用了多大力、是否碰到了东西。"
+    problem: "只靠位置控制的机器人不知道自己施加了多大力：装配时可能用力过猛，碰到人时也不会停。力矩传感器测量关节或手腕受到的力，使机器人能做力控、柔顺操作和碰撞检测。"
+    how:
+      - ["关节力矩传感", "在每个关节内测量输出力矩。"]
+      - ["六维力传感", "装在手腕处，测量三个方向的力和三个方向的力矩。"]
+      - ["信号处理", "滤波、温度补偿、去掉重力和惯性的影响。"]
+      - ["用于控制", "力控、阻抗控制、碰撞检测、手动拖动示教。"]
+    rigor: "<p>常见原理是应变式：力使弹性体产生微小形变，粘贴的应变片把形变转成电信号。[[六维力 / 力矩传感器|6-axis Force/Torque Sensor]]通常安装在手腕和末端执行器之间，用于装配、打磨、插拔等接触任务；关节力矩传感器装在每个关节，使协作机器人能检测全身任意位置的碰撞，并实现柔顺控制。</p><p>没有专门传感器时，也可以通过电机电流估计力矩，但受减速器摩擦和效率影响，精度较低，准直驱关节在这方面表现较好。传感器的挑战包括温度漂移、过载保护和成本。</p>"
+    confuse:
+      - ["力矩传感器与触觉传感器", "力矩传感器测某一处受到的总力 / 力矩；触觉传感器测接触面上的分布，信息更细。"]
+      - ["传感器测量与电流估计", "专用传感器直接测量，精度高；电流估计无需额外硬件，但受摩擦影响精度较低。"]
+    pits:
+      - "不做温度补偿，读数随时间漂移。"
+      - "没扣除末端工具的重力，误以为一直有外力。"
+      - "冲击过载损坏传感器，缺少过载保护。"
+    quiz:
+      - ["六维力 / 力矩传感器通常装在哪里、测什么？", ["手腕处，测三个方向的力和三个方向的力矩", "电池里，测电压", "相机上，测亮度", "脚底，测温度"], 0, "它为接触任务提供完整的力信息。"]
+      - ["通过电机电流估计力矩的主要缺点是？", ["受减速器摩擦和效率影响，精度较低", "需要额外昂贵传感器", "无法用于任何机器人", "完全没有误差"], 0, "摩擦让电流和实际力矩之间的关系不准确。"]
+  en:
+    analogy: "When holding an egg you control your grip without thinking, using your sense of force. A torque sensor is the robot's force sense: it knows how hard it pushes and whether it hit something."
+    problem: "A purely position-controlled robot doesn't know how much force it applies: it may push too hard in assembly and won't stop when it touches a person. Torque sensors measure force at joints or the wrist, enabling force control, compliant manipulation and collision detection."
+    how:
+      - ["Joint torque sensing", "Measure output torque inside each joint."]
+      - ["Six-axis F/T sensing", "Mounted at the wrist, measuring force and torque along three axes each."]
+      - ["Signal processing", "Filtering, temperature compensation, removing gravity and inertia."]
+      - ["Use in control", "Force control, impedance control, collision detection, hand-guided teaching."]
+    rigor: "<p>Strain gauges are the common principle: force slightly deforms an elastic body and bonded gauges turn deformation into a signal. Six-axis F/T sensors sit between wrist and end effector for assembly, polishing and insertion; joint torque sensors in every joint let cobots detect collisions anywhere on the body and act compliantly.</p><p>Without dedicated sensors, torque can be estimated from motor current, but gearbox friction and efficiency reduce accuracy; QDD joints do better here. Challenges include temperature drift, overload protection and cost.</p>"
+    confuse:
+      - ["Torque sensors vs tactile sensors", "Torque sensors measure total force or torque at a point; tactile sensors measure distribution over the contact, in finer detail."]
+      - ["Sensor measurement vs current estimation", "Dedicated sensors measure directly and accurately; current estimation needs no extra hardware but friction lowers accuracy."]
+    pits:
+      - "Without temperature compensation, readings drift over time."
+      - "Not subtracting tool weight makes it look like there's always an external force."
+      - "Impacts damage sensors without overload protection."
+    quiz:
+      - ["Where does a six-axis F/T sensor usually go, and what does it measure?", ["At the wrist, force and torque along three axes each", "In the battery, voltage", "On the camera, brightness", "On the foot, temperature"], 0, "It gives complete force information for contact tasks."]
+      - ["The main drawback of estimating torque from motor current?", ["Gearbox friction and efficiency reduce accuracy", "Needs an expensive extra sensor", "Works on no robot", "No error at all"], 0, "Friction blurs the current-torque relationship."]
+
+edge-compute:
+  zh:
+    analogy: "机器人的“大脑”不能放在千里之外的机房里，否则每想一件事都要打个长途电话。端侧算力就是装在机器人身上的大脑，决定它能现场想多复杂的事、反应多快。"
+    problem: "机器人要实时处理多路相机、运行控制和 AI 模型，同时受限于体积、重量、功耗和散热。端侧计算平台决定了能跑多大的模型、多高的控制频率，以及电池能撑多久。"
+    how:
+      - ["CPU", "运行操作系统、控制逻辑和通信。"]
+      - ["GPU / AI 加速器", "运行视觉模型、VLA 等神经网络推理。"]
+      - ["接口", "连接相机、传感器、关节驱动器。"]
+      - ["功耗管理", "在性能和功耗、散热之间动态调节。"]
+    rigor: "<p>常见方案包括 NVIDIA Jetson 系列（如 Jetson Orin，以及面向人形机器人的新一代 Jetson Thor）、高通、国产 AI 芯片等，也有机器人采用“实时控制芯片 + AI 计算模块”的分层架构：底层 MCU 负责高频实时控制，上层 SoC 负责感知和模型推理。</p><p>选型要看的不只是标称算力（TOPS 或 TFLOPS），还要看显存容量和带宽（大模型常受限于带宽）、支持的数值精度（FP8、FP4 等低精度能显著提升推理速度）、功耗和散热条件，以及软件生态（推理引擎、驱动、机器人框架支持）。</p>"
+    confuse:
+      - ["端侧算力与云端算力", "端侧在机器人本地，低延迟、不依赖网络，但受功耗限制；云端算力大，但有延迟和断网风险。"]
+      - ["标称算力与实际性能", "标称算力是理论峰值；实际性能受显存带宽、模型结构和软件优化影响，常常低得多。"]
+    pits:
+      - "只比 TOPS 数字，忽略显存带宽，大模型实际跑不快。"
+      - "实验室里散热好，装进机器人封闭外壳后降频。"
+      - "高负载计算占掉大量电池，续航明显缩短。"
+    quiz:
+      - ["选择端侧计算平台时，除了标称算力还应重点看？", ["显存带宽、支持的精度、功耗散热和软件生态", "外壳颜色", "接口数量越少越好", "只看价格"], 0, "大模型推理常受带宽和精度支持限制。"]
+      - ["机器人常见的分层计算架构是？", ["底层实时控制芯片 + 上层 AI 计算模块", "全部放在云端", "只有一个单片机", "没有计算单元"], 0, "高频控制和 AI 推理分开，各司其职。"]
+  en:
+    analogy: "A robot's brain can't live in a distant data center, or every thought becomes a long-distance call. Edge compute is the brain on board, deciding how complex its on-the-spot thinking can be and how fast it reacts."
+    problem: "Robots must process multiple cameras and run control and AI models in real time within limits of size, weight, power and cooling. The onboard platform sets how large a model can run, at what control rate, and how long the battery lasts."
+    how:
+      - ["CPU", "Runs the OS, control logic and communication."]
+      - ["GPU / AI accelerator", "Runs inference for vision models and VLAs."]
+      - ["Interfaces", "Connects cameras, sensors and joint drivers."]
+      - ["Power management", "Balances performance against power and heat."]
+    rigor: "<p>Common options include NVIDIA's Jetson line (such as Jetson Orin and the newer humanoid-oriented Jetson Thor), Qualcomm and domestic AI chips. Many robots use a layered design: a low-level MCU for high-rate real-time control and a higher-level SoC for perception and model inference.</p><p>Look beyond headline compute (TOPS or TFLOPS) to memory capacity and bandwidth (large models are often bandwidth-bound), supported precisions (FP8, FP4 and other low precisions speed up inference markedly), power and cooling, and the software ecosystem (inference engines, drivers, robotics frameworks).</p>"
+    confuse:
+      - ["Edge vs cloud compute", "Edge runs locally with low latency and no network dependence but power limits; cloud has more compute but latency and outage risk."]
+      - ["Headline vs real performance", "Headline compute is a theoretical peak; real performance depends on memory bandwidth, model structure and software, often far lower."]
+    pits:
+      - "Comparing only TOPS while ignoring memory bandwidth; large models run slowly."
+      - "Good lab cooling, then throttling inside a sealed robot shell."
+      - "Heavy compute drains the battery and shortens runtime."
+    quiz:
+      - ["Besides headline compute, what should you weigh when choosing onboard compute?", ["Memory bandwidth, supported precision, power and cooling, software ecosystem", "Case color", "Fewer ports", "Price only"], 0, "Large-model inference is often limited by bandwidth and precision support."]
+      - ["A common layered compute design in robots is…", ["A real-time control chip below and an AI module above", "Everything in the cloud", "A single microcontroller", "No compute"], 0, "High-rate control and AI inference are split."]
+
+# ===================== 关键指标 =====================
+dof:
+  zh:
+    analogy: "一扇门只能绕门轴转，1 个自由度；你的手臂能抬、能转、能弯，好几个自由度。自由度就是一个东西能“独立地”朝几个方向动。"
+    problem: "自由度决定了机器人能做出多少种姿态和动作：自由度越多越灵活，能绕开障碍、做精细操作；但电机越多、成本越高、控制和学习也越难。看懂自由度，是判断机器人能力和复杂度的第一步。"
+    how:
+      - ["数关节", "一般每个独立驱动的旋转或平移关节算 1 个自由度。"]
+      - ["分部位", "腿、腰、手臂、手腕、手指、头部分别统计。"]
+      - ["区分主动与被动", "电机驱动的是主动自由度，联动或弹簧带动的是被动自由度。"]
+      - ["对照任务", "判断这些自由度是否够完成目标任务。"]
+    rigor: "<p>空间中刚体的位姿需要 6 个数（3 个位置 + 3 个姿态）描述，所以机械臂至少需要 6 个自由度才能让末端到达任意位姿；多于任务所需的自由度称为[[冗余|Redundancy]]，可用于避障、避开奇异或优化其他目标。</p><p>人形机器人的自由度通常在二三十个以上（不含灵巧手），加上两只灵巧手可达四五十个。厂商宣传的自由度有时把灵巧手、头部甚至被动关节都算进去，比较时要看具体统计口径。</p>"
+    confuse:
+      - ["自由度与关节数", "大多数情况下一个关节一个自由度，但球关节等可以有多个自由度；被动耦合的关节不一定算独立自由度。"]
+      - ["自由度与灵活性", "自由度多是灵活的基础，但灵活还取决于关节范围、速度、力矩和控制水平。"]
+    pits:
+      - "直接比较不同厂商的自由度数字，忽略统计口径不同。"
+      - "认为自由度越多越好，忽略了成本、重量和可靠性。"
+      - "把被动自由度当主动自由度，高估了控制能力。"
+    quiz:
+      - ["机械臂要让末端到达任意位置和姿态，至少需要几个自由度？", ["6 个", "1 个", "3 个", "20 个"], 0, "空间刚体位姿由 3 个位置和 3 个姿态决定。"]
+      - ["比较不同人形机器人的自由度时要注意？", ["统计口径是否一致（是否含手、头、被动关节）", "机器人的颜色", "宣传视频长度", "品牌知名度"], 0, "口径不同的数字不能直接比较。"]
+  en:
+    analogy: "A door only swings about its hinge: one degree of freedom. Your arm lifts, twists and bends: several. Degrees of freedom count how many independent ways something can move."
+    problem: "DoF determine how many postures and motions a robot can make: more means more flexibility to avoid obstacles and do fine work, but also more motors, cost and harder control and learning. Understanding DoF is the first step in judging a robot's capability and complexity."
+    how:
+      - ["Count joints", "Each independently driven rotary or linear joint usually counts as one DoF."]
+      - ["Group by body part", "Legs, waist, arms, wrists, fingers, head."]
+      - ["Separate active and passive", "Motor-driven joints are active; linked or spring-driven ones are passive."]
+      - ["Match to tasks", "Check whether the DoF suffice for the target tasks."]
+    rigor: "<p>A rigid body's pose needs six numbers (three position, three orientation), so an arm needs at least six DoF to reach any pose; extra DoF are redundancy, usable for obstacle avoidance, avoiding singularities or optimizing other goals.</p><p>Humanoids usually have twenty to thirty-plus DoF excluding hands, and forty to fifty with two dexterous hands. Marketing counts sometimes include hands, heads or even passive joints, so check the counting basis.</p>"
+    confuse:
+      - ["DoF vs joint count", "Usually one joint is one DoF, but ball joints can have several, and passively coupled joints may not count independently."]
+      - ["DoF vs dexterity", "More DoF is the basis of dexterity, which also depends on joint range, speed, torque and control."]
+    pits:
+      - "Comparing vendors' DoF numbers without checking how they count."
+      - "Assuming more is always better, ignoring cost, weight and reliability."
+      - "Counting passive DoF as active overstates controllability."
+    quiz:
+      - ["How many DoF does an arm need to reach any position and orientation?", ["6", "1", "3", "20"], 0, "A rigid pose is three positions plus three orientations."]
+      - ["When comparing humanoid DoF counts, watch for…", ["Whether they count the same way (hands, head, passive joints)", "Robot color", "Video length", "Brand fame"], 0, "Differently counted numbers aren't comparable."]
+
+payload:
+  zh:
+    analogy: "一个人能把 20 公斤的箱子抱在胸前，却很难把它平举在伸直的手臂末端。机器人的负载也一样，要看“在什么姿势、多远、多快”下搬得动。"
+    problem: "负载决定了机器人能搬什么、拿什么工具。但厂商标的“最大负载”往往是在最有利的条件下测得的，不了解测试条件就容易高估机器人能干的活。"
+    how:
+      - ["看额定负载", "在规定臂展和速度下能长期稳定搬运的重量。"]
+      - ["看负载曲线", "负载随臂展、手臂伸出距离增加而下降。"]
+      - ["算上工具", "夹爪、工具本身的重量要从负载中扣除。"]
+      - ["看持续能力", "短时能举起和长时间搬运是两回事。"]
+    rigor: "<p>负载能力受关节持续力矩限制：手臂伸出越远，同样重量在肩、肘关节产生的力矩越大（力矩 = 重量 × 力臂），所以负载随距离下降。动态搬运还要加上加速时的惯性力，速度越快允许的负载越小。</p><p>对人形机器人，还要区分手臂负载、双臂合抱负载和全身搬运能力（受腿部和平衡限制）。规格中的“最大负载”可能是峰值力矩下的短时值，长时间工作应参考持续值。</p>"
+    confuse:
+      - ["额定负载与最大负载", "额定负载是规定条件下可长期稳定工作的重量；最大负载可能只是短时或理想条件下的极限。"]
+      - ["负载与自重", "负载是能搬运的外部重量；自重是机器人本身的重量，负载自重比反映效率。"]
+    pits:
+      - "按最大负载设计任务，长时间运行过热或损坏。"
+      - "忘了扣除夹爪和工具的重量。"
+      - "只看静态负载，快速搬运时超载。"
+    quiz:
+      - ["为什么手臂伸得越远，能搬的重量越小？", ["同样重量产生的关节力矩更大", "空气阻力更大", "相机看不清", "电池电压下降"], 0, "力矩等于重量乘以力臂。"]
+      - ["评估机器人长期搬运能力应参考？", ["额定 / 持续负载及其测试条件", "宣传视频中的最大值", "机器人颜色", "屏幕尺寸"], 0, "长期工作要看持续能力。"]
+  en:
+    analogy: "A person can hug a 20 kg box to their chest but can hardly hold it at the end of an outstretched arm. Robot payload is the same: it depends on posture, reach and speed."
+    problem: "Payload decides what a robot can carry and which tools it can use. Vendors' maximum payload is often measured under the most favorable conditions; without knowing them it's easy to overestimate what the robot can do."
+    how:
+      - ["Check rated payload", "Weight it can carry reliably at a specified reach and speed."]
+      - ["Check the payload curve", "Payload falls as reach increases."]
+      - ["Count the tools", "Subtract gripper and tool weight."]
+      - ["Check endurance", "Lifting briefly differs from carrying for hours."]
+    rigor: "<p>Payload is limited by continuous joint torque: the farther the arm reaches, the larger the torque the same weight creates at shoulder and elbow (torque = weight × lever arm), so payload drops with reach. Dynamic handling adds inertial forces during acceleration, so faster motion allows less payload.</p><p>For humanoids, distinguish single-arm payload, two-arm carrying and whole-body carrying (limited by legs and balance). A spec's maximum payload may be a short peak-torque value; use continuous values for sustained work.</p>"
+    confuse:
+      - ["Rated vs maximum payload", "Rated payload is what it handles long-term under specified conditions; maximum may be a brief or ideal-condition limit."]
+      - ["Payload vs self-weight", "Payload is external weight carried; self-weight is the robot's own. Payload-to-weight ratio reflects efficiency."]
+    pits:
+      - "Designing tasks around maximum payload overheats or damages joints."
+      - "Forgetting to subtract gripper and tool weight."
+      - "Considering only static payload; fast handling overloads."
+    quiz:
+      - ["Why does reaching farther reduce payload?", ["The same weight creates more joint torque", "More air drag", "Cameras can't see", "Battery voltage drops"], 0, "Torque equals weight times lever arm."]
+      - ["To judge sustained carrying ability, look at…", ["Rated / continuous payload and its test conditions", "The maximum from a promo video", "Robot color", "Screen size"], 0, "Sustained work depends on continuous capability."]
+
+runtime:
+  zh:
+    analogy: "手机标称“续航一天”，但一直打游戏半天就没电了。机器人续航也一样：站着不动和搬重物、快走，耗电差别很大。"
+    problem: "续航直接影响机器人每天能干多少活、需要几台轮换、充电设施怎么配。人形和四足机器人电机多、计算量大，续航往往是商业化部署的主要瓶颈之一。"
+    how:
+      - ["看电池容量", "电池能量（瓦时）决定总能量。"]
+      - ["看实际功耗", "行走、搬运、计算的功耗加起来决定消耗速度。"]
+      - ["看工况", "不同任务的续航差别很大，要看具体测试场景。"]
+      - ["看补能方式", "充电时间、能否快充、能否换电、能否自主回充。"]
+    rigor: "<p>续航 ≈ 电池能量 ÷ 平均功耗。腿式机器人即使站立也需要电机持续出力保持姿态，空载功耗较高；搬运、上楼、快速行走会显著增加功耗；端侧 AI 计算也是不可忽视的部分。人形机器人续航目前多在数小时量级，具体取决于工况。</p><p>商业部署更关心[[有效作业时间|Effective Working Time]]：考虑充电或换电的停机后，每天实际能工作多久。可快换电池和自主回充能大幅提升利用率。电池老化、低温也会降低实际续航。</p>"
+    confuse:
+      - ["续航与有效作业时间", "续航是一次充满能跑多久；有效作业时间还要扣除充电、换电、故障停机。"]
+      - ["电池容量与续航", "容量大不一定续航长，还取决于功耗；更重的电池也会增加功耗。"]
+    pits:
+      - "按待机或空载续航规划实际工作。"
+      - "忽略低温和电池老化对续航的影响。"
+      - "只加大电池，结果机器人更重、功耗更大，收益有限。"
+    quiz:
+      - ["续航大致等于？", ["电池能量除以平均功耗", "电机数量乘以速度", "相机分辨率", "自由度数量"], 0, "能量和功耗决定能跑多久。"]
+      - ["商业部署更关心哪个指标？", ["扣除充电等停机后的有效作业时间", "最高速度", "外观设计", "单次演示时长"], 0, "实际产出取决于每天能工作多久。"]
+  en:
+    analogy: "A phone rated for a full day dies in half a day of gaming. Robot runtime is similar: standing still versus carrying loads or walking fast uses very different power."
+    problem: "Runtime decides how much work a robot does per day, how many units rotate and what charging infrastructure is needed. Humanoids and quadrupeds have many motors and heavy compute, so runtime is often a main commercial bottleneck."
+    how:
+      - ["Battery capacity", "Battery energy (watt-hours) sets the total."]
+      - ["Actual consumption", "Walking, carrying and computing together set the drain rate."]
+      - ["Operating conditions", "Runtime varies greatly by task; check the test scenario."]
+      - ["Recharging", "Charge time, fast charging, battery swapping, autonomous docking."]
+    rigor: "<p>Runtime ≈ battery energy ÷ average power. Legged robots draw power even standing, to hold posture; carrying, stairs and fast walking add much more; onboard AI compute matters too. Humanoid runtime is currently on the order of hours, depending on workload.</p><p>Deployments care about effective working time: actual daily work after charging or swapping downtime. Hot-swappable batteries and autonomous docking raise utilization substantially. Aging batteries and cold temperatures reduce real runtime.</p>"
+    confuse:
+      - ["Runtime vs effective working time", "Runtime is how long one charge lasts; effective time also subtracts charging, swapping and fault downtime."]
+      - ["Battery capacity vs runtime", "More capacity doesn't guarantee longer runtime; heavier batteries also raise consumption."]
+    pits:
+      - "Planning work from standby or unloaded runtime."
+      - "Ignoring cold and battery aging."
+      - "Just adding battery makes the robot heavier and hungrier, with limited gains."
+    quiz:
+      - ["Runtime roughly equals…", ["Battery energy divided by average power", "Motor count times speed", "Camera resolution", "DoF count"], 0, "Energy and consumption determine duration."]
+      - ["Which metric matters more for deployment?", ["Effective working time after charging and other downtime", "Top speed", "Looks", "Single demo length"], 0, "Output depends on how long it works each day."]
+
+mtbf:
+  zh:
+    analogy: "一辆车平均开多久会坏一次？如果每天都要进修理厂，再快再漂亮也没法用。机器人也一样，“多久坏一次”往往比“能做多酷的动作”更决定它能不能真正上岗。"
+    problem: "演示能证明机器人“能做到”，但商业部署要求它“长期稳定地做到”。平均无故障时间衡量可靠性，直接影响维护成本、停机损失和客户是否愿意买单。"
+    how:
+      - ["定义故障", "明确什么算故障：硬件损坏、需要人工干预、任务中断等。"]
+      - ["长时间运行", "在真实或接近真实的工况下持续运行并记录故障。"]
+      - ["计算", "总运行时间除以故障次数。"]
+      - ["分析改进", "统计故障类型，找出易损件和薄弱环节。"]
+    rigor: "<p>MTBF = 总运行时间 ÷ 故障次数，常用于可修复系统。与之相关的还有[[平均修复时间|MTTR]]（修好需要多久）和[[可用率|Availability]] ≈ MTBF ÷ (MTBF + MTTR)。成熟的工业机械臂常宣称数万小时级的 MTBF；新兴的人形和移动操作机器人还在积累可靠性数据。</p><p>对 AI 驱动的机器人，“故障”不只是硬件损坏，也包括策略失败需要人工接管。因此业界也常用[[每小时干预次数|Interventions per Hour]]、连续无干预运行时长等指标，衡量软硬件整体的可靠性。</p>"
+    confuse:
+      - ["MTBF 与寿命", "MTBF 是平均多久出一次故障（可修复）；寿命是部件或整机能用多少年。"]
+      - ["硬件故障与策略失败", "硬件故障是零件坏了；策略失败是 AI 做错了需要人帮忙，两者都会影响实际可用性。"]
+    pits:
+      - "只在实验室短时间测试，就推算长期可靠性。"
+      - "故障定义太宽松，MTBF 数字好看但不反映实际。"
+      - "忽略维修时间，可用率被高估。"
+    quiz:
+      - ["MTBF 的计算方式是？", ["总运行时间除以故障次数", "故障次数乘以价格", "电机数量除以自由度", "最高速度乘以负载"], 0, "它衡量平均多久出现一次故障。"]
+      - ["对 AI 驱动的机器人，除了硬件故障还应关注？", ["策略失败导致的人工干预次数", "外壳颜色", "宣传片数量", "包装尺寸"], 0, "软件层面的失败同样影响能否持续工作。"]
+  en:
+    analogy: "How long does a car run between breakdowns? If it's in the shop every day, speed and looks don't matter. For robots too, how often they break often matters more than how cool their moves are."
+    problem: "Demos prove a robot can do something; deployment requires doing it reliably for a long time. Mean time between failures measures reliability and directly affects maintenance cost, downtime losses and whether customers buy."
+    how:
+      - ["Define failure", "Hardware damage, needing human intervention, task interruption, etc."]
+      - ["Run long", "Operate continuously under real or realistic conditions and log failures."]
+      - ["Compute", "Total operating time divided by number of failures."]
+      - ["Analyze and improve", "Classify failures to find weak parts."]
+    rigor: "<p>MTBF = total operating time ÷ number of failures, used for repairable systems. Related are MTTR (mean time to repair) and availability ≈ MTBF ÷ (MTBF + MTTR). Mature industrial arms often claim MTBF in the tens of thousands of hours; emerging humanoids and mobile manipulators are still accumulating reliability data.</p><p>For AI-driven robots, failures include not only hardware damage but policy failures requiring human takeover, so the industry also tracks interventions per hour and continuous intervention-free runtime to measure combined hardware-software reliability.</p>"
+    confuse:
+      - ["MTBF vs lifetime", "MTBF is average time between (repairable) failures; lifetime is how many years a part or robot lasts."]
+      - ["Hardware failure vs policy failure", "Hardware failure means a broken part; policy failure means the AI erred and needs help. Both reduce availability."]
+    pits:
+      - "Extrapolating long-term reliability from short lab tests."
+      - "Loose failure definitions make MTBF look good without reflecting reality."
+      - "Ignoring repair time overstates availability."
+    quiz:
+      - ["How is MTBF computed?", ["Total operating time divided by number of failures", "Failures times price", "Motors divided by DoF", "Top speed times payload"], 0, "It measures average time between failures."]
+      - ["Besides hardware failures, what matters for AI-driven robots?", ["Human interventions caused by policy failures", "Case color", "Number of promo videos", "Box size"], 0, "Software failures also affect sustained operation."]
