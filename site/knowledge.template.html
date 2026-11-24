@@ -207,7 +207,15 @@ ul.pits li{margin-bottom:6px}
 @media (max-width: 560px){
   .top{padding:0 12px;gap:8px}
   .brand small{display:none}
-  main{padding:22px 16px 64px}
+  .top{padding:0 max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px))}
+  .topnav{margin-left:0}
+  .topnav a,.seg button{white-space:nowrap}
+  /* 手机：顶栏只留“切到另一种语言”的一个按钮 */
+  .seg button[aria-pressed="true"]{display:none}
+  .seg button{padding:0 10px;min-height:36px}
+  .iconbtn{height:36px;min-width:36px}
+  .chip{min-height:32px}
+  main{padding:22px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px))}
   .lead{font-size:18px}
   h2{margin-top:40px}
 }

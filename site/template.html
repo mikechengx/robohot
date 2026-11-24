@@ -168,6 +168,24 @@ ol.hot a:hover{text-decoration:underline}
   .card h3{font-size:17px}
   .card.has-img{grid-template-columns:minmax(0,1fr) 96px;column-gap:12px}
   .thumb{width:96px;aspect-ratio:1;margin-top:30px}
+  /* 手机：顶栏只留“切到另一种语言”的一个按钮，避免挤出屏幕 */
+  .top{padding:0 max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px))}
+  .brand{font-size:15px}
+  .topnav{margin-left:0}
+  .seg button[aria-pressed="true"]{display:none}
+  .seg button{padding:0 10px;min-height:36px}
+  .iconbtn{height:36px;min-width:36px}
+  /* 手机：类别卡片收成一行可横滑的小卡，新闻在第一屏就能看到 */
+  .lenses{display:flex;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .lenses::-webkit-scrollbar{display:none}
+  .lens{flex:0 0 auto;min-width:108px;padding:12px 14px;scroll-snap-align:start}
+  .lens:last-child{grid-column:auto}
+  .lens-text{display:none}
+  .lens-name{font-size:15px}
+  .lens .en-inline{display:none}
+  .tab{min-height:36px;padding:4px 14px}
+  .search{font-size:16px;min-height:40px}
+  .more{min-height:32px}
   .score{margin-left:0}
 }
 </style>

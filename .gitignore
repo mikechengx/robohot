@@ -10,3 +10,4 @@ data/items.json
 data/highlights.json
 .pytest_cache/
 site/knowledge.html
+.claude/launch.json
