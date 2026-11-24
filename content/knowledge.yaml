@@ -21,36 +21,36 @@ modules:
     en: Kinematics & Dynamics
     concepts:
     - {id: pose, zh: 位姿, en: Pose, aka: [6DoF pose, SE(3)], one: 物体或机械臂末端在空间里的位置加朝向，通常用 6 个数（3 个位置 + 3 个旋转）描述。, one_en: "Where something is and which way it faces: 3 numbers for position plus 3 for rotation.", rel: [forward-kinematics, pose-estimation]}
-    - {id: forward-kinematics, zh: 正运动学, en: Forward Kinematics, abbr: FK, one: 已知每个关节转了多少，算出机械臂末端到了哪里。, one_en: Given the joint angles, compute where the end of the arm ends up., rel: [inverse-kinematics, pose]}
+    - {id: forward-kinematics, zh: 正运动学, en: Forward Kinematics, abbr: FK, one: 已知每个关节转了多少，算出机械臂末端到了哪里。, one_en: "Given the joint angles, compute where the end of the arm ends up.", rel: [inverse-kinematics, pose]}
     - {id: inverse-kinematics, zh: 逆运动学, en: Inverse Kinematics, abbr: IK, one: 反过来：想让末端到某个位姿，求每个关节该转多少；可能无解或有多解。, one_en: "The reverse: given a target pose for the end, find joint angles; there may be none or many solutions.", rel: [forward-kinematics, jacobian, motion-planning]}
-    - {id: jacobian, zh: 雅可比矩阵, en: Jacobian, one: 描述“关节速度怎样变成末端速度”的矩阵，是速度控制、力控和奇异位形分析的基础。, one_en: The matrix mapping joint velocities to end-effector velocity; the basis of velocity control, force control and singularity analysis., rel: [inverse-kinematics, impedance-control]}
-    - {id: rigid-body-dynamics, zh: 刚体动力学, en: Rigid-Body Dynamics, one: 研究力和力矩如何让刚体加速转动；控制器和仿真器都靠它算“用多大力会怎么动”。, one_en: How forces and torques accelerate rigid bodies; controllers and simulators use it to predict motion from force., rel: [mpc, sim-engine, whole-body-control]}
+    - {id: jacobian, zh: 雅可比矩阵, en: Jacobian, one: 描述“关节速度怎样变成末端速度”的矩阵，是速度控制、力控和奇异位形分析的基础。, one_en: "The matrix mapping joint velocities to end-effector velocity; the basis of velocity control, force control and singularity analysis.", rel: [inverse-kinematics, impedance-control]}
+    - {id: rigid-body-dynamics, zh: 刚体动力学, en: Rigid-Body Dynamics, one: 研究力和力矩如何让刚体加速转动；控制器和仿真器都靠它算“用多大力会怎么动”。, one_en: "How forces and torques accelerate rigid bodies; controllers and simulators use it to predict motion from force.", rel: [mpc, sim-engine, whole-body-control]}
   - id: m1-ctrl
     zh: 控制
     en: Control
     concepts:
-    - {id: pid, zh: PID 控制, en: PID Control, abbr: PID, one: 按误差的当前值、累计值和变化趋势三项加权来调整输出，最常用的底层控制器。, one_en: Adjusts output from the current error, its accumulation and its trend; the most common low-level controller., rel: [impedance-control, control-frequency]}
-    - {id: impedance-control, zh: 阻抗 / 导纳控制, en: Impedance / Admittance Control, one: 让机器人像弹簧一样“有柔性”地接触环境，而不是硬顶，适合装配、人机协作。, one_en: Makes the robot behave like a spring when it touches things instead of pushing rigidly; key for assembly and working near people., rel: [pid, torque-sensor, jacobian]}
-    - {id: mpc, zh: 模型预测控制, en: Model Predictive Control, abbr: MPC, one: 每一步都用模型预测未来一小段，求出最优动作，只执行第一步，然后重算。, one_en: At every step, predict a short future with a model, optimize actions, execute the first one, and re-plan., rel: [rigid-body-dynamics, whole-body-control, trajectory-optimization]}
-    - {id: whole-body-control, zh: 全身控制, en: Whole-Body Control, abbr: WBC, aka: [WBC], one: 同时协调人形或四足的所有关节，在保持平衡的前提下完成手上的任务。, one_en: Coordinates every joint of a humanoid or quadruped at once, keeping balance while the hands do the task., rel: [mpc, humanoid, rl-locomotion]}
+    - {id: pid, zh: PID 控制, en: PID Control, abbr: PID, one: 按误差的当前值、累计值和变化趋势三项加权来调整输出，最常用的底层控制器。, one_en: "Adjusts output from the current error, its accumulation and its trend; the most common low-level controller.", rel: [impedance-control, control-frequency]}
+    - {id: impedance-control, zh: 阻抗 / 导纳控制, en: Impedance / Admittance Control, one: 让机器人像弹簧一样“有柔性”地接触环境，而不是硬顶，适合装配、人机协作。, one_en: "Makes the robot behave like a spring when it touches things instead of pushing rigidly; key for assembly and working near people.", rel: [pid, torque-sensor, jacobian]}
+    - {id: mpc, zh: 模型预测控制, en: Model Predictive Control, abbr: MPC, one: 每一步都用模型预测未来一小段，求出最优动作，只执行第一步，然后重算。, one_en: "At every step, predict a short future with a model, optimize actions, execute the first one, and re-plan.", rel: [rigid-body-dynamics, whole-body-control, trajectory-optimization]}
+    - {id: whole-body-control, zh: 全身控制, en: Whole-Body Control, abbr: WBC, aka: [WBC], one: 同时协调人形或四足的所有关节，在保持平衡的前提下完成手上的任务。, one_en: "Coordinates every joint of a humanoid or quadruped at once, keeping balance while the hands do the task.", rel: [mpc, humanoid, rl-locomotion]}
   - id: m1-perc
     zh: 感知
     en: Perception
     concepts:
-    - {id: camera-calibration, zh: 相机标定, en: Camera Calibration, one: 求出相机的焦距、畸变以及它相对机器人的位置，让像素能对应到真实坐标。, one_en: Finding a camera's focal length, distortion and position relative to the robot so pixels map to real coordinates., rel: [depth-estimation, pose-estimation]}
-    - {id: depth-estimation, zh: 深度估计, en: Depth Estimation, one: 估计画面里每个点离相机多远，可用双目、结构光、激光雷达或单目神经网络。, one_en: Estimating how far each pixel is from the camera, using stereo, structured light, LiDAR or a monocular network., rel: [point-cloud, camera-calibration]}
-    - {id: point-cloud, zh: 点云, en: Point Cloud, one: 用一大堆三维点表示物体表面，是抓取规划和建图常用的输入。, one_en: A set of 3D points sampling object surfaces; a common input for grasp planning and mapping., rel: [depth-estimation, pose-estimation]}
-    - {id: pose-estimation, zh: 6D 位姿估计, en: 6D Pose Estimation, aka: [FoundationPose], one: 从图像中算出物体的 3D 位置和朝向，好让机器人知道从哪儿抓。, one_en: Recovering an object's 3D position and orientation from images so the robot knows where to grasp., rel: [pose, point-cloud]}
-    - {id: tactile-sensing, zh: 触觉感知, en: Tactile Sensing, aka: [GelSight, DIGIT], one: 用指尖传感器感受压力、滑动和纹理，弥补视觉在接触瞬间看不清的问题。, one_en: Fingertip sensors that feel pressure, slip and texture, filling in what vision misses at the moment of contact., rel: [dexterous-hand, tactile-sim]}
+    - {id: camera-calibration, zh: 相机标定, en: Camera Calibration, one: 求出相机的焦距、畸变以及它相对机器人的位置，让像素能对应到真实坐标。, one_en: "Finding a camera's focal length, distortion and position relative to the robot so pixels map to real coordinates.", rel: [depth-estimation, pose-estimation]}
+    - {id: depth-estimation, zh: 深度估计, en: Depth Estimation, one: 估计画面里每个点离相机多远，可用双目、结构光、激光雷达或单目神经网络。, one_en: "Estimating how far each pixel is from the camera, using stereo, structured light, LiDAR or a monocular network.", rel: [point-cloud, camera-calibration]}
+    - {id: point-cloud, zh: 点云, en: Point Cloud, one: 用一大堆三维点表示物体表面，是抓取规划和建图常用的输入。, one_en: "A set of 3D points sampling object surfaces; a common input for grasp planning and mapping.", rel: [depth-estimation, pose-estimation]}
+    - {id: pose-estimation, zh: 6D 位姿估计, en: 6D Pose Estimation, aka: [FoundationPose], one: 从图像中算出物体的 3D 位置和朝向，好让机器人知道从哪儿抓。, one_en: "Recovering an object's 3D position and orientation from images so the robot knows where to grasp.", rel: [pose, point-cloud]}
+    - {id: tactile-sensing, zh: 触觉感知, en: Tactile Sensing, aka: [GelSight, DIGIT], one: 用指尖传感器感受压力、滑动和纹理，弥补视觉在接触瞬间看不清的问题。, one_en: "Fingertip sensors that feel pressure, slip and texture, filling in what vision misses at the moment of contact.", rel: [dexterous-hand, tactile-sim]}
   - id: m1-plan
     zh: 规划
     en: Planning
     concepts:
-    - {id: motion-planning, zh: 运动规划, en: Motion Planning, aka: [MoveIt], one: 在不碰撞的前提下，找一条从起点姿态到目标姿态的关节路径。, one_en: Finding a collision-free path of joint configurations from a start to a goal., rel: [rrt, trajectory-optimization, inverse-kinematics]}
-    - {id: rrt, zh: 快速扩展随机树, en: Rapidly-exploring Random Tree, abbr: RRT, one: 在空间里随机撒点、不断长出一棵树去探索，直到连上目标，是最经典的采样式规划算法。, one_en: Grows a tree by random sampling until it reaches the goal; the classic sampling-based planner., rel: [motion-planning]}
-    - {id: trajectory-optimization, zh: 轨迹优化, en: Trajectory Optimization, one: 把整条轨迹当成优化变量，在平滑、省力、避障等目标之间求最优。, one_en: Treats the whole trajectory as variables and optimizes for smoothness, effort and obstacle avoidance., rel: [motion-planning, mpc]}
-    - {id: tamp, zh: 任务与运动规划, en: Task and Motion Planning, abbr: TAMP, one: 同时决定“先做什么后做什么”和“每一步手怎么动”，用于多步骤操作。, one_en: Jointly decides the order of steps and how the arm moves in each, for multi-step manipulation., rel: [motion-planning, llm-planning]}
-    - {id: llm-planning, zh: 大模型任务规划, en: LLM Task Planning, aka: [SayCan, Code as Policies], one: 用大语言模型把“收拾桌子”这类指令拆成机器人能执行的一串步骤。, one_en: Using a large language model to break an instruction like “tidy the table” into executable robot steps., rel: [tamp, dual-system]}
+    - {id: motion-planning, zh: 运动规划, en: Motion Planning, aka: [MoveIt], one: 在不碰撞的前提下，找一条从起点姿态到目标姿态的关节路径。, one_en: "Finding a collision-free path of joint configurations from a start to a goal.", rel: [rrt, trajectory-optimization, inverse-kinematics]}
+    - {id: rrt, zh: 快速扩展随机树, en: Rapidly-exploring Random Tree, abbr: RRT, one: 在空间里随机撒点、不断长出一棵树去探索，直到连上目标，是最经典的采样式规划算法。, one_en: "Grows a tree by random sampling until it reaches the goal; the classic sampling-based planner.", rel: [motion-planning]}
+    - {id: trajectory-optimization, zh: 轨迹优化, en: Trajectory Optimization, one: 把整条轨迹当成优化变量，在平滑、省力、避障等目标之间求最优。, one_en: "Treats the whole trajectory as variables and optimizes for smoothness, effort and obstacle avoidance.", rel: [motion-planning, mpc]}
+    - {id: tamp, zh: 任务与运动规划, en: Task and Motion Planning, abbr: TAMP, one: 同时决定“先做什么后做什么”和“每一步手怎么动”，用于多步骤操作。, one_en: "Jointly decides the order of steps and how the arm moves in each, for multi-step manipulation.", rel: [motion-planning, llm-planning]}
+    - {id: llm-planning, zh: 大模型任务规划, en: LLM Task Planning, aka: [SayCan, Code as Policies], one: 用大语言模型把“收拾桌子”这类指令拆成机器人能执行的一串步骤。, one_en: "Using a large language model to break an instruction like “tidy the table” into executable robot steps.", rel: [tamp, dual-system]}
 
 - id: m2
   zh: 学习方法
@@ -62,41 +62,41 @@ modules:
     zh: 强化学习
     en: Reinforcement Learning
     concepts:
-    - {id: reinforcement-learning, zh: 强化学习, en: Reinforcement Learning, abbr: RL, one: 机器人反复尝试，做得好给奖励、做不好扣分，逐渐学会能拿高分的策略。, one_en: The robot tries repeatedly, gets rewarded for good outcomes, and gradually learns a high-scoring policy., rel: [policy, reward-function, ppo, parallel-training]}
-    - {id: policy, zh: 策略, en: Policy, one: 从“看到什么”到“做什么”的映射，也就是机器人的“大脑”本身。, one_en: The mapping from what the robot observes to what it does; the robot's brain itself., rel: [reinforcement-learning, behavior-cloning, vla]}
-    - {id: reward-function, zh: 奖励函数, en: Reward Function, aka: [reward shaping, Eureka], one: 告诉强化学习什么算“做得好”的打分规则；写得不好，机器人会钻空子。, one_en: The scoring rule that defines success for RL; poorly written rewards get exploited., rel: [reinforcement-learning, curriculum-learning]}
-    - {id: ppo, zh: 近端策略优化, en: Proximal Policy Optimization, abbr: PPO, one: 每次只让策略小步更新、防止学崩的强化学习算法，仿真里训练行走最常用。, one_en: An RL algorithm that keeps each policy update small to stay stable; the workhorse for training locomotion in sim., rel: [reinforcement-learning, sac, parallel-training]}
-    - {id: sac, zh: 软演员-评论家, en: Soft Actor-Critic, abbr: SAC, one: 鼓励“多探索”的离策略强化学习算法，样本利用率高，常用于真机学习。, one_en: An off-policy RL algorithm that rewards exploration and reuses data efficiently; common for real-robot learning., rel: [ppo, rl-finetune]}
+    - {id: reinforcement-learning, zh: 强化学习, en: Reinforcement Learning, abbr: RL, one: 机器人反复尝试，做得好给奖励、做不好扣分，逐渐学会能拿高分的策略。, one_en: "The robot tries repeatedly, gets rewarded for good outcomes, and gradually learns a high-scoring policy.", rel: [policy, reward-function, ppo, parallel-training]}
+    - {id: policy, zh: 策略, en: Policy, one: 从“看到什么”到“做什么”的映射，也就是机器人的“大脑”本身。, one_en: "The mapping from what the robot observes to what it does; the robot's brain itself.", rel: [reinforcement-learning, behavior-cloning, vla]}
+    - {id: reward-function, zh: 奖励函数, en: Reward Function, aka: [reward shaping, Eureka], one: 告诉强化学习什么算“做得好”的打分规则；写得不好，机器人会钻空子。, one_en: "The scoring rule that defines success for RL; poorly written rewards get exploited.", rel: [reinforcement-learning, curriculum-learning]}
+    - {id: ppo, zh: 近端策略优化, en: Proximal Policy Optimization, abbr: PPO, one: 每次只让策略小步更新、防止学崩的强化学习算法，仿真里训练行走最常用。, one_en: "An RL algorithm that keeps each policy update small to stay stable; the workhorse for training locomotion in sim.", rel: [reinforcement-learning, sac, parallel-training]}
+    - {id: sac, zh: 软演员-评论家, en: Soft Actor-Critic, abbr: SAC, one: 鼓励“多探索”的离策略强化学习算法，样本利用率高，常用于真机学习。, one_en: "An off-policy RL algorithm that rewards exploration and reuses data efficiently; common for real-robot learning.", rel: [ppo, rl-finetune]}
     - {id: curriculum-learning, zh: 课程学习, en: Curriculum Learning, one: 先学简单的、再学难的，比如先在平地走，再上楼梯。, one_en: "Learning easy tasks before hard ones: flat ground first, stairs later.", rel: [reinforcement-learning, domain-randomization]}
-    - {id: parallel-training, zh: 大规模并行训练, en: Massively Parallel Training, aka: [Isaac Gym], one: 在 GPU 上同时跑成千上万个仿真环境，几小时就攒够真机几年的经验。, one_en: Running thousands of simulated environments on GPUs so hours of training equal years of experience., rel: [vectorized-env, isaac-lab, ppo]}
-    - {id: rl-locomotion, zh: 强化学习运动控制, en: RL Locomotion, aka: [parkour, legged locomotion], one: 用仿真强化学习训练四足和人形走、跑、跳，再迁移到真机，是当前最成熟的 Sim2Real 应用。, one_en: Training quadrupeds and humanoids to walk, run and jump with RL in sim, then transferring to hardware; today's most mature sim-to-real use., rel: [ppo, domain-randomization, whole-body-control]}
-    - {id: rl-finetune, zh: 在线强化学习微调, en: Online RL Fine-tuning, aka: [RL fine-tuning, π*0.6, RECAP], one: 在模仿学习得到的策略上，让机器人在真实练习中继续提升成功率和速度。, one_en: Improving an imitation-learned policy through real practice to raise success rate and speed., rel: [sac, vla, failure-recovery]}
+    - {id: parallel-training, zh: 大规模并行训练, en: Massively Parallel Training, aka: [Isaac Gym], one: 在 GPU 上同时跑成千上万个仿真环境，几小时就攒够真机几年的经验。, one_en: "Running thousands of simulated environments on GPUs so hours of training equal years of experience.", rel: [vectorized-env, isaac-lab, ppo]}
+    - {id: rl-locomotion, zh: 强化学习运动控制, en: RL Locomotion, aka: [parkour, legged locomotion], one: 用仿真强化学习训练四足和人形走、跑、跳，再迁移到真机，是当前最成熟的 Sim2Real 应用。, one_en: "Training quadrupeds and humanoids to walk, run and jump with RL in sim, then transferring to hardware; today's most mature sim-to-real use.", rel: [ppo, domain-randomization, whole-body-control]}
+    - {id: rl-finetune, zh: 在线强化学习微调, en: Online RL Fine-tuning, aka: [RL fine-tuning, π*0.6, RECAP], one: 在模仿学习得到的策略上，让机器人在真实练习中继续提升成功率和速度。, one_en: "Improving an imitation-learned policy through real practice to raise success rate and speed.", rel: [sac, vla, failure-recovery]}
   - id: m2-il
     zh: 模仿学习
     en: Imitation Learning
     concepts:
-    - {id: imitation-learning, zh: 模仿学习, en: Imitation Learning, abbr: IL, one: 照着人的示教学：给机器人看很多次“人怎么做”，它学会自己做。, one_en: Learning by example from many human demonstrations of the task., rel: [behavior-cloning, demonstrations, vla]}
+    - {id: imitation-learning, zh: 模仿学习, en: Imitation Learning, abbr: IL, one: 照着人的示教学：给机器人看很多次“人怎么做”，它学会自己做。, one_en: "Learning by example from many human demonstrations of the task.", rel: [behavior-cloning, demonstrations, vla]}
     - {id: behavior-cloning, zh: 行为克隆, en: Behavior Cloning, abbr: BC, one: 最直接的模仿学习：把“观测→示教动作”当监督学习来训练。, one_en: "The simplest imitation learning: treat observation-to-demonstrated-action as supervised learning.", rel: [imitation-learning, act]}
-    - {id: act, zh: 动作分块, en: Action Chunking with Transformers, abbr: ACT, aka: [ALOHA], one: 一次预测接下来一整段动作，减少抖动和误差累积，随 ALOHA 双臂系统流行开来。, one_en: Predicts a whole chunk of future actions at once to reduce jitter and compounding error; popularized with ALOHA., rel: [behavior-cloning, action-representation, leader-follower]}
-    - {id: diffusion-policy, zh: 扩散策略, en: Diffusion Policy, one: 用扩散模型从噪声逐步“去噪”出动作，能表达同一任务的多种做法。, one_en: Generates actions by iteratively denoising from noise, capturing multiple valid ways to do a task., rel: [flow-matching, action-expert]}
-    - {id: flow-matching, zh: 流匹配, en: Flow Matching, one: 学习把噪声平滑“流动”成数据，比扩散采样步数少，π0 等 VLA 的动作专家用它。, one_en: Learns to flow noise smoothly into data with fewer steps than diffusion; used by action experts like π0's., rel: [diffusion-policy, action-expert]}
-    - {id: demonstrations, zh: 示教数据, en: Demonstrations, one: 人类操控机器人完成任务时记录的图像、状态和动作，是模仿学习的原料。, one_en: Recorded images, states and actions from humans doing the task through the robot; the raw material of imitation learning., rel: [teleop, imitation-learning, data-curation]}
+    - {id: act, zh: 动作分块, en: Action Chunking with Transformers, abbr: ACT, aka: [ALOHA], one: 一次预测接下来一整段动作，减少抖动和误差累积，随 ALOHA 双臂系统流行开来。, one_en: "Predicts a whole chunk of future actions at once to reduce jitter and compounding error; popularized with ALOHA.", rel: [behavior-cloning, action-representation, leader-follower]}
+    - {id: diffusion-policy, zh: 扩散策略, en: Diffusion Policy, one: 用扩散模型从噪声逐步“去噪”出动作，能表达同一任务的多种做法。, one_en: "Generates actions by iteratively denoising from noise, capturing multiple valid ways to do a task.", rel: [flow-matching, action-expert]}
+    - {id: flow-matching, zh: 流匹配, en: Flow Matching, one: 学习把噪声平滑“流动”成数据，比扩散采样步数少，π0 等 VLA 的动作专家用它。, one_en: "Learns to flow noise smoothly into data with fewer steps than diffusion; used by action experts like π0's.", rel: [diffusion-policy, action-expert]}
+    - {id: demonstrations, zh: 示教数据, en: Demonstrations, one: 人类操控机器人完成任务时记录的图像、状态和动作，是模仿学习的原料。, one_en: "Recorded images, states and actions from humans doing the task through the robot; the raw material of imitation learning.", rel: [teleop, imitation-learning, data-curation]}
   - id: m2-video
     zh: 从人类视频学习
     en: Learning from Human Video
     concepts:
-    - {id: human-video, zh: 第一视角视频, en: Egocentric Video, aka: [Ego4D, EgoDex], one: 从人的视角拍下的操作视频，量大便宜，正成为机器人学习的重要数据。, one_en: First-person video of people doing tasks; cheap and plentiful, and increasingly important robot training data., rel: [motion-retargeting, latent-actions, wam]}
-    - {id: motion-retargeting, zh: 动作重定向, en: Motion Retargeting, one: 把人的动作映射到身材、关节都不同的机器人上。, one_en: Mapping human motion onto a robot with different proportions and joints., rel: [human-video, humanoid, motion-capture]}
-    - {id: latent-actions, zh: 隐式动作, en: Latent Actions, aka: [LAPA, Genie], one: 从没有动作标签的视频里，自动学出“前后两帧之间发生了什么动作”的抽象表示。, one_en: Learning an abstract action representation of what changed between frames, from video without action labels., rel: [human-video, action-free-pretraining]}
-    - {id: action-free-pretraining, zh: 无动作标签预训练, en: Action-free Pretraining, one: 先在海量无动作视频上学“世界怎么变”，再用少量机器人数据学“怎么动手”。, one_en: Pretrain on huge action-free video to learn how the world changes, then use a little robot data to learn control., rel: [latent-actions, world-model]}
+    - {id: human-video, zh: 第一视角视频, en: Egocentric Video, aka: [Ego4D, EgoDex], one: 从人的视角拍下的操作视频，量大便宜，正成为机器人学习的重要数据。, one_en: "First-person video of people doing tasks; cheap and plentiful, and increasingly important robot training data.", rel: [motion-retargeting, latent-actions, wam]}
+    - {id: motion-retargeting, zh: 动作重定向, en: Motion Retargeting, one: 把人的动作映射到身材、关节都不同的机器人上。, one_en: "Mapping human motion onto a robot with different proportions and joints.", rel: [human-video, humanoid, motion-capture]}
+    - {id: latent-actions, zh: 隐式动作, en: Latent Actions, aka: [LAPA, Genie], one: 从没有动作标签的视频里，自动学出“前后两帧之间发生了什么动作”的抽象表示。, one_en: "Learning an abstract action representation of what changed between frames, from video without action labels.", rel: [human-video, action-free-pretraining]}
+    - {id: action-free-pretraining, zh: 无动作标签预训练, en: Action-free Pretraining, one: 先在海量无动作视频上学“世界怎么变”，再用少量机器人数据学“怎么动手”。, one_en: "Pretrain on huge action-free video to learn how the world changes, then use a little robot data to learn control.", rel: [latent-actions, world-model]}
   - id: m2-tta
     zh: 测试时适应
     en: Test-Time Adaptation
     concepts:
-    - {id: in-context-learning, zh: 上下文学习, en: In-Context Learning, one: 不更新参数，只在输入里给几个示例，模型就照着做新任务。, one_en: Doing a new task from a few examples placed in the input, without updating weights., rel: [embodied-memory]}
-    - {id: embodied-memory, zh: 具身记忆, en: Embodied Memory, one: 让机器人记住刚才看到、做过的事，长任务里不会“走一步忘一步”。, one_en: Letting the robot remember what it saw and did so it doesn't lose track in long tasks., rel: [in-context-learning, dual-system]}
-    - {id: failure-recovery, zh: 失败恢复, en: Failure Recovery, one: 察觉动作失败（掉了、没抓住）后自己重试或换方法。, one_en: Detecting a failure, such as a drop or missed grasp, and retrying or switching strategy., rel: [rl-finetune, real-eval]}
-    - {id: test-time-compute, zh: 测试时计算, en: Test-Time Compute, one: 推理时多花算力，比如多想几步、多采样几个方案再挑最好的，以换取更高成功率。, one_en: Spending more compute at inference, thinking longer or sampling several plans, to raise success rate., rel: [world-model, dual-system]}
+    - {id: in-context-learning, zh: 上下文学习, en: In-Context Learning, one: 不更新参数，只在输入里给几个示例，模型就照着做新任务。, one_en: "Doing a new task from a few examples placed in the input, without updating weights.", rel: [embodied-memory]}
+    - {id: embodied-memory, zh: 具身记忆, en: Embodied Memory, one: 让机器人记住刚才看到、做过的事，长任务里不会“走一步忘一步”。, one_en: "Letting the robot remember what it saw and did so it doesn't lose track in long tasks.", rel: [in-context-learning, dual-system]}
+    - {id: failure-recovery, zh: 失败恢复, en: Failure Recovery, one: 察觉动作失败（掉了、没抓住）后自己重试或换方法。, one_en: "Detecting a failure, such as a drop or missed grasp, and retrying or switching strategy.", rel: [rl-finetune, real-eval]}
+    - {id: test-time-compute, zh: 测试时计算, en: Test-Time Compute, one: 推理时多花算力，比如多想几步、多采样几个方案再挑最好的，以换取更高成功率。, one_en: "Spending more compute at inference, thinking longer or sampling several plans, to raise success rate.", rel: [world-model, dual-system]}
 
 - id: m3
   zh: 机器人基础模型
@@ -108,29 +108,29 @@ modules:
     zh: 视觉-语言-动作模型
     en: Vision-Language-Action Models
     concepts:
-    - {id: vla, zh: 视觉-语言-动作模型, en: Vision-Language-Action Model, abbr: VLA, aka: [RT-2, OpenVLA, Octo, π0, pi0, π0.5, GR00T, GR00T N1, GR00T 2, Gemini Robotics, Helix, MolmoAct, LingBot-VLA, SmolVLA], one: 看着画面、听懂指令，直接输出机器人动作的大模型。, one_en: A large model that sees images, understands instructions and outputs robot actions directly., rel: [vlm-backbone, action-expert]}
-    - {id: vlm-backbone, zh: 视觉语言模型主干, en: VLM Backbone, abbr: VLM, aka: [PaliGemma, Qwen-VL], one: VLA 中负责看懂画面、听懂指令的部分。, one_en: The part of a VLA that understands images and instructions., rel: [vla]}
-    - {id: action-expert, zh: 动作专家, en: Action Expert, one: VLA 中专门生成连续动作的模块。, one_en: The VLA module that generates continuous actions., rel: [flow-matching, vla]}
-    - {id: action-representation, zh: 动作表示与分词, en: Action Representation & Tokenization, aka: [FAST tokenizer, action tokens], one: 把连续动作变成模型能输出的形式。, one_en: How continuous actions are turned into something a model can output., rel: [act, vla]}
-    - {id: cross-embodiment, zh: 跨本体, en: Cross-Embodiment, aka: [Open X-Embodiment, RT-X], one: 一个模型控制多种不同形态的机器人。, one_en: One model controlling robots of many different shapes., rel: [open-x, vla]}
-    - {id: dual-system, zh: 双系统架构, en: System 1 / System 2, aka: [Helix, GR00T N1, Gemini Robotics-ER], one: 慢速大模型负责思考规划，快速小模型负责实时控制。, one_en: A slow large model plans while a fast small model controls in real time., rel: [llm-planning, vla]}
+    - {id: vla, zh: 视觉-语言-动作模型, en: Vision-Language-Action Model, abbr: VLA, aka: [RT-2, OpenVLA, Octo, π0, pi0, π0.5, GR00T, GR00T N1, GR00T 2, Gemini Robotics, Helix, MolmoAct, LingBot-VLA, SmolVLA], one: 看着画面、听懂指令，直接输出机器人动作的大模型。, one_en: "A large model that sees images, understands instructions and outputs robot actions directly.", rel: [vlm-backbone, action-expert]}
+    - {id: vlm-backbone, zh: 视觉语言模型主干, en: VLM Backbone, abbr: VLM, aka: [PaliGemma, Qwen-VL], one: VLA 中负责看懂画面、听懂指令的部分。, one_en: "The part of a VLA that understands images and instructions.", rel: [vla]}
+    - {id: action-expert, zh: 动作专家, en: Action Expert, one: VLA 中专门生成连续动作的模块。, one_en: "The VLA module that generates continuous actions.", rel: [flow-matching, vla]}
+    - {id: action-representation, zh: 动作表示与分词, en: Action Representation & Tokenization, aka: [FAST tokenizer, action tokens], one: 把连续动作变成模型能输出的形式。, one_en: "How continuous actions are turned into something a model can output.", rel: [act, vla]}
+    - {id: cross-embodiment, zh: 跨本体, en: Cross-Embodiment, aka: [Open X-Embodiment, RT-X], one: 一个模型控制多种不同形态的机器人。, one_en: "One model controlling robots of many different shapes.", rel: [open-x, vla]}
+    - {id: dual-system, zh: 双系统架构, en: System 1 / System 2, aka: [Helix, GR00T N1, Gemini Robotics-ER], one: 慢速大模型负责思考规划，快速小模型负责实时控制。, one_en: "A slow large model plans while a fast small model controls in real time.", rel: [llm-planning, vla]}
   - id: g-wm
     zh: 世界模型
     en: World Models
     concepts:
-    - {id: world-model, zh: 世界模型, en: World Model, aka: [Cosmos, Genie, V-JEPA, DreamerV3], one: 预测“如果这样做，世界会变成什么样”的模型。, one_en: A model that predicts how the world will change given an action., rel: [video-generation, wam]}
-    - {id: wam, zh: 世界动作模型, en: World Action Model, abbr: WAM, one: 同时预测未来画面和动作的模型。, one_en: A model that predicts both future frames and actions., rel: [world-model, vla]}
-    - {id: video-generation, zh: 视频预测 / 生成模型, en: Video Prediction / Generation Model, aka: [Cosmos, Veo, Sora, Wan], one: 能生成或预测连续视频帧的模型，是很多世界模型的底座。, one_en: Models that generate or predict video frames; the foundation of many world models., rel: [world-model, wam, synthetic-data]}
-    - {id: latent-world-model, zh: 潜空间世界模型, en: Latent World Model, aka: [V-JEPA, Dreamer], one: 不生成像素，只在压缩后的特征空间里预测未来，算得更快。, one_en: Predicts the future in a compressed feature space rather than pixels, which is much cheaper., rel: [world-model, planning-in-imagination]}
-    - {id: planning-in-imagination, zh: 想象式规划, en: Planning in Imagination, one: 先在世界模型里“脑补”几种做法的后果，挑最好的再真的去做。, one_en: Simulating several options inside a world model, then executing the best one for real., rel: [latent-world-model, mpc, test-time-compute]}
+    - {id: world-model, zh: 世界模型, en: World Model, aka: [Cosmos, Genie, V-JEPA, DreamerV3], one: 预测“如果这样做，世界会变成什么样”的模型。, one_en: "A model that predicts how the world will change given an action.", rel: [video-generation, wam]}
+    - {id: wam, zh: 世界动作模型, en: World Action Model, abbr: WAM, one: 同时预测未来画面和动作的模型。, one_en: "A model that predicts both future frames and actions.", rel: [world-model, vla]}
+    - {id: video-generation, zh: 视频预测 / 生成模型, en: Video Prediction / Generation Model, aka: [Cosmos, Veo, Sora, Wan], one: 能生成或预测连续视频帧的模型，是很多世界模型的底座。, one_en: "Models that generate or predict video frames; the foundation of many world models.", rel: [world-model, wam, synthetic-data]}
+    - {id: latent-world-model, zh: 潜空间世界模型, en: Latent World Model, aka: [V-JEPA, Dreamer], one: 不生成像素，只在压缩后的特征空间里预测未来，算得更快。, one_en: "Predicts the future in a compressed feature space rather than pixels, which is much cheaper.", rel: [world-model, planning-in-imagination]}
+    - {id: planning-in-imagination, zh: 想象式规划, en: Planning in Imagination, one: 先在世界模型里“脑补”几种做法的后果，挑最好的再真的去做。, one_en: "Simulating several options inside a world model, then executing the best one for real.", rel: [latent-world-model, mpc, test-time-compute]}
   - id: g-eval
     zh: 评测
     en: Evaluation
     concepts:
-    - {id: sim-benchmark, zh: 仿真基准, en: Simulation Benchmark, aka: [LIBERO, SimplerEnv, RoboCasa, CALVIN, RoboTwin], one: 在仿真里用统一任务给模型打分。, one_en: Scoring models on shared tasks in simulation., rel: [real-eval, sim-engine]}
-    - {id: real-eval, zh: 真机评测, en: Real-World Evaluation, aka: [RoboArena], one: 在真实机器人上测试，是检验模型的最终标准。, one_en: Testing on real robots; the final word on whether a model works., rel: [sim-benchmark, success-rate]}
-    - {id: success-rate, zh: 成功率, en: Success Rate, one: 完成任务的次数占总尝试次数的比例；要同时报告试验次数和测试条件才有意义。, one_en: Successful trials divided by total trials; only meaningful with the trial count and test conditions., rel: [real-eval, generalization-test]}
-    - {id: generalization-test, zh: 泛化测试, en: Generalization Test, one: 换新物体、新场景、新指令来测，区分“真学会了”和“背下来了”。, one_en: Testing with new objects, scenes and instructions to separate real learning from memorization., rel: [success-rate, sim-benchmark]}
+    - {id: sim-benchmark, zh: 仿真基准, en: Simulation Benchmark, aka: [LIBERO, SimplerEnv, RoboCasa, CALVIN, RoboTwin], one: 在仿真里用统一任务给模型打分。, one_en: "Scoring models on shared tasks in simulation.", rel: [real-eval, sim-engine]}
+    - {id: real-eval, zh: 真机评测, en: Real-World Evaluation, aka: [RoboArena], one: 在真实机器人上测试，是检验模型的最终标准。, one_en: "Testing on real robots; the final word on whether a model works.", rel: [sim-benchmark, success-rate]}
+    - {id: success-rate, zh: 成功率, en: Success Rate, one: 完成任务的次数占总尝试次数的比例；要同时报告试验次数和测试条件才有意义。, one_en: "Successful trials divided by total trials; only meaningful with the trial count and test conditions.", rel: [real-eval, generalization-test]}
+    - {id: generalization-test, zh: 泛化测试, en: Generalization Test, one: 换新物体、新场景、新指令来测，区分“真学会了”和“背下来了”。, one_en: "Testing with new objects, scenes and instructions to separate real learning from memorization.", rel: [success-rate, sim-benchmark]}
 
 - id: m4
   zh: 仿真
@@ -142,38 +142,38 @@ modules:
     zh: 物理引擎
     en: Physics Engines
     concepts:
-    - {id: sim-engine, zh: 物理引擎, en: Physics Engine, one: 按物理方程计算物体运动和碰撞接触的软件，是仿真的核心。, one_en: Software that computes motion and contact from physics equations; the core of any simulator., rel: [contact-modeling, mujoco, physx, newton]}
-    - {id: physx, zh: PhysX, en: PhysX, aka: [Isaac Sim], one: NVIDIA 的 GPU 物理引擎，Isaac Sim / Isaac Lab 的底座。, one_en: NVIDIA's GPU physics engine, underlying Isaac Sim and Isaac Lab., rel: [sim-engine, isaac-lab]}
-    - {id: mujoco, zh: MuJoCo, en: MuJoCo, aka: [MJX, MJWarp, MuJoCo Warp], one: 谷歌 DeepMind 维护的开源物理引擎，接触仿真准确，机器人学习研究最常用之一；MJWarp 是它的 GPU 版。, one_en: Google DeepMind's open-source engine with accurate contact; a research staple. MJWarp is its GPU version., rel: [sim-engine, mujoco-playground, newton]}
-    - {id: newton, zh: Newton, en: Newton, aka: [Newton Physics], one: NVIDIA、谷歌 DeepMind、迪士尼研究院联合发起的开源 GPU 物理引擎，基于 Warp，可接入 MuJoCo Warp 求解器。, one_en: An open-source GPU physics engine started by NVIDIA, Google DeepMind and Disney Research, built on Warp and able to use the MuJoCo Warp solver., rel: [mujoco, physx, differentiable-sim]}
-    - {id: genesis, zh: Genesis, en: Genesis, aka: [Genesis AI], one: 开源的通用物理仿真平台，主打速度和多种材料（刚体、软体、流体）统一仿真。, one_en: An open-source general physics platform focused on speed and unified simulation of rigid, soft and fluid materials., rel: [sim-engine, deformable-sim]}
-    - {id: pybullet, zh: PyBullet, en: PyBullet, one: 老牌开源物理引擎，上手简单，教学和早期研究常用，大规模 GPU 并行能力有限。, one_en: A veteran open-source engine, easy to start with, common in teaching; limited for large-scale GPU parallelism., rel: [sim-engine]}
-    - {id: drake, zh: Drake, en: Drake, one: 丰田研究院主导的开源工具箱，强调严谨的动力学建模、优化和控制。, one_en: Toyota Research Institute's open-source toolbox emphasizing rigorous dynamics, optimization and control., rel: [sim-engine, trajectory-optimization]}
-    - {id: contact-modeling, zh: 接触建模, en: Contact Modeling, one: 仿真里怎么算碰撞、摩擦、挤压；抓取和行走成败很大程度取决于它准不准。, one_en: How a simulator computes collision, friction and penetration; grasping and walking depend heavily on it., rel: [sim-engine, dynamics-gap]}
-    - {id: differentiable-sim, zh: 可微仿真, en: Differentiable Simulation, one: 仿真过程能求梯度，可以直接用梯度下降优化控制或物理参数。, one_en: Simulation you can differentiate through, so controls or physical parameters can be optimized by gradient descent., rel: [newton, system-identification]}
+    - {id: sim-engine, zh: 物理引擎, en: Physics Engine, one: 按物理方程计算物体运动和碰撞接触的软件，是仿真的核心。, one_en: "Software that computes motion and contact from physics equations; the core of any simulator.", rel: [contact-modeling, mujoco, physx, newton]}
+    - {id: physx, zh: PhysX, en: PhysX, aka: [Isaac Sim], one: NVIDIA 的 GPU 物理引擎，Isaac Sim / Isaac Lab 的底座。, one_en: "NVIDIA's GPU physics engine, underlying Isaac Sim and Isaac Lab.", rel: [sim-engine, isaac-lab]}
+    - {id: mujoco, zh: MuJoCo, en: MuJoCo, aka: [MJX, MJWarp, MuJoCo Warp], one: 谷歌 DeepMind 维护的开源物理引擎，接触仿真准确，机器人学习研究最常用之一；MJWarp 是它的 GPU 版。, one_en: "Google DeepMind's open-source engine with accurate contact; a research staple. MJWarp is its GPU version.", rel: [sim-engine, mujoco-playground, newton]}
+    - {id: newton, zh: Newton, en: Newton, aka: [Newton Physics], one: NVIDIA、谷歌 DeepMind、迪士尼研究院联合发起的开源 GPU 物理引擎，基于 Warp，可接入 MuJoCo Warp 求解器。, one_en: "An open-source GPU physics engine started by NVIDIA, Google DeepMind and Disney Research, built on Warp and able to use the MuJoCo Warp solver.", rel: [mujoco, physx, differentiable-sim]}
+    - {id: genesis, zh: Genesis, en: Genesis, aka: [Genesis AI], one: 开源的通用物理仿真平台，主打速度和多种材料（刚体、软体、流体）统一仿真。, one_en: "An open-source general physics platform focused on speed and unified simulation of rigid, soft and fluid materials.", rel: [sim-engine, deformable-sim]}
+    - {id: pybullet, zh: PyBullet, en: PyBullet, one: 老牌开源物理引擎，上手简单，教学和早期研究常用，大规模 GPU 并行能力有限。, one_en: "A veteran open-source engine, easy to start with, common in teaching; limited for large-scale GPU parallelism.", rel: [sim-engine]}
+    - {id: drake, zh: Drake, en: Drake, one: 丰田研究院主导的开源工具箱，强调严谨的动力学建模、优化和控制。, one_en: "Toyota Research Institute's open-source toolbox emphasizing rigorous dynamics, optimization and control.", rel: [sim-engine, trajectory-optimization]}
+    - {id: contact-modeling, zh: 接触建模, en: Contact Modeling, one: 仿真里怎么算碰撞、摩擦、挤压；抓取和行走成败很大程度取决于它准不准。, one_en: "How a simulator computes collision, friction and penetration; grasping and walking depend heavily on it.", rel: [sim-engine, dynamics-gap]}
+    - {id: differentiable-sim, zh: 可微仿真, en: Differentiable Simulation, one: 仿真过程能求梯度，可以直接用梯度下降优化控制或物理参数。, one_en: "Simulation you can differentiate through, so controls or physical parameters can be optimized by gradient descent.", rel: [newton, system-identification]}
   - id: m4-framework
     zh: 训练框架
     en: Robot Learning Frameworks
     concepts:
-    - {id: isaac-lab, zh: Isaac Lab, en: Isaac Lab, aka: [Isaac Sim, Orbit], one: NVIDIA 基于 Isaac Sim 的机器人学习框架，主打 GPU 大规模并行强化学习和模仿学习。, one_en: NVIDIA's robot learning framework on Isaac Sim, built for massively parallel RL and imitation learning on GPUs., rel: [physx, parallel-training, vectorized-env]}
-    - {id: mujoco-playground, zh: MuJoCo Playground, en: MuJoCo Playground, one: 基于 MuJoCo GPU 版的开源训练环境集，几分钟就能训出行走策略。, one_en: An open suite of environments on GPU MuJoCo that can train locomotion in minutes., rel: [mujoco, parallel-training]}
-    - {id: maniskill, zh: ManiSkill, en: ManiSkill, one: 面向机械臂操作任务的开源 GPU 仿真框架和基准。, one_en: An open-source GPU simulation framework and benchmark for manipulation., rel: [sim-benchmark, vectorized-env]}
-    - {id: vectorized-env, zh: 并行环境, en: Vectorized Environments, one: 把成百上千个环境打包成一批一起推进，是 GPU 加速训练的基本写法。, one_en: Stepping hundreds or thousands of environments together as one batch; the basic pattern of GPU-accelerated training., rel: [parallel-training, isaac-lab]}
+    - {id: isaac-lab, zh: Isaac Lab, en: Isaac Lab, aka: [Isaac Sim, Orbit], one: NVIDIA 基于 Isaac Sim 的机器人学习框架，主打 GPU 大规模并行强化学习和模仿学习。, one_en: "NVIDIA's robot learning framework on Isaac Sim, built for massively parallel RL and imitation learning on GPUs.", rel: [physx, parallel-training, vectorized-env]}
+    - {id: mujoco-playground, zh: MuJoCo Playground, en: MuJoCo Playground, one: 基于 MuJoCo GPU 版的开源训练环境集，几分钟就能训出行走策略。, one_en: "An open suite of environments on GPU MuJoCo that can train locomotion in minutes.", rel: [mujoco, parallel-training]}
+    - {id: maniskill, zh: ManiSkill, en: ManiSkill, one: 面向机械臂操作任务的开源 GPU 仿真框架和基准。, one_en: "An open-source GPU simulation framework and benchmark for manipulation.", rel: [sim-benchmark, vectorized-env]}
+    - {id: vectorized-env, zh: 并行环境, en: Vectorized Environments, one: 把成百上千个环境打包成一批一起推进，是 GPU 加速训练的基本写法。, one_en: "Stepping hundreds or thousands of environments together as one batch; the basic pattern of GPU-accelerated training.", rel: [parallel-training, isaac-lab]}
   - id: m4-assets
     zh: 资产与场景
     en: Assets & Scenes
     concepts:
-    - {id: robot-description, zh: 机器人描述格式, en: URDF / MJCF / USD, aka: [URDF, MJCF, USD, OpenUSD], one: 用文件描述机器人的连杆、关节、质量和外形，仿真器读它来“组装”机器人。, one_en: Files describing a robot's links, joints, masses and shapes, which simulators load to build the robot., rel: [simready-assets, sim-engine]}
-    - {id: simready-assets, zh: 仿真就绪资产, en: SimReady Assets, one: 带好物理属性（质量、摩擦、碰撞体）的 3D 模型，拿来就能在仿真里用。, one_en: 3D models with physical properties such as mass, friction and colliders already set, ready to simulate., rel: [robot-description, procedural-generation]}
-    - {id: procedural-generation, zh: 程序化生成, en: Procedural Generation, one: 用程序自动生成大量不同的房间、物体摆放，扩充训练和测试场景。, one_en: Automatically generating many varied rooms and object layouts to scale training and test scenes., rel: [domain-randomization, synthetic-data]}
+    - {id: robot-description, zh: 机器人描述格式, en: URDF / MJCF / USD, aka: [URDF, MJCF, USD, OpenUSD], one: 用文件描述机器人的连杆、关节、质量和外形，仿真器读它来“组装”机器人。, one_en: "Files describing a robot's links, joints, masses and shapes, which simulators load to build the robot.", rel: [simready-assets, sim-engine]}
+    - {id: simready-assets, zh: 仿真就绪资产, en: SimReady Assets, one: 带好物理属性（质量、摩擦、碰撞体）的 3D 模型，拿来就能在仿真里用。, one_en: "3D models with physical properties such as mass, friction and colliders already set, ready to simulate.", rel: [robot-description, procedural-generation]}
+    - {id: procedural-generation, zh: 程序化生成, en: Procedural Generation, one: 用程序自动生成大量不同的房间、物体摆放，扩充训练和测试场景。, one_en: "Automatically generating many varied rooms and object layouts to scale training and test scenes.", rel: [domain-randomization, synthetic-data]}
   - id: m4-special
     zh: 特殊物理
     en: Special Physics
     concepts:
-    - {id: deformable-sim, zh: 可变形体仿真, en: Deformable Bodies, one: 仿真会弯、会挤压的物体，如海绵、橡胶、食物，比刚体难得多。, one_en: Simulating objects that bend and squish, like sponges, rubber and food; much harder than rigid bodies., rel: [cloth-sim, genesis]}
-    - {id: cloth-sim, zh: 布料仿真, en: Cloth Simulation, one: 仿真衣服、毛巾的褶皱和折叠，是叠衣服类任务的难点。, one_en: Simulating the wrinkles and folds of clothes and towels; the hard part of laundry tasks., rel: [deformable-sim]}
-    - {id: fluid-sim, zh: 流体仿真, en: Fluid Simulation, one: 仿真倒水、液体晃动等，用于厨房、实验室场景。, one_en: Simulating pouring and sloshing liquids for kitchen and lab tasks., rel: [deformable-sim]}
-    - {id: tactile-sim, zh: 触觉仿真, en: Tactile Simulation, one: 在仿真里模拟触觉传感器的读数，让触觉策略也能先在仿真里训练。, one_en: Simulating tactile sensor readings so touch-based policies can be trained in sim first., rel: [tactile-sensing, contact-modeling]}
+    - {id: deformable-sim, zh: 可变形体仿真, en: Deformable Bodies, one: 仿真会弯、会挤压的物体，如海绵、橡胶、食物，比刚体难得多。, one_en: "Simulating objects that bend and squish, like sponges, rubber and food; much harder than rigid bodies.", rel: [cloth-sim, genesis]}
+    - {id: cloth-sim, zh: 布料仿真, en: Cloth Simulation, one: 仿真衣服、毛巾的褶皱和折叠，是叠衣服类任务的难点。, one_en: "Simulating the wrinkles and folds of clothes and towels; the hard part of laundry tasks.", rel: [deformable-sim]}
+    - {id: fluid-sim, zh: 流体仿真, en: Fluid Simulation, one: 仿真倒水、液体晃动等，用于厨房、实验室场景。, one_en: "Simulating pouring and sloshing liquids for kitchen and lab tasks.", rel: [deformable-sim]}
+    - {id: tactile-sim, zh: 触觉仿真, en: Tactile Simulation, one: 在仿真里模拟触觉传感器的读数，让触觉策略也能先在仿真里训练。, one_en: "Simulating tactile sensor readings so touch-based policies can be trained in sim first.", rel: [tactile-sensing, contact-modeling]}
 
 - id: m5
   zh: 仿真到现实
@@ -185,25 +185,25 @@ modules:
     zh: 动力学差距
     en: Dynamics Gap
     concepts:
-    - {id: dynamics-gap, zh: 仿真到现实差距, en: Sim-to-Real Gap, abbr: Sim2Real, aka: [reality gap, sim-to-real, sim2real], one: 仿真和真实世界在物理、外观上的差别，会让仿真里好用的策略到真机失灵。, one_en: Differences in physics and appearance between sim and reality that make sim-trained policies fail on hardware., rel: [domain-randomization, system-identification, real2sim]}
-    - {id: domain-randomization, zh: 域随机化, en: Domain Randomization, one: 训练时随机改变摩擦、质量、光照等参数，让策略见多识广，到真机也不慌。, one_en: Randomizing friction, mass, lighting and more during training so the policy is robust to reality., rel: [dynamics-gap, rl-locomotion]}
-    - {id: system-identification, zh: 系统辨识, en: System Identification, one: 用真机测量数据反推仿真参数，让仿真更像真机。, one_en: Fitting simulator parameters to real measurements so the sim behaves like the robot., rel: [dynamics-gap, actuator-modeling, differentiable-sim]}
-    - {id: actuator-modeling, zh: 执行器建模, en: Actuator Modeling, aka: [actuator network], one: 给电机和减速器的延迟、摩擦、力矩上限建模，是腿式机器人 Sim2Real 的关键。, one_en: Modeling motor and gearbox delay, friction and torque limits; crucial for legged sim-to-real., rel: [actuator, system-identification]}
+    - {id: dynamics-gap, zh: 仿真到现实差距, en: Sim-to-Real Gap, abbr: Sim2Real, aka: [reality gap, sim-to-real, sim2real], one: 仿真和真实世界在物理、外观上的差别，会让仿真里好用的策略到真机失灵。, one_en: "Differences in physics and appearance between sim and reality that make sim-trained policies fail on hardware.", rel: [domain-randomization, system-identification, real2sim]}
+    - {id: domain-randomization, zh: 域随机化, en: Domain Randomization, one: 训练时随机改变摩擦、质量、光照等参数，让策略见多识广，到真机也不慌。, one_en: "Randomizing friction, mass, lighting and more during training so the policy is robust to reality.", rel: [dynamics-gap, rl-locomotion]}
+    - {id: system-identification, zh: 系统辨识, en: System Identification, one: 用真机测量数据反推仿真参数，让仿真更像真机。, one_en: "Fitting simulator parameters to real measurements so the sim behaves like the robot.", rel: [dynamics-gap, actuator-modeling, differentiable-sim]}
+    - {id: actuator-modeling, zh: 执行器建模, en: Actuator Modeling, aka: [actuator network], one: 给电机和减速器的延迟、摩擦、力矩上限建模，是腿式机器人 Sim2Real 的关键。, one_en: "Modeling motor and gearbox delay, friction and torque limits; crucial for legged sim-to-real.", rel: [actuator, system-identification]}
   - id: m5-vis
     zh: 视觉差距
     en: Visual Gap
     concepts:
-    - {id: photoreal-rendering, zh: 真实感渲染, en: Photorealistic Rendering, aka: [ray tracing, Omniverse], one: 用光线追踪等技术把仿真画面渲染得接近照片，缩小视觉差距。, one_en: Rendering sim images close to photographs, for example with ray tracing, to shrink the visual gap., rel: [real2sim, gaussian-splatting]}
-    - {id: real2sim, zh: 现实到仿真, en: Real2Sim, aka: [digital twin, real-to-sim], one: 把真实场景扫描重建进仿真，做成数字孪生再训练或评测。, one_en: Scanning real scenes into simulation as digital twins for training or evaluation., rel: [gaussian-splatting, dynamics-gap]}
-    - {id: gaussian-splatting, zh: 3D 高斯泼溅, en: 3D Gaussian Splatting, abbr: 3DGS, one: 用大量带颜色的 3D 高斯点快速重建并渲染真实场景，常用于 Real2Sim。, one_en: Reconstructing and rendering real scenes quickly with many colored 3D Gaussians; common in real-to-sim., rel: [real2sim, photoreal-rendering]}
+    - {id: photoreal-rendering, zh: 真实感渲染, en: Photorealistic Rendering, aka: [ray tracing, Omniverse], one: 用光线追踪等技术把仿真画面渲染得接近照片，缩小视觉差距。, one_en: "Rendering sim images close to photographs, for example with ray tracing, to shrink the visual gap.", rel: [real2sim, gaussian-splatting]}
+    - {id: real2sim, zh: 现实到仿真, en: Real2Sim, aka: [digital twin, real-to-sim], one: 把真实场景扫描重建进仿真，做成数字孪生再训练或评测。, one_en: "Scanning real scenes into simulation as digital twins for training or evaluation.", rel: [gaussian-splatting, dynamics-gap]}
+    - {id: gaussian-splatting, zh: 3D 高斯泼溅, en: 3D Gaussian Splatting, abbr: 3DGS, one: 用大量带颜色的 3D 高斯点快速重建并渲染真实场景，常用于 Real2Sim。, one_en: "Reconstructing and rendering real scenes quickly with many colored 3D Gaussians; common in real-to-sim.", rel: [real2sim, photoreal-rendering]}
   - id: m5-deploy
     zh: 部署
     en: Deployment
     concepts:
-    - {id: inference-latency, zh: 推理延迟, en: Inference Latency, one: 模型从拿到画面到给出动作的耗时；太慢会让动作卡顿甚至失败。, one_en: Time from receiving an image to producing an action; too slow and motion stutters or fails., rel: [control-frequency, on-device-inference]}
-    - {id: control-frequency, zh: 控制频率, en: Control Frequency, one: 每秒发出多少次动作指令；底层电机控制通常要几百到上千赫兹。, one_en: How many action commands are sent per second; low-level motor control often runs at hundreds to thousands of hertz., rel: [inference-latency, pid, dual-system]}
-    - {id: safety-limits, zh: 安全限位, en: Safety Limits, one: 对速度、力矩、工作空间设硬上限，模型出错时也不伤人伤物。, one_en: Hard caps on speed, torque and workspace so model errors can't hurt people or equipment., rel: [impedance-control, on-device-inference]}
-    - {id: on-device-inference, zh: 端侧推理, en: On-Device Inference, aka: [quantization, distillation, TensorRT], one: 让模型直接在机器人自带的芯片上跑，靠量化、蒸馏压缩模型。, one_en: Running the model on the robot's own computer, using quantization and distillation to shrink it., rel: [edge-compute, inference-latency]}
+    - {id: inference-latency, zh: 推理延迟, en: Inference Latency, one: 模型从拿到画面到给出动作的耗时；太慢会让动作卡顿甚至失败。, one_en: "Time from receiving an image to producing an action; too slow and motion stutters or fails.", rel: [control-frequency, on-device-inference]}
+    - {id: control-frequency, zh: 控制频率, en: Control Frequency, one: 每秒发出多少次动作指令；底层电机控制通常要几百到上千赫兹。, one_en: "How many action commands are sent per second; low-level motor control often runs at hundreds to thousands of hertz.", rel: [inference-latency, pid, dual-system]}
+    - {id: safety-limits, zh: 安全限位, en: Safety Limits, one: 对速度、力矩、工作空间设硬上限，模型出错时也不伤人伤物。, one_en: "Hard caps on speed, torque and workspace so model errors can't hurt people or equipment.", rel: [impedance-control, on-device-inference]}
+    - {id: on-device-inference, zh: 端侧推理, en: On-Device Inference, aka: [quantization, distillation, TensorRT], one: 让模型直接在机器人自带的芯片上跑，靠量化、蒸馏压缩模型。, one_en: "Running the model on the robot's own computer, using quantization and distillation to shrink it.", rel: [edge-compute, inference-latency]}
 
 - id: m6
   zh: 数据
@@ -215,30 +215,30 @@ modules:
     zh: 采集
     en: Data Collection
     concepts:
-    - {id: teleop, zh: 遥操作, en: Teleoperation, aka: [teleoperation, VR teleop, Apple Vision Pro], one: 人通过 VR、手柄或主从臂远程操控机器人做任务，同时把数据录下来。, one_en: A person controls the robot through VR, a controller or leader arms while the data is recorded., rel: [leader-follower, demonstrations, umi]}
-    - {id: leader-follower, zh: 主从臂, en: Leader-Follower Arms, aka: [ALOHA, GELLO, SO-100, SO-101], one: 人拖动一套小号“主臂”，真机“从臂”同步跟着动，便宜又直观的采集方式。, one_en: A person moves a small leader arm and the real follower arm mirrors it; a cheap, intuitive way to collect data., rel: [teleop, act]}
-    - {id: umi, zh: 通用操作接口, en: Universal Manipulation Interface, abbr: UMI, one: 手持带相机的夹爪直接在真实环境里录操作，不需要机器人在场。, one_en: A handheld camera-equipped gripper for recording manipulation in the wild, without a robot present., rel: [teleop, human-video]}
-    - {id: motion-capture, zh: 动作捕捉, en: Motion Capture, aka: [mocap, data glove], one: 用光学标记点或数据手套记录人的全身和手部动作，常用于人形和灵巧手。, one_en: Recording full-body and hand motion with optical markers or data gloves; common for humanoids and dexterous hands., rel: [motion-retargeting, dexterous-hand]}
+    - {id: teleop, zh: 遥操作, en: Teleoperation, aka: [teleoperation, VR teleop, Apple Vision Pro], one: 人通过 VR、手柄或主从臂远程操控机器人做任务，同时把数据录下来。, one_en: "A person controls the robot through VR, a controller or leader arms while the data is recorded.", rel: [leader-follower, demonstrations, umi]}
+    - {id: leader-follower, zh: 主从臂, en: Leader-Follower Arms, aka: [ALOHA, GELLO, SO-100, SO-101], one: 人拖动一套小号“主臂”，真机“从臂”同步跟着动，便宜又直观的采集方式。, one_en: "A person moves a small leader arm and the real follower arm mirrors it; a cheap, intuitive way to collect data.", rel: [teleop, act]}
+    - {id: umi, zh: 通用操作接口, en: Universal Manipulation Interface, abbr: UMI, one: 手持带相机的夹爪直接在真实环境里录操作，不需要机器人在场。, one_en: "A handheld camera-equipped gripper for recording manipulation in the wild, without a robot present.", rel: [teleop, human-video]}
+    - {id: motion-capture, zh: 动作捕捉, en: Motion Capture, aka: [mocap, data glove], one: 用光学标记点或数据手套记录人的全身和手部动作，常用于人形和灵巧手。, one_en: "Recording full-body and hand motion with optical markers or data gloves; common for humanoids and dexterous hands.", rel: [motion-retargeting, dexterous-hand]}
   - id: m6-datasets
     zh: 数据集
     en: Datasets
     concepts:
-    - {id: open-x, zh: Open X-Embodiment, en: Open X-Embodiment, abbr: OXE, aka: [RT-X], one: 多家机构汇集的大型跨本体机器人数据集，涵盖几十种机器人。, one_en: A large cross-embodiment dataset pooled from many labs, covering dozens of robot types., rel: [cross-embodiment, data-mixture]}
-    - {id: droid, zh: DROID, en: DROID, one: 在大量不同真实场景中采集的机械臂操作数据集，强调场景多样性。, one_en: A manipulation dataset collected across many diverse real-world scenes., rel: [open-x, data-mixture]}
-    - {id: agibot-world, zh: AgiBot World, en: AgiBot World, aka: [智元], one: 智元机器人发布的大规模真机数据集，覆盖家居、零售、工业等场景。, one_en: A large real-robot dataset from AgiBot covering home, retail and industrial scenes., rel: [open-x, humanoid]}
-    - {id: data-mixture, zh: 数据配比, en: Data Mixture, one: 不同来源、不同机器人的数据各放多少比例去训练，直接影响模型效果。, one_en: How much of each source and robot type goes into training; it strongly affects results., rel: [open-x, data-curation]}
+    - {id: open-x, zh: Open X-Embodiment, en: Open X-Embodiment, abbr: OXE, aka: [RT-X], one: 多家机构汇集的大型跨本体机器人数据集，涵盖几十种机器人。, one_en: "A large cross-embodiment dataset pooled from many labs, covering dozens of robot types.", rel: [cross-embodiment, data-mixture]}
+    - {id: droid, zh: DROID, en: DROID, one: 在大量不同真实场景中采集的机械臂操作数据集，强调场景多样性。, one_en: "A manipulation dataset collected across many diverse real-world scenes.", rel: [open-x, data-mixture]}
+    - {id: agibot-world, zh: AgiBot World, en: AgiBot World, aka: [智元], one: 智元机器人发布的大规模真机数据集，覆盖家居、零售、工业等场景。, one_en: "A large real-robot dataset from AgiBot covering home, retail and industrial scenes.", rel: [open-x, humanoid]}
+    - {id: data-mixture, zh: 数据配比, en: Data Mixture, one: 不同来源、不同机器人的数据各放多少比例去训练，直接影响模型效果。, one_en: "How much of each source and robot type goes into training; it strongly affects results.", rel: [open-x, data-curation]}
   - id: m6-synth
     zh: 合成数据
     en: Synthetic Data
     concepts:
-    - {id: synthetic-data, zh: 仿真生成数据, en: Sim-Generated Data, aka: [MimicGen, DexMimicGen, GR00T-Mimic], one: 在仿真里自动生成大量示教，或把少量人类示教自动扩增成很多条。, one_en: Generating many demonstrations in sim, or automatically expanding a few human demos into many., rel: [procedural-generation, generative-augmentation]}
-    - {id: generative-augmentation, zh: 视频生成扩增, en: Generative Augmentation, aka: [Cosmos Transfer], one: 用生成模型改变已有数据的背景、光照、物体外观，低成本扩充数据。, one_en: Using generative models to change backgrounds, lighting and object looks in existing data to expand it cheaply., rel: [video-generation, synthetic-data]}
+    - {id: synthetic-data, zh: 仿真生成数据, en: Sim-Generated Data, aka: [MimicGen, DexMimicGen, GR00T-Mimic], one: 在仿真里自动生成大量示教，或把少量人类示教自动扩增成很多条。, one_en: "Generating many demonstrations in sim, or automatically expanding a few human demos into many.", rel: [procedural-generation, generative-augmentation]}
+    - {id: generative-augmentation, zh: 视频生成扩增, en: Generative Augmentation, aka: [Cosmos Transfer], one: 用生成模型改变已有数据的背景、光照、物体外观，低成本扩充数据。, one_en: "Using generative models to change backgrounds, lighting and object looks in existing data to expand it cheaply.", rel: [video-generation, synthetic-data]}
   - id: m6-tool
     zh: 工具与格式
     en: Tooling
     concepts:
-    - {id: lerobot-dataset, zh: LeRobot 数据格式, en: LeRobotDataset, aka: [LeRobot, Hugging Face LeRobot], one: Hugging Face LeRobot 项目的数据格式和工具，方便分享、加载和训练机器人数据。, one_en: The data format and tools of Hugging Face's LeRobot project for sharing, loading and training on robot data., rel: [data-curation, leader-follower]}
-    - {id: data-curation, zh: 数据清洗, en: Data Curation, one: 剔除失败、重复、标注错的数据，统一坐标和单位；数据质量往往比数量更关键。, one_en: Removing failed, duplicate or mislabeled episodes and unifying frames and units; quality often matters more than quantity., rel: [data-mixture, lerobot-dataset]}
+    - {id: lerobot-dataset, zh: LeRobot 数据格式, en: LeRobotDataset, aka: [LeRobot, Hugging Face LeRobot], one: Hugging Face LeRobot 项目的数据格式和工具，方便分享、加载和训练机器人数据。, one_en: "The data format and tools of Hugging Face's LeRobot project for sharing, loading and training on robot data.", rel: [data-curation, leader-follower]}
+    - {id: data-curation, zh: 数据清洗, en: Data Curation, one: 剔除失败、重复、标注错的数据，统一坐标和单位；数据质量往往比数量更关键。, one_en: "Removing failed, duplicate or mislabeled episodes and unifying frames and units; quality often matters more than quantity.", rel: [data-mixture, lerobot-dataset]}
 
 - id: m7
   zh: 硬件与本体
@@ -250,27 +250,27 @@ modules:
     zh: 形态
     en: Morphology
     concepts:
-    - {id: humanoid, zh: 人形机器人, en: Humanoid Robot, aka: [Optimus, Figure, Atlas, Unitree G1, Unitree H2, Digit, Apollo, IRON, 宇树, 优必选, Walker], one: 外形像人、两条腿走路的机器人，能直接用为人设计的环境和工具。, one_en: A robot shaped like a person that walks on two legs and can use environments and tools built for people., rel: [whole-body-control, dexterous-hand, actuator]}
-    - {id: quadruped, zh: 四足机器人, en: Quadruped, aka: [Spot, ANYmal, Unitree Go2, 机器狗], one: 四条腿的机器狗，地形适应性强，已用于巡检、救援。, one_en: Four-legged robot dogs with strong terrain handling, already used for inspection and rescue., rel: [rl-locomotion]}
-    - {id: robot-arm, zh: 机械臂, en: Robot Arm, aka: [Franka, UR5, xArm, 协作机器人, cobot], one: 固定底座的多关节手臂，工业和研究中最常见的机器人。, one_en: A multi-joint arm on a fixed base; the most common robot in industry and research., rel: [inverse-kinematics, impedance-control]}
-    - {id: mobile-manipulation, zh: 移动操作, en: Mobile Manipulation, aka: [loco-manipulation, 移动操作], one: 能移动的底盘加上机械臂，边走边干活，比如在家里收拾东西。, one_en: A mobile base with arms that moves and works, like tidying a home., rel: [robot-arm, humanoid, whole-body-control]}
-    - {id: dexterous-hand, zh: 灵巧手, en: Dexterous Hand, aka: [Shadow Hand, Inspire, XHAND, 灵巧手], one: 多手指、多关节的机械手，能做拧、捏、转笔等精细动作。, one_en: A multi-finger, multi-joint hand capable of twisting, pinching and in-hand rotation., rel: [tactile-sensing, motion-capture, humanoid]}
+    - {id: humanoid, zh: 人形机器人, en: Humanoid Robot, aka: [Optimus, Figure, Atlas, Unitree G1, Unitree H2, Digit, Apollo, IRON, 宇树, 优必选, Walker], one: 外形像人、两条腿走路的机器人，能直接用为人设计的环境和工具。, one_en: "A robot shaped like a person that walks on two legs and can use environments and tools built for people.", rel: [whole-body-control, dexterous-hand, actuator]}
+    - {id: quadruped, zh: 四足机器人, en: Quadruped, aka: [Spot, ANYmal, Unitree Go2, 机器狗], one: 四条腿的机器狗，地形适应性强，已用于巡检、救援。, one_en: "Four-legged robot dogs with strong terrain handling, already used for inspection and rescue.", rel: [rl-locomotion]}
+    - {id: robot-arm, zh: 机械臂, en: Robot Arm, aka: [Franka, UR5, xArm, 协作机器人, cobot], one: 固定底座的多关节手臂，工业和研究中最常见的机器人。, one_en: "A multi-joint arm on a fixed base; the most common robot in industry and research.", rel: [inverse-kinematics, impedance-control]}
+    - {id: mobile-manipulation, zh: 移动操作, en: Mobile Manipulation, aka: [loco-manipulation, 移动操作], one: 能移动的底盘加上机械臂，边走边干活，比如在家里收拾东西。, one_en: "A mobile base with arms that moves and works, like tidying a home.", rel: [robot-arm, humanoid, whole-body-control]}
+    - {id: dexterous-hand, zh: 灵巧手, en: Dexterous Hand, aka: [Shadow Hand, Inspire, XHAND, 灵巧手], one: 多手指、多关节的机械手，能做拧、捏、转笔等精细动作。, one_en: "A multi-finger, multi-joint hand capable of twisting, pinching and in-hand rotation.", rel: [tactile-sensing, motion-capture, humanoid]}
   - id: m7-parts
     zh: 核心部件
     en: Key Components
     concepts:
-    - {id: actuator, zh: 关节模组, en: Actuator, aka: [joint module, quasi-direct drive, QDD], one: 电机、减速器、编码器、驱动器集成的关节单元，决定机器人的力量和响应速度。, one_en: An integrated joint unit of motor, gearbox, encoder and driver; it sets the robot's strength and responsiveness., rel: [reducer, torque-sensor, actuator-modeling]}
-    - {id: reducer, zh: 减速器, en: Reducer, aka: [harmonic drive, planetary gear, 谐波减速器, 行星减速器, RV reducer], one: 把电机的高转速变成低转速大力矩；谐波精度高，行星耐冲击。, one_en: Turns fast motor rotation into slow high torque; harmonic drives are precise, planetary gears handle impacts., rel: [actuator]}
-    - {id: torque-sensor, zh: 力矩传感器, en: Torque Sensor, aka: [force-torque sensor, F/T sensor], one: 测量关节或手腕受力，让机器人能做力控、感知碰撞。, one_en: Measures force at a joint or wrist so the robot can control force and detect collisions., rel: [impedance-control, actuator]}
-    - {id: edge-compute, zh: 端侧算力, en: Edge Compute, aka: [Jetson Thor, Jetson Orin, Jetson], one: 装在机器人身上的计算平台，决定能跑多大的模型、多快。, one_en: The computer on board the robot; it decides how large a model can run and how fast., rel: [on-device-inference, inference-latency]}
+    - {id: actuator, zh: 关节模组, en: Actuator, aka: [joint module, quasi-direct drive, QDD], one: 电机、减速器、编码器、驱动器集成的关节单元，决定机器人的力量和响应速度。, one_en: "An integrated joint unit of motor, gearbox, encoder and driver; it sets the robot's strength and responsiveness.", rel: [reducer, torque-sensor, actuator-modeling]}
+    - {id: reducer, zh: 减速器, en: Reducer, aka: [harmonic drive, planetary gear, 谐波减速器, 行星减速器, RV reducer], one: 把电机的高转速变成低转速大力矩；谐波精度高，行星耐冲击。, one_en: "Turns fast motor rotation into slow high torque; harmonic drives are precise, planetary gears handle impacts.", rel: [actuator]}
+    - {id: torque-sensor, zh: 力矩传感器, en: Torque Sensor, aka: [force-torque sensor, F/T sensor], one: 测量关节或手腕受力，让机器人能做力控、感知碰撞。, one_en: "Measures force at a joint or wrist so the robot can control force and detect collisions.", rel: [impedance-control, actuator]}
+    - {id: edge-compute, zh: 端侧算力, en: Edge Compute, aka: [Jetson Thor, Jetson Orin, Jetson], one: 装在机器人身上的计算平台，决定能跑多大的模型、多快。, one_en: "The computer on board the robot; it decides how large a model can run and how fast.", rel: [on-device-inference, inference-latency]}
   - id: m7-metrics
     zh: 关键指标
     en: Metrics
     concepts:
-    - {id: dof, zh: 自由度, en: Degrees of Freedom, abbr: DoF, one: 能独立运动的关节数量；自由度越多越灵活，也越难控制。, one_en: The number of independently moving joints; more means more dexterity and harder control., rel: [humanoid, dexterous-hand]}
-    - {id: payload, zh: 负载, en: Payload, one: 机器人能稳定搬运的最大重量，要看清是在什么速度和姿态下测的。, one_en: The maximum weight the robot can carry reliably; check the speed and posture it was measured at., rel: [actuator]}
-    - {id: runtime, zh: 续航, en: Runtime, one: 一次充电能工作多久；商用要看连续作业时间和换电方式。, one_en: How long it works per charge; for commercial use, look at continuous operation and battery swapping., rel: [mtbf]}
-    - {id: mtbf, zh: 平均无故障时间, en: Mean Time Between Failures, abbr: MTBF, one: 两次故障之间平均能连续工作多久，衡量可靠性的关键指标。, one_en: Average operating time between failures; a key reliability metric., rel: [real-eval, runtime]}
+    - {id: dof, zh: 自由度, en: Degrees of Freedom, abbr: DoF, one: 能独立运动的关节数量；自由度越多越灵活，也越难控制。, one_en: "The number of independently moving joints; more means more dexterity and harder control.", rel: [humanoid, dexterous-hand]}
+    - {id: payload, zh: 负载, en: Payload, one: 机器人能稳定搬运的最大重量，要看清是在什么速度和姿态下测的。, one_en: "The maximum weight the robot can carry reliably; check the speed and posture it was measured at.", rel: [actuator]}
+    - {id: runtime, zh: 续航, en: Runtime, one: 一次充电能工作多久；商用要看连续作业时间和换电方式。, one_en: "How long it works per charge; for commercial use, look at continuous operation and battery swapping.", rel: [mtbf]}
+    - {id: mtbf, zh: 平均无故障时间, en: Mean Time Between Failures, abbr: MTBF, one: 两次故障之间平均能连续工作多久，衡量可靠性的关键指标。, one_en: "Average operating time between failures; a key reliability metric.", rel: [real-eval, runtime]}
 
 - id: m8
   zh: 产业与生态
@@ -283,18 +283,18 @@ modules:
     en: Value Chain
     concepts:
     - {id: embodied-ai, zh: 具身智能, en: Embodied AI, aka: [physical AI, 物理AI, 物理 AI, embodied intelligence, 具身], one: 有“身体”的人工智能：能感知真实环境、动手改变它，并从交互中学习，机器人是它最主要的载体。, one_en: "AI with a body: it perceives the physical world, acts on it and learns from interaction; robots are its main form.", rel: [vla, humanoid, value-chain, world-model]}
-    - {id: value-chain, zh: 机器人产业链, en: Robotics Value Chain, one: 零部件 → 本体 → 大脑 / 模型 → 数据 → 应用，每一环都有专门的公司。, one_en: Components → robot body → brain / model → data → applications, with specialist companies at each step., rel: [actuator, vla, rds]}
-    - {id: rds, zh: 本体厂商与大脑公司, en: Body Makers vs Brain Companies, aka: [Physical Intelligence, Skild AI, Figure, Unitree, AgiBot, 智元, 宇树, 银河通用, 星海图], one: 有的公司造整机，有的只做通用“机器人大脑”模型，也有两者都做的。, one_en: Some companies build robots, some build only general robot brains, and some do both., rel: [value-chain, vla, humanoid]}
+    - {id: value-chain, zh: 机器人产业链, en: Robotics Value Chain, one: 零部件 → 本体 → 大脑 / 模型 → 数据 → 应用，每一环都有专门的公司。, one_en: "Components → robot body → brain / model → data → applications, with specialist companies at each step.", rel: [actuator, vla, rds]}
+    - {id: rds, zh: 本体厂商与大脑公司, en: Body Makers vs Brain Companies, aka: [Physical Intelligence, Skild AI, Figure, Unitree, AgiBot, 智元, 宇树, 银河通用, 星海图], one: 有的公司造整机，有的只做通用“机器人大脑”模型，也有两者都做的。, one_en: "Some companies build robots, some build only general robot brains, and some do both.", rel: [value-chain, vla, humanoid]}
   - id: m8-biz
     zh: 商业模式
     en: Business Models
     concepts:
-    - {id: sell-hardware, zh: 卖本体, en: Hardware Sales, one: 直接卖机器人整机，最传统的收入方式。, one_en: Selling robots outright; the traditional revenue model., rel: [raas]}
-    - {id: raas, zh: 机器人即服务, en: Robots-as-a-Service, abbr: RaaS, one: 客户按月或按工作量付费租用机器人，降低一次性投入。, one_en: Customers rent robots monthly or per task, lowering upfront cost., rel: [sell-hardware, use-cases]}
-    - {id: model-licensing, zh: 模型授权, en: Model Licensing, one: 把机器人大模型授权给本体厂商使用，按调用或台数收费。, one_en: Licensing robot foundation models to hardware makers, charged per call or per unit., rel: [rds, vla]}
-    - {id: daas, zh: 数据服务, en: Data-as-a-Service, one: 专门采集、标注、出售机器人训练数据。, one_en: Collecting, labeling and selling robot training data as a service., rel: [teleop, data-curation]}
+    - {id: sell-hardware, zh: 卖本体, en: Hardware Sales, one: 直接卖机器人整机，最传统的收入方式。, one_en: "Selling robots outright; the traditional revenue model.", rel: [raas]}
+    - {id: raas, zh: 机器人即服务, en: Robots-as-a-Service, abbr: RaaS, one: 客户按月或按工作量付费租用机器人，降低一次性投入。, one_en: "Customers rent robots monthly or per task, lowering upfront cost.", rel: [sell-hardware, use-cases]}
+    - {id: model-licensing, zh: 模型授权, en: Model Licensing, one: 把机器人大模型授权给本体厂商使用，按调用或台数收费。, one_en: "Licensing robot foundation models to hardware makers, charged per call or per unit.", rel: [rds, vla]}
+    - {id: daas, zh: 数据服务, en: Data-as-a-Service, one: 专门采集、标注、出售机器人训练数据。, one_en: "Collecting, labeling and selling robot training data as a service.", rel: [teleop, data-curation]}
   - id: m8-use
     zh: 场景
     en: Use Cases
     concepts:
-    - {id: use-cases, zh: 应用场景, en: Use Cases, aka: [manufacturing, logistics, retail, home robots, 制造, 物流, 零售, 家庭], one: 制造、物流、零售、家庭、科研教育；越结构化、越重复的场景越先落地。, one_en: Manufacturing, logistics, retail, homes, research and education; structured, repetitive settings deploy first., rel: [raas, real-eval]}
+    - {id: use-cases, zh: 应用场景, en: Use Cases, aka: [manufacturing, logistics, retail, home robots, 制造, 物流, 零售, 家庭], one: 制造、物流、零售、家庭、科研教育；越结构化、越重复的场景越先落地。, one_en: "Manufacturing, logistics, retail, homes, research and education; structured, repetitive settings deploy first.", rel: [raas, real-eval]}

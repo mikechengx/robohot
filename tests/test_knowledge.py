@@ -24,6 +24,8 @@ def test_knowledge_map_ids_and_links():
             for c in g["concepts"]:
                 for k in ("zh", "en", "one", "one_en"):
                     assert c.get(k), f"{c['id']} missing {k}"
+                # 行内 {...} 里没加引号的英文逗号会把句子截断成多余的空键
+                assert all(v is not None for v in c.values()), f"{c['id']} has a value cut at a comma; quote it"
                 for r in c.get("rel", []):
                     assert r in known, f"{c['id']} links to unknown {r}"
 

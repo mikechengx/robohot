@@ -1,0 +1,198 @@
+# M3 机器人基础模型：补充完整版概念页。M3 的另外 10 个完整版写在 site/knowledge.template.html 的 JS 里。
+# 格式同 m2.yaml。具体模型版本更新很快，这里只写原理和判断方法。
+
+video-generation:
+  zh:
+    analogy: "看到杯子被推到桌边，你脑子里会自动“放映”它掉下去摔碎的画面。视频预测模型就是让 AI 学会这种“脑内放映”。"
+    problem: "机器人要理解“动作会带来什么后果”，最直接的数据来源是视频：互联网上有海量视频，记录了物体如何运动、被操作。如果一个模型能根据当前画面和动作预测未来画面，它就隐含学到了一部分物理规律，可以用来做世界模型、生成训练数据或评估策略。"
+    how:
+      - ["大规模预训练", "在海量视频上训练扩散模型或自回归模型，学会生成连贯的视频帧。"]
+      - ["加入条件", "让生成以文字指令、当前图像或机器人动作为条件，变成“动作条件的视频预测”。"]
+      - ["机器人数据后训练", "用机器人视角的视频继续训练，让预测更贴近机器人场景。"]
+      - ["使用", "用于生成合成数据、在想象中评估动作、或者作为策略模型的预训练底座。"]
+    rigor: "<p>代表性模型包括通用视频生成模型（如 Sora、Veo、Wan）和面向物理 AI 的世界基础模型（如 NVIDIA Cosmos）。前者追求视觉质量，后者更强调物理一致性和可控性。视频生成用作世界模型时，关键不在画面好不好看，而在动作条件下的预测是否物理正确、是否长时间稳定。</p><p>主要局限：计算量大、推理慢，难以实时用于控制；容易出现物体凭空出现或消失、接触物理不正确等“幻觉”；像素级预测里有大量与任务无关的细节。这也是[[潜空间世界模型|Latent World Model]]路线出现的原因之一。</p>"
+    confuse:
+      - ["视频生成模型与世界模型", "视频生成是一种实现世界模型的方式；世界模型也可以不生成像素，只在潜空间预测。"]
+      - ["视频生成与 VLA", "视频生成预测未来画面；VLA 直接输出动作。也有模型同时预测画面和动作。"]
+    pits:
+      - "看到画面逼真，就认为模型理解了物理。"
+      - "用生成视频做训练数据却不检查其中的物理错误。"
+      - "忽视推理延迟，想直接把视频生成模型放进实时控制回路。"
+    quiz:
+      - ["视频生成模型用作世界模型时，最重要的是？", ["在动作条件下的预测是否物理正确、稳定", "画面分辨率越高越好", "生成速度不重要", "能否加背景音乐"], 0, "好看不等于物理正确。"]
+      - ["视频生成模型的一个主要局限是？", ["计算量大、推理慢，可能出现物理幻觉", "不能处理图像", "只能生成文字", "不需要训练数据"], 0, "这限制了它在实时控制中的使用。"]
+  en:
+    analogy: "When you see a cup pushed to the table's edge, your mind automatically plays the clip of it falling and shattering. Video prediction models teach AI that mental playback."
+    problem: "To understand the consequences of actions, robots can learn from video: the internet holds vast footage of objects moving and being handled. A model that predicts future frames from the current frame and an action has implicitly learned some physics, usable as a world model, a data generator or a policy evaluator."
+    how:
+      - ["Large-scale pretraining", "Train diffusion or autoregressive models on huge video corpora to generate coherent frames."]
+      - ["Add conditioning", "Condition generation on text instructions, the current image or robot actions: action-conditioned video prediction."]
+      - ["Robot post-training", "Continue training on robot-view video so predictions fit robot scenes."]
+      - ["Use", "Generate synthetic data, evaluate actions in imagination, or serve as a pretrained backbone for policies."]
+    rigor: "<p>Representative models include general video generators (Sora, Veo, Wan) and world foundation models for physical AI (such as NVIDIA Cosmos). The former chase visual quality; the latter stress physical consistency and controllability. As a world model, what matters is not how good the video looks but whether action-conditioned predictions are physically right and stable over time.</p><p>Main limits: heavy compute and slow inference, hard to use in real-time control; hallucinations such as objects appearing or vanishing and wrong contact physics; and pixel prediction spends effort on task-irrelevant detail. That is one reason latent world models emerged.</p>"
+    confuse:
+      - ["Video generation vs world model", "Video generation is one way to build a world model; a world model can also predict in latent space without pixels."]
+      - ["Video generation vs VLA", "Video generation predicts future frames; a VLA outputs actions. Some models predict both."]
+    pits:
+      - "Assuming realistic visuals mean the model understands physics."
+      - "Training on generated video without checking its physical errors."
+      - "Ignoring latency and trying to put a video generator directly in a real-time control loop."
+    quiz:
+      - ["What matters most when using video generation as a world model?", ["Whether action-conditioned predictions are physically correct and stable", "Higher resolution is always better", "Speed does not matter", "Whether it can add music"], 0, "Pretty is not the same as physically right."]
+      - ["A main limitation of video generation models?", ["Heavy compute, slow inference and possible physics hallucinations", "Cannot process images", "Only generate text", "Need no training data"], 0, "This limits real-time control use."]
+
+latent-world-model:
+  zh:
+    analogy: "下棋高手预想几步后的局面时，不会在脑子里画出棋盘的木纹和光影，只想“哪个子在哪、局势如何”。潜空间世界模型也只预测关键信息，不画像素。"
+    problem: "直接预测未来视频帧代价很大，而且大量计算花在了与任务无关的细节上（光影、纹理、背景）。对规划和控制来说，真正需要的是“状态会怎么变”，而不是每个像素的颜色。"
+    how:
+      - ["编码", "用编码器把图像等观测压缩成一个紧凑的特征向量（潜状态）。"]
+      - ["在潜空间预测", "训练一个模型，根据当前潜状态和动作预测下一个潜状态。"]
+      - ["训练目标", "有的方法同时重建图像（如 Dreamer 系列），有的只在特征空间里对齐预测和真实编码（如 [[JEPA|Joint-Embedding Predictive Architecture]] 路线）。"]
+      - ["用于规划或学习", "在潜空间里快速“推演”很多步，用于[[想象式规划|Planning in Imagination]]或训练策略。"]
+    rigor: "<p>Dreamer 系列（2019 年起）在潜空间中学习世界模型，并在“想象”出的轨迹上训练强化学习策略，大幅提高了样本效率。JEPA 路线（如 V-JEPA 系列）主张不重建像素，而是预测被遮挡部分的特征，学到更抽象、更稳健的表示，并已有工作展示用它做零样本机器人规划。</p><p>难点包括：潜空间可能“塌缩”成无用的表示，需要专门的训练技巧防止；潜空间里的预测不直观，难以检查是否正确；长时间推演误差会累积。</p>"
+    confuse:
+      - ["潜空间世界模型与视频生成", "视频生成预测像素；潜空间世界模型只预测压缩后的特征，更快但不直观。"]
+      - ["Dreamer 与 JEPA", "Dreamer 通常带图像重建，主要服务强化学习；JEPA 不重建像素，强调在特征空间预测。"]
+    pits:
+      - "以为潜空间预测准确就等于真实世界里也准确，忽视误差累积。"
+      - "表示塌缩却没有察觉，模型看起来损失很低但没学到东西。"
+    quiz:
+      - ["潜空间世界模型相比像素级视频预测的主要优点是？", ["计算更快，专注于与任务相关的信息", "画面更好看", "不需要训练", "不需要编码器"], 0, "不必生成每个像素。"]
+      - ["JEPA 路线的核心思想是？", ["在特征空间预测，而不重建像素", "只生成文字", "只做图像分类", "不用神经网络"], 0, "Joint-Embedding Predictive Architecture。"]
+  en:
+    analogy: "When a chess master imagines the position a few moves ahead, they do not picture wood grain and lighting, just where the pieces are and how things stand. A latent world model also predicts only what matters, not pixels."
+    problem: "Predicting future video frames is expensive, and much compute goes to task-irrelevant detail like lighting, texture and background. For planning and control, what you need is how the state will change, not every pixel's color."
+    how:
+      - ["Encode", "An encoder compresses images and other observations into a compact feature vector, the latent state."]
+      - ["Predict in latent space", "Train a model to predict the next latent state from the current one and an action."]
+      - ["Training objective", "Some methods also reconstruct images (e.g. the Dreamer series); others only align predicted and actual encodings in feature space (the JEPA line)."]
+      - ["Plan or learn", "Roll out many steps quickly in latent space for planning in imagination or policy training."]
+    rigor: "<p>The Dreamer series (from 2019) learns a world model in latent space and trains RL policies on imagined trajectories, greatly improving sample efficiency. The JEPA line (such as V-JEPA) avoids pixel reconstruction and predicts features of masked parts, learning more abstract, robust representations; work has shown it used for zero-shot robot planning.</p><p>Challenges: latent spaces can collapse into useless representations without special training tricks; latent predictions are not human-readable, so they are hard to check; and errors accumulate over long rollouts.</p>"
+    confuse:
+      - ["Latent world model vs video generation", "Video generation predicts pixels; a latent world model predicts compressed features, faster but less interpretable."]
+      - ["Dreamer vs JEPA", "Dreamer usually includes image reconstruction and serves RL; JEPA skips pixels and stresses prediction in feature space."]
+    pits:
+      - "Assuming accurate latent predictions mean accuracy in the real world, ignoring compounding error."
+      - "Missing representation collapse: loss looks low but nothing useful was learned."
+    quiz:
+      - ["Main advantage of a latent world model over pixel video prediction?", ["Faster and focused on task-relevant information", "Prettier images", "No training needed", "No encoder needed"], 0, "It does not render every pixel."]
+      - ["Core idea of the JEPA line?", ["Predict in feature space without reconstructing pixels", "Generate only text", "Only classify images", "No neural networks"], 0, "Joint-Embedding Predictive Architecture."]
+
+planning-in-imagination:
+  zh:
+    analogy: "要把沙发搬进房间，你会先在脑子里试几种角度：竖着进？斜着进？想清楚了再动手，省得真去撞墙。想象式规划就是让机器人先在“脑子里”试，再动手。"
+    problem: "在真实世界里试错又慢又危险，还会损坏东西。如果机器人有一个足够好的[[世界模型|World Model]]，就可以先在模型里预演多种动作，看哪种结果最好，再把最好的那种在现实中执行。"
+    how:
+      - ["提出候选", "随机采样或用策略生成多组候选动作序列。"]
+      - ["在世界模型中推演", "让世界模型预测每组动作会带来什么结果。"]
+      - ["打分", "用奖励函数或与目标图像的相似度评价每个结果。"]
+      - ["执行与重来", "执行得分最高的方案的第一步或前几步，再根据新观察重新规划，和 MPC 类似。"]
+    rigor: "<p>这一思路与[[模型预测控制|Model Predictive Control]]一脉相承，区别是模型由数据学来，而不是人工推导的物理方程。常用的优化方法有交叉熵方法（CEM）和 MPPI 等基于采样的优化。代表工作包括 PlaNet、TD-MPC 系列，以及利用视频或潜空间世界模型做机器人操作规划的研究。</p><p>它的效果上限由世界模型的准确性决定：如果模型在某些情况下预测错了，规划器会“钻空子”，选出在模型里看起来很好、在现实中失败的动作，这叫模型利用（model exploitation）。推理时需要大量推演，计算成本也是实际部署的障碍。</p>"
+    confuse:
+      - ["想象式规划与 MPC", "原理相同；经典 MPC 用人工推导的物理模型，想象式规划通常用学到的世界模型。"]
+      - ["想象式规划与测试时计算", "想象式规划是测试时计算的一种：推理时多花计算去推演和比较方案。"]
+    pits:
+      - "规划器利用世界模型的错误，选出现实中行不通的动作。"
+      - "推演步数太多，误差累积，导致远期预测失真。"
+    quiz:
+      - ["想象式规划效果的上限主要由什么决定？", ["世界模型预测的准确性", "机器人的颜色", "网络带宽", "屏幕分辨率"], 0, "模型错了，规划就会被误导。"]
+      - ["“模型利用”指的是？", ["规划器选出在模型里看似很好、现实中失败的动作", "模型被盗用", "模型被开源", "模型训练太快"], 0, "规划器会钻模型误差的空子。"]
+  en:
+    analogy: "Before moving a sofa into a room, you try angles in your head: upright? tilted? You decide first so you do not actually hit the wall. Planning in imagination lets robots try things in their head before acting."
+    problem: "Trial and error in the real world is slow, risky and breaks things. With a good enough world model, a robot can rehearse several action options in the model, see which turns out best, and execute that one for real."
+    how:
+      - ["Propose", "Sample or use a policy to generate several candidate action sequences."]
+      - ["Roll out in the world model", "Have the world model predict the outcome of each."]
+      - ["Score", "Rate outcomes with a reward function or similarity to a goal image."]
+      - ["Execute and repeat", "Execute the first step(s) of the best plan, then replan from new observations, much like MPC."]
+    rigor: "<p>This idea descends from model predictive control, except the model is learned from data rather than derived by hand. Common optimizers are sampling-based methods like the cross-entropy method (CEM) and MPPI. Representative work includes PlaNet, the TD-MPC series and research using video or latent world models for manipulation planning.</p><p>Performance is capped by world-model accuracy: where the model is wrong, the planner exploits it, picking actions that look great in the model but fail in reality, called model exploitation. Many rollouts at inference also make compute a deployment hurdle.</p>"
+    confuse:
+      - ["Planning in imagination vs MPC", "Same principle; classic MPC uses hand-derived physics models, imagination planning usually uses learned world models."]
+      - ["Planning in imagination vs test-time compute", "It is one form of test-time compute: spending more compute at inference to roll out and compare options."]
+    pits:
+      - "The planner exploits world-model errors and picks actions that fail in reality."
+      - "Too many rollout steps let errors compound and distort long-range predictions."
+    quiz:
+      - ["What mainly caps the performance of planning in imagination?", ["The accuracy of the world model's predictions", "Robot color", "Network bandwidth", "Screen resolution"], 0, "A wrong model misleads the planner."]
+      - ["What is model exploitation?", ["The planner picks actions that look good in the model but fail in reality", "The model is stolen", "The model is open-sourced", "The model trains too fast"], 0, "The planner games the model's errors."]
+
+success-rate:
+  zh:
+    analogy: "一个篮球运动员说“我投进了 9 个”，你会追问：投了几个？离篮筐多远？有没有人防守？机器人的成功率也一样，脱离试验次数和条件，这个数字没有意义。"
+    problem: "机器人论文和新闻最常用成功率来说明能力，但不同团队的测试条件、任务定义、试验次数差异巨大。只看一个百分比，很容易被误导，也无法横向比较。"
+    how:
+      - ["定义成功", "事先写清楚什么算成功：物体是否放进目标区域、是否允许重试、是否有时间限制。"]
+      - ["报告试验次数", "成功率 = 成功次数 / 总次数，必须同时报告总次数，比如 18/20。"]
+      - ["说明条件", "物体、场景、初始位置是否与训练时相同，有无人工干预。"]
+      - ["给出不确定度", "试验次数少时，用[[置信区间|Confidence Interval]]说明结果的可靠范围。"]
+    rigor: "<p>成功率是一个二项分布的估计量。试验次数少时误差很大：20 次中成功 18 次（90%），95% 置信区间大约是 70% 到 97%。因此两个方法在 20 次试验中分别是 85% 和 90%，通常不能说明谁更好。</p><p>常见的补充指标有：部分成功或分阶段得分、完成时间、需要人工干预的次数、平均无干预连续工作时长等。对长程任务，单步成功率连乘会迅速下降：每一步 95%，连续 10 步全部成功只有约 60%。</p>"
+    confuse:
+      - ["成功率与准确率", "准确率常用于分类等单次判断；成功率衡量完整任务是否完成，受整个执行过程影响。"]
+      - ["仿真成功率与真机成功率", "仿真中的成功率通常更高、更容易测；真机成功率才反映真实能力。"]
+    pits:
+      - "只报告百分比，不报告试验次数和条件。"
+      - "挑选最好的一批试验结果报告。"
+      - "用 10 次试验的差异得出“方法 A 明显优于 B”。"
+    quiz:
+      - ["“成功率 90%”最需要补充的信息是？", ["试验次数和测试条件", "机器人颜色", "发布时间", "作者人数"], 0, "18/20 和 900/1000 的可信度完全不同。"]
+      - ["每一步成功率 95%，连续 10 步全部成功的概率约为？", ["约 60%", "约 95%", "约 99%", "约 10%"], 0, "0.95 的 10 次方约等于 0.6。"]
+  en:
+    analogy: "A basketball player says 'I made 9 shots'. You ask: out of how many, from how far, with any defense? Robot success rates are the same: without trial counts and conditions, the number means little."
+    problem: "Papers and news cite success rates to show capability, but test conditions, task definitions and trial counts vary wildly between teams. A bare percentage easily misleads and cannot be compared across work."
+    how:
+      - ["Define success", "State in advance what counts: object in the target zone, retries allowed or not, time limit."]
+      - ["Report trial counts", "Success rate = successes / total; always give the total, e.g. 18/20."]
+      - ["State conditions", "Are objects, scenes and start positions the same as training? Any human intervention?"]
+      - ["Give uncertainty", "With few trials, use a confidence interval to show the plausible range."]
+    rigor: "<p>Success rate is a binomial estimate. With few trials the error is large: 18 of 20 (90%) has a 95% confidence interval of roughly 70% to 97%. So 85% vs 90% over 20 trials usually does not show which method is better.</p><p>Common complementary metrics: partial or staged scores, completion time, number of human interventions, and mean time between interventions. For long-horizon tasks, per-step rates multiply and fall fast: 95% per step over 10 steps is only about 60% overall.</p>"
+    confuse:
+      - ["Success rate vs accuracy", "Accuracy usually scores single predictions like classification; success rate measures whether a whole task was completed, affected by the entire execution."]
+      - ["Sim vs real success rate", "Sim success is usually higher and easier to measure; real-robot success reflects true capability."]
+    pits:
+      - "Reporting only a percentage without trial count and conditions."
+      - "Cherry-picking the best batch of trials."
+      - "Concluding 'A clearly beats B' from a difference over 10 trials."
+    quiz:
+      - ["What does '90% success' most need alongside it?", ["Trial count and test conditions", "Robot color", "Release date", "Number of authors"], 0, "18/20 and 900/1000 differ greatly in reliability."]
+      - ["At 95% per step, the chance of 10 steps all succeeding is about?", ["About 60%", "About 95%", "About 99%", "About 10%"], 0, "0.95 to the 10th power is about 0.6."]
+
+generalization-test:
+  zh:
+    analogy: "学生把练习册的答案背下来，考原题能拿满分，换个数字就不会了。泛化测试就是给机器人出“新题”，看它是真学会了还是背下来了。"
+    problem: "机器人策略在训练用过的物体、场景和指令上往往表现很好，但真实部署总会遇到没见过的情况。如果只在训练分布内测试，就会高估能力；需要系统地测试在“新东西”上的表现。"
+    how:
+      - ["划分维度", "按变化的类型分别测：新物体（颜色、形状、类别）、新场景（背景、光照、桌面）、新指令（同义改写、新组合）、新位置和干扰物。"]
+      - ["设置难度梯度", "从轻微变化到完全没见过的类别，逐级测试。"]
+      - ["与训练内对比", "报告训练内和训练外的成功率差距，差距越小泛化越好。"]
+      - ["控制变量", "每次只改变一个因素，才能知道是哪个因素导致失败。"]
+    rigor: "<p>很多研究会把泛化分为视觉泛化（外观变化）、语义泛化（新物体类别或新概念）、行为泛化（新动作组合）和本体泛化（新机器人）等。仿真基准（如一些带分布外划分的操作基准）便于大规模、可复现地测试；真机测试更可信但成本高、难以复现。</p><p>要警惕的是：“新物体”在训练数据里可能出现过相似样本，预训练数据规模越大越难确认什么是真正“没见过”。公开、清晰的测试协议是判断泛化结论可信度的关键。</p>"
+    confuse:
+      - ["泛化测试与鲁棒性测试", "泛化测试关注新物体、新场景、新任务；鲁棒性测试关注干扰、噪声、扰动下能否保持性能。两者有重叠。"]
+      - ["零样本与少样本", "零样本是完全没给新任务的示范；少样本是给了少量示范。"]
+    pits:
+      - "只在训练场景测试，宣称“通用”。"
+      - "一次改变多个因素，无法定位失败原因。"
+      - "把与训练数据高度相似的物体当成“新物体”。"
+    quiz:
+      - ["泛化测试最主要的目的是？", ["区分真正学会与记住训练数据", "测量电池容量", "测试网络速度", "测试屏幕亮度"], 0, "看在新情况下表现如何。"]
+      - ["为什么每次只改变一个因素？", ["才能知道是哪个因素导致失败", "这样更省电", "这样更好看", "这样不需要记录"], 0, "控制变量才能定位问题。"]
+  en:
+    analogy: "A student memorizes the workbook answers, aces the same questions, then fails when the numbers change. Generalization tests give robots new questions to see whether they learned or memorized."
+    problem: "Robot policies often do well on the objects, scenes and instructions they trained on, but deployment always brings the unseen. Testing only in-distribution overstates capability; performance on new things must be tested systematically."
+    how:
+      - ["Split by axis", "Test each kind of change: new objects (color, shape, category), new scenes (background, lighting, table), new instructions (paraphrases, new combinations), new positions and distractors."]
+      - ["Grade difficulty", "Step from slight variations to entirely unseen categories."]
+      - ["Compare to in-distribution", "Report the gap between in- and out-of-distribution success; smaller gaps mean better generalization."]
+      - ["Control variables", "Change one factor at a time to know which one causes failure."]
+    rigor: "<p>Research often splits generalization into visual (appearance), semantic (new object categories or concepts), behavioral (new action combinations) and embodiment (new robots). Simulation benchmarks with out-of-distribution splits allow large, reproducible tests; real-robot tests are more credible but costly and hard to reproduce.</p><p>Beware: a 'new object' may have close look-alikes in training data, and the larger the pretraining data, the harder it is to confirm what is truly unseen. Public, clear test protocols are key to trusting generalization claims.</p>"
+    confuse:
+      - ["Generalization vs robustness testing", "Generalization tests new objects, scenes and tasks; robustness tests whether performance holds under disturbances, noise and perturbations. They overlap."]
+      - ["Zero-shot vs few-shot", "Zero-shot gives no demonstrations of the new task; few-shot gives a handful."]
+    pits:
+      - "Testing only in training scenes and claiming generality."
+      - "Changing several factors at once, so failures cannot be attributed."
+      - "Counting objects very similar to training data as 'new'."
+    quiz:
+      - ["The main purpose of generalization testing?", ["Separate real learning from memorizing training data", "Measure battery capacity", "Test network speed", "Test screen brightness"], 0, "See how it does in new situations."]
+      - ["Why change one factor at a time?", ["To know which factor causes failure", "To save power", "To look better", "To avoid recording"], 0, "Controlled variables locate the problem."]
