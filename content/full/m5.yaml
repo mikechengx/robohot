@@ -1,0 +1,453 @@
+# M5 仿真到现实：完整版概念页。格式同 m2.yaml（自测题选项在页面上会自动打乱）。
+
+# ===================== 动力学差距 =====================
+dynamics-gap:
+  zh:
+    analogy: "在驾校模拟器里开得再好，第一次上真路还是会发现：方向盘手感不一样、刹车更灵、路面有坑。仿真和现实之间的这些差别，就是 Sim2Real 差距。"
+    problem: "仿真训练便宜、安全、能大规模并行，但仿真永远不完美。如果不处理差距，仿真里表现完美的策略一上真机就摔倒、抓不住。缩小或绕过这个差距，是用仿真训练机器人的核心问题。"
+    how:
+      - ["找出差距", "对比仿真与真机在同样动作下的表现：轨迹、力、画面哪里不一样。"]
+      - ["让仿真更像现实", "[[系统辨识|System Identification]]、[[执行器建模|Actuator Modeling]]、[[现实到仿真|Real2Sim]]重建。"]
+      - ["让策略更不挑环境", "[[域随机化|Domain Randomization]]，让策略见过足够多的变化。"]
+      - ["真机少量校正", "必要时用少量真机数据微调或在线适应。"]
+    rigor: "<p>差距来源可以分两类：[[动力学差距|Dynamics Gap]]（质量、摩擦、电机特性、延迟、接触模型不准）和[[感知差距|Perception Gap]]（图像外观、深度噪声、传感器延迟不同）。数学上，可以把仿真看作对真实转移分布 P<sub>real</sub>(s'|s,a) 的近似 P<sub>sim</sub>，Sim2Real 就是让在 P<sub>sim</sub> 下学到的策略在 P<sub>real</sub> 下仍然表现良好。</p><p>两条主路线互补：一是缩小差距（让 P<sub>sim</sub> 更接近 P<sub>real</sub>）；二是让策略对差距鲁棒（在一族 P<sub>sim</sub> 上训练，覆盖 P<sub>real</sub>）。腿式机器人运动控制已经能做到“零样本”迁移，接触丰富的精细操作仍然困难得多。</p>"
+    confuse:
+      - ["Sim2Real 与 Real2Sim", "Sim2Real 是把仿真里学到的东西用到现实；Real2Sim 是把现实场景搬进仿真，常用来缩小差距。"]
+      - ["动力学差距与感知差距", "动力学差距是“动起来不一样”（力、摩擦、延迟）；感知差距是“看起来不一样”（光照、纹理、噪声）。"]
+    pits:
+      - "只看仿真成功率就宣称可部署，没有真机验证。"
+      - "忽略控制延迟：仿真里动作立即生效，真机有几十毫秒延迟。"
+      - "以为随机化范围越大越好，结果策略变得过于保守、性能下降。"
+    quiz:
+      - ["下面哪项属于“动力学差距”？", ["真机电机有延迟、摩擦与仿真不同", "仿真画面颜色偏暗", "相机分辨率不同", "文件格式不同"], 0, "动力学差距是关于力、运动和时间响应的差别。"]
+      - ["Sim2Real 的两条主路线是？", ["缩小差距，以及让策略对差距鲁棒", "只用真机训练，或只用仿真训练", "换更贵的电脑", "提高屏幕分辨率"], 0, "让仿真更像现实，同时让策略不挑环境。"]
+  en:
+    analogy: "However well you drive in a simulator, your first real drive reveals a different steering feel, sharper brakes and potholes. Those differences between simulation and reality are the sim-to-real gap."
+    problem: "Simulation is cheap, safe and parallel, but never perfect. Ignore the gap and a policy that is flawless in sim falls over or drops things on hardware. Closing or sidestepping the gap is the core problem of training robots in simulation."
+    how:
+      - ["Find the gap", "Compare sim and hardware under the same actions: trajectories, forces, images."]
+      - ["Make sim more real", "System identification, actuator modeling, real-to-sim reconstruction."]
+      - ["Make the policy less picky", "Domain randomization so the policy has seen enough variation."]
+      - ["Correct on hardware", "Fine-tune or adapt online with a little real data when needed."]
+    rigor: "<p>Sources fall into two kinds: the dynamics gap (mass, friction, motor behavior, latency, contact model errors) and the perception gap (appearance, depth noise, sensor latency). Formally, simulation approximates the real transition distribution P<sub>real</sub>(s'|s,a) with P<sub>sim</sub>; sim-to-real means a policy trained under P<sub>sim</sub> still performs under P<sub>real</sub>.</p><p>Two complementary routes: narrow the gap (bring P<sub>sim</sub> closer to P<sub>real</sub>) and make policies robust to it (train over a family of P<sub>sim</sub> covering P<sub>real</sub>). Legged locomotion now transfers zero-shot; contact-rich fine manipulation is still much harder.</p>"
+    confuse:
+      - ["Sim-to-real vs real-to-sim", "Sim-to-real uses what was learned in sim in reality; real-to-sim brings real scenes into sim, often to shrink the gap."]
+      - ["Dynamics gap vs perception gap", "The dynamics gap is about moving differently (force, friction, latency); the perception gap is about looking different (lighting, texture, noise)."]
+    pits:
+      - "Claiming deployability from sim success alone, without hardware validation."
+      - "Ignoring control latency: sim actions act instantly, hardware lags tens of milliseconds."
+      - "Assuming wider randomization is always better; policies can become overly conservative."
+    quiz:
+      - ["Which is part of the dynamics gap?", ["Real motors have latency and friction unlike sim", "Sim images are darker", "Different camera resolution", "Different file formats"], 0, "The dynamics gap concerns force, motion and timing."]
+      - ["The two main sim-to-real routes are…", ["Narrowing the gap and making policies robust to it", "Train only on hardware or only in sim", "Buy a pricier computer", "Raise screen resolution"], 0, "Make sim more realistic and make the policy less picky."]
+
+domain-randomization:
+  zh:
+    analogy: "与其让学生只在一间教室考试，不如让他在嘈杂的、安静的、冷的、热的各种教室都考过。等到真正的考场，不过是他见过的又一种情况。"
+    problem: "仿真参数永远不可能和真机完全一致。域随机化不去追求“完全一样”，而是在训练时随机改变各种参数，让策略学会在一大片可能的世界里都能工作，真实世界只是其中之一。"
+    how:
+      - ["选参数", "确定哪些量可能与现实不同：质量、摩擦、电机强度、延迟、光照、纹理、相机位置等。"]
+      - ["定范围", "为每个参数设定合理的随机范围，覆盖真实值。"]
+      - ["每回合重抽", "每个训练回合（或每隔一段时间）重新随机采样参数。"]
+      - ["检验鲁棒性", "在没见过的参数组合上测试，再上真机验证。"]
+    rigor: "<p>形式上是在参数分布 ξ ~ p(ξ) 下训练：max<sub>π</sub> E<sub>ξ</sub>[J(π; ξ)]，希望真实参数 ξ<sub>real</sub> 落在分布支撑内。[[视觉域随机化|Visual Domain Randomization]]（Tobin 等，2017）随机纹理、光照、相机，让仅用仿真图像训练的检测器在真实图片上可用；[[动力学随机化|Dynamics Randomization]]则随机物理参数。</p><p>OpenAI 用[[自动域随机化|Automatic Domain Randomization, ADR]]训练机械手单手解魔方：当策略在当前范围表现足够好时自动扩大范围。范围太窄迁移不了，太宽策略会变保守甚至学不会，常与课程学习结合。</p>"
+    confuse:
+      - ["域随机化与系统辨识", "系统辨识想测准真实参数；域随机化承认测不准，转而让策略适应一整片参数范围。两者常一起用：先辨识出大致值，再在附近随机。"]
+      - ["域随机化与数据增强", "数据增强通常是对已有图片做裁剪、调色；域随机化是在仿真生成数据时就改变物理和渲染参数，范围更广。"]
+    pits:
+      - "随机范围没有覆盖真实值，迁移照样失败。"
+      - "范围设得过宽，策略为了“处处能用”而变得迟缓保守。"
+      - "只随机外观不随机动力学（或反之），另一类差距依然存在。"
+    quiz:
+      - ["域随机化的核心思路是？", ["让策略在一大片随机参数下都能工作，现实只是其中一种情况", "把仿真参数测得和真机完全一致", "只在真机上训练", "减少训练数据"], 0, "不求一模一样，而求覆盖。"]
+      - ["随机范围设得过宽可能导致？", ["策略变得过于保守、性能下降", "训练完全不需要时间", "仿真变得更真实", "没有任何影响"], 0, "要应付所有极端情况，策略只好放弃效率。"]
+  en:
+    analogy: "Rather than letting a student practice in one classroom, have them take tests in noisy, quiet, cold and hot rooms. The real exam hall is just one more situation they've seen."
+    problem: "Sim parameters never match hardware exactly. Domain randomization doesn't chase a perfect match; it randomizes parameters during training so the policy works across a wide range of worlds, with reality as just one of them."
+    how:
+      - ["Pick parameters", "What might differ from reality: mass, friction, motor strength, latency, lighting, textures, camera pose."]
+      - ["Set ranges", "Give each parameter a plausible range that covers the real value."]
+      - ["Resample each episode", "Draw new values every episode or periodically."]
+      - ["Test robustness", "Evaluate on unseen combinations, then validate on hardware."]
+    rigor: "<p>Formally, train under a parameter distribution ξ ~ p(ξ): max<sub>π</sub> E<sub>ξ</sub>[J(π; ξ)], hoping the real ξ<sub>real</sub> lies within its support. Visual domain randomization (Tobin et al., 2017) randomized textures, lighting and cameras so a detector trained only on sim images worked on real photos; dynamics randomization varies physical parameters.</p><p>OpenAI used automatic domain randomization (ADR) to train a robot hand to solve a Rubik's cube, widening ranges whenever the policy performed well enough. Too narrow and transfer fails; too wide and the policy turns conservative or fails to learn, so it is often paired with curricula.</p>"
+    confuse:
+      - ["Domain randomization vs system identification", "System ID tries to measure true parameters; domain randomization accepts uncertainty and trains across a range. They combine well: identify roughly, randomize around it."]
+      - ["Domain randomization vs data augmentation", "Augmentation edits existing images (crops, color); domain randomization changes physics and rendering when generating sim data, far more broadly."]
+    pits:
+      - "Ranges that don't cover the real value still fail to transfer."
+      - "Overly wide ranges make the policy sluggish and conservative."
+      - "Randomizing only appearance or only dynamics leaves the other gap open."
+    quiz:
+      - ["The core idea of domain randomization?", ["Make the policy work across many random worlds, with reality as one of them", "Match sim parameters exactly to hardware", "Train only on hardware", "Use less data"], 0, "Coverage, not an exact match."]
+      - ["Overly wide randomization ranges can cause…", ["An overly conservative, lower-performing policy", "Zero training time", "More realistic sim", "Nothing"], 0, "To handle every extreme, the policy gives up efficiency."]
+  tl:
+    - ["2017", "视觉域随机化", "Tobin 等用随机纹理与光照，让仿真训练的检测器在真实图像上可用", "Tobin et al. randomize textures and lighting so sim-trained detectors work on real images"]
+    - ["2018", "动力学随机化", "随机物理参数让机械臂策略迁移到真机", "Randomized physics transfers arm policies to hardware"]
+    - ["2019", "ADR 解魔方", "OpenAI 用自动域随机化训练机械手单手解魔方", "OpenAI uses automatic domain randomization for one-handed Rubik's cube solving"]
+
+system-identification:
+  zh:
+    analogy: "裁缝做衣服前要先量尺寸。系统辨识就是给机器人“量尺寸”：通过实验测出它到底多重、关节有多少摩擦、电机有多大劲，再把这些数填进仿真。"
+    problem: "仿真器里的参数（质量、惯量、摩擦、阻尼）如果和真机差得多，仿真就不可信。系统辨识用真机实验数据反推这些参数，让仿真的行为更接近真机，是缩小动力学差距最直接的方法。"
+    how:
+      - ["设计激励", "让真机执行能“激发”各种动态的动作，比如不同速度和加速度的关节运动。"]
+      - ["记录数据", "测量关节位置、速度、电流或力矩。"]
+      - ["拟合参数", "调整仿真参数，让仿真在相同输入下的输出最接近真机数据。"]
+      - ["验证", "用另一组没参与拟合的动作检验仿真是否也能对上。"]
+    rigor: "<p>刚体动力学对惯性参数是线性的：τ = Y(q, q̇, q̈)·θ，其中 θ 包含质量、质心、惯量等，Y 为回归矩阵，因此可以用最小二乘求解。摩擦（库仑摩擦、粘性摩擦）通常作为附加项一起辨识。</p><p>对于难以解析建模的部分（如接触、复杂执行器），可以用优化或贝叶斯方法在仿真里搜索参数，或借助[[可微仿真|Differentiable Simulation]]直接求梯度。辨识得到的通常是“名义值”，再在其附近做域随机化以应对剩余不确定性。</p>"
+    confuse:
+      - ["系统辨识与域随机化", "系统辨识想把参数测准；域随机化承认参数不准，用随机覆盖。常组合使用。"]
+      - ["系统辨识与执行器建模", "系统辨识一般针对整个机器人的物理参数；执行器建模专门刻画电机和减速器从指令到实际力矩的行为。"]
+    pits:
+      - "激励动作太单一，很多参数无法被准确辨识。"
+      - "只在一种负载、一种温度下辨识，换了条件参数就变了。"
+      - "拟合过度：在拟合数据上对得很好，换一组动作就对不上。"
+    quiz:
+      - ["系统辨识的目标是？", ["用真机实验数据反推仿真参数，让仿真更像真机", "随机改变仿真参数", "提高画面分辨率", "压缩模型大小"], 0, "它是“给机器人量尺寸”。"]
+      - ["为什么要用没参与拟合的动作做验证？", ["检查辨识结果是否真的泛化，而不是过拟合", "为了好看", "节省电量", "仿真器要求"], 0, "只在拟合数据上对得上，可能只是记住了数据。"]
+  en:
+    analogy: "A tailor measures before cutting. System identification measures the robot: through experiments it finds how heavy it really is, how much friction its joints have and how strong its motors are, then feeds those numbers to the simulator."
+    problem: "If sim parameters (mass, inertia, friction, damping) are far from the real robot, the sim can't be trusted. System identification infers them from hardware data so sim behavior matches reality, the most direct way to shrink the dynamics gap."
+    how:
+      - ["Design excitation", "Run motions that excite varied dynamics, such as joint motions at different speeds and accelerations."]
+      - ["Record", "Measure joint positions, velocities, currents or torques."]
+      - ["Fit", "Adjust sim parameters so sim outputs best match the recorded data for the same inputs."]
+      - ["Validate", "Check on motions not used for fitting."]
+    rigor: "<p>Rigid-body dynamics is linear in inertial parameters: τ = Y(q, q̇, q̈)·θ, where θ holds masses, centers of mass and inertias and Y is a regressor, so least squares applies. Friction (Coulomb, viscous) is usually identified alongside.</p><p>For parts hard to model analytically, such as contact or complex actuators, parameters can be searched in sim with optimization or Bayesian methods, or obtained via gradients from differentiable simulation. Identified values serve as nominal values around which domain randomization covers remaining uncertainty.</p>"
+    confuse:
+      - ["System ID vs domain randomization", "System ID measures parameters precisely; domain randomization accepts uncertainty and covers it. They are often combined."]
+      - ["System ID vs actuator modeling", "System ID usually targets the whole robot's physical parameters; actuator modeling specifically captures how commands become actual torque in motors and gearboxes."]
+    pits:
+      - "Monotonous excitation leaves many parameters unidentifiable."
+      - "Identifying under one load and temperature fails when conditions change."
+      - "Overfitting: great on fitting data, wrong on new motions."
+    quiz:
+      - ["What is system identification for?", ["Inferring sim parameters from hardware data so sim matches reality", "Randomizing sim parameters", "Raising image resolution", "Compressing models"], 0, "It measures the robot."]
+      - ["Why validate on motions not used for fitting?", ["To check the result generalizes rather than overfits", "Looks nicer", "Saves power", "Simulators require it"], 0, "Matching only the fitting data may just be memorization."]
+
+actuator-modeling:
+  zh:
+    analogy: "你踩油门，车并不是瞬间加速：发动机要反应、变速箱有损耗、还有一点延迟。电机也一样，“下指令”和“真正出力”之间有一段复杂的过程，执行器建模就是把这段过程搬进仿真。"
+    problem: "大多数仿真器默认电机是理想的：要多少力矩就立刻给多少。真实电机有延迟、带宽限制、摩擦、饱和和发热，忽略这些，腿式机器人的策略一上真机就会抖动或摔倒。执行器建模是腿式机器人 Sim2Real 成功的关键之一。"
+    how:
+      - ["采集数据", "在真机上给关节各种指令，记录指令、实际位置、速度、电流或力矩。"]
+      - ["建立模型", "用解析模型（如带饱和的 PD 加延迟）或神经网络拟合“指令 → 实际力矩”。"]
+      - ["接入仿真", "在仿真中用这个模型替代理想电机。"]
+      - ["联合随机化", "对模型参数（增益、延迟）再做小范围随机化。"]
+    rigor: "<p>Hwangbo 等（2019，ANYmal）训练了一个[[执行器网络|Actuator Network]]：输入最近几个时刻的位置误差和速度，输出实际力矩，用它替代仿真中的理想执行器后，四足策略实现了零样本迁移。</p><p>解析方法通常包括：位置控制环的 PD 增益、力矩饱和与速度-力矩曲线、传动摩擦、通信与控制延迟。对准直驱（QDD）电机，解析模型往往已足够；对高减速比或液压执行器，非线性更强，学习模型更有优势。</p>"
+    confuse:
+      - ["执行器建模与系统辨识", "系统辨识针对整体物理参数；执行器建模专注电机、减速器从指令到实际输出的动态行为。"]
+      - ["执行器延迟与推理延迟", "执行器延迟发生在电机和驱动器层；推理延迟发生在策略计算层。两者都要在仿真中考虑。"]
+    pits:
+      - "只建模平均响应，忽略了随温度上升而变化的电机特性。"
+      - "数据只在空载下采集，带载时模型不准。"
+      - "仿真中的控制频率与真机不同，执行器模型的时间尺度就对不上。"
+    quiz:
+      - ["执行器建模主要解决的问题是？", ["仿真里电机太理想，与真实电机的延迟、饱和、摩擦不符", "画面太暗", "文件太大", "网络太慢"], 0, "理想电机是 Sim2Real 失败的常见原因。"]
+      - ["ANYmal 的“执行器网络”输入什么、输出什么？", ["输入近期的位置误差和速度，输出实际力矩", "输入图片，输出文字", "输入语言，输出视频", "输入温度，输出颜色"], 0, "它学习从控制指令相关信号到实际力矩的映射。"]
+  en:
+    analogy: "Press the accelerator and the car doesn't jump forward instantly: the engine reacts, the gearbox loses some power and there's a delay. Motors are the same; actuator modeling brings that process between command and actual force into simulation."
+    problem: "Most simulators assume ideal motors that deliver any torque instantly. Real motors have latency, bandwidth limits, friction, saturation and heating; ignore them and legged policies jitter or fall on hardware. Actuator modeling is a key ingredient of legged sim-to-real."
+    how:
+      - ["Collect data", "Send varied commands to real joints and record commands, positions, velocities, currents or torques."]
+      - ["Build a model", "Fit command-to-torque behavior with an analytic model (saturated PD plus delay) or a neural network."]
+      - ["Plug into sim", "Replace the ideal motor in simulation."]
+      - ["Randomize jointly", "Add small randomization to model parameters such as gains and delay."]
+    rigor: "<p>Hwangbo et al. (2019, ANYmal) trained an actuator network that maps recent position errors and velocities to actual torque; replacing the ideal actuator with it enabled zero-shot quadruped transfer.</p><p>Analytic models typically include position-loop PD gains, torque saturation and torque-speed curves, transmission friction, and communication and control latency. For quasi-direct-drive motors analytic models often suffice; high-ratio gearboxes or hydraulics are more nonlinear, favoring learned models.</p>"
+    confuse:
+      - ["Actuator modeling vs system identification", "System ID targets overall physical parameters; actuator modeling focuses on the dynamic behavior from command to actual output in motors and gearboxes."]
+      - ["Actuator latency vs inference latency", "Actuator latency arises in motors and drivers; inference latency arises in policy computation. Simulate both."]
+    pits:
+      - "Modeling only average response misses motor changes as temperature rises."
+      - "Data collected unloaded makes the model wrong under load."
+      - "A sim control rate different from hardware mismatches the actuator model's time scale."
+    quiz:
+      - ["What problem does actuator modeling mainly solve?", ["Sim motors are too ideal compared with real latency, saturation and friction", "Images too dark", "Files too large", "Slow network"], 0, "Ideal motors are a common cause of sim-to-real failure."]
+      - ["What goes into and out of ANYmal's actuator network?", ["Recent position errors and velocities in, actual torque out", "Images in, text out", "Language in, video out", "Temperature in, colors out"], 0, "It learns the mapping from command-related signals to actual torque."]
+  tl:
+    - ["2019", "执行器网络", "Hwangbo 等用学习的执行器模型实现 ANYmal 四足零样本 Sim2Real", "Hwangbo et al. use a learned actuator model for zero-shot ANYmal sim-to-real"]
+
+# ===================== 视觉差距 =====================
+photoreal-rendering:
+  zh:
+    analogy: "早期游戏画面一看就是“假的”，现在的电影特效却能以假乱真。仿真画面越接近照片，机器人在仿真里学会“看”的东西就越能直接用到现实。"
+    problem: "依赖相机的策略（如 VLA）在仿真图像上训练，遇到真实照片里的光照、反光、阴影、纹理就可能认不出来。真实感渲染让仿真图像更接近真实，缩小视觉差距。"
+    how:
+      - ["真实材质", "使用基于物理的材质（金属、塑料、布料的反射特性）。"]
+      - ["真实光照", "用光线追踪模拟阴影、反射、间接光照。"]
+      - ["相机模拟", "模拟镜头畸变、景深、运动模糊、噪声。"]
+      - ["随机化补充", "在逼真渲染基础上，再随机光照和材质，提高鲁棒性。"]
+    rigor: "<p>[[基于物理的渲染|Physically Based Rendering, PBR]]按能量守恒和材质的微表面模型计算光照；[[光线追踪|Ray Tracing]]追踪光线在场景中的多次反弹，能正确产生阴影、反射和全局光照，但计算量大。Isaac Sim 等平台使用 RTX 实时光线追踪。</p><p>代价是速度：真实感渲染会显著降低并行环境数量。常见折中是训练时用较快的渲染加强随机化，评测或生成数据时用高质量渲染；也可以用生成模型对渲染图做“真实化”增强。</p>"
+    confuse:
+      - ["真实感渲染与域随机化", "真实感渲染让仿真像现实；视觉域随机化让仿真千变万化。两者方向不同、可以结合。"]
+      - ["渲染与重建", "渲染是从 3D 场景生成图像；重建是从真实图像恢复 3D 场景（如高斯泼溅）。"]
+    pits:
+      - "画面逼真但相机参数（视场角、位置）与真机不一致，策略依然出错。"
+      - "全程用高质量渲染，训练速度慢到不可用。"
+      - "只追求画面好看，忽略了深度图等其他传感器的噪声模拟。"
+    quiz:
+      - ["真实感渲染主要缩小的是哪类差距？", ["视觉 / 感知差距", "电机延迟差距", "摩擦系数差距", "通信协议差距"], 0, "它让仿真图像更像真实照片。"]
+      - ["真实感渲染的主要代价是？", ["计算量大，能并行的环境数减少", "不能显示颜色", "无法加载机器人", "没有代价"], 0, "光线追踪等技术很耗算力。"]
+  en:
+    analogy: "Early video games looked obviously fake; today's film effects pass for real. The closer sim images are to photographs, the more of what a robot learns to see in sim carries over to reality."
+    problem: "Camera-based policies such as VLAs trained on sim images may fail on real lighting, reflections, shadows and textures. Photorealistic rendering brings sim images closer to reality, shrinking the visual gap."
+    how:
+      - ["Realistic materials", "Physically based materials with proper reflectance for metal, plastic and fabric."]
+      - ["Realistic lighting", "Ray tracing for shadows, reflections and indirect light."]
+      - ["Camera simulation", "Lens distortion, depth of field, motion blur, noise."]
+      - ["Add randomization", "Randomize lighting and materials on top of realism for robustness."]
+    rigor: "<p>Physically based rendering computes lighting with energy conservation and microfacet material models; ray tracing follows light through multiple bounces for correct shadows, reflections and global illumination, at high cost. Platforms such as Isaac Sim use RTX real-time ray tracing.</p><p>The price is speed: photorealism sharply cuts parallel environments. A common compromise is faster rendering with heavy randomization for training and high-quality rendering for evaluation or data generation; generative models can also make rendered images look more real.</p>"
+    confuse:
+      - ["Photorealism vs domain randomization", "Photorealism makes sim look like reality; visual randomization makes sim endlessly varied. Different directions that combine well."]
+      - ["Rendering vs reconstruction", "Rendering makes images from a 3D scene; reconstruction recovers a 3D scene from real images (e.g. Gaussian splatting)."]
+    pits:
+      - "Realistic images with camera parameters (field of view, pose) unlike the real robot still fail."
+      - "High-quality rendering throughout makes training impractically slow."
+      - "Chasing pretty images while ignoring noise in depth and other sensors."
+    quiz:
+      - ["Which gap does photorealistic rendering mainly close?", ["The visual / perception gap", "Motor latency", "Friction", "Communication protocols"], 0, "It makes sim images look like real photos."]
+      - ["Its main cost?", ["Heavy compute, so fewer parallel environments", "No colors", "Can't load robots", "None"], 0, "Ray tracing and similar techniques are compute-hungry."]
+
+real2sim:
+  zh:
+    analogy: "与其凭想象搭一个厨房，不如拿手机绕着真实厨房拍一圈，在电脑里“复制”出一模一样的厨房，再让机器人在这个复制品里练习。"
+    problem: "手工搭建的仿真场景和真实部署环境总有差别。现实到仿真把真实场景（几何、外观、有时还有物理属性）重建成仿真环境，即[[数字孪生|Digital Twin]]，让训练和评测更贴近真实部署条件。"
+    how:
+      - ["采集", "用手机、相机或深度相机扫描真实场景和物体。"]
+      - ["重建", "恢复几何形状和外观，如网格重建、神经辐射场或 3D 高斯泼溅。"]
+      - ["赋予物理", "为重建的物体补上质量、摩擦、碰撞体、关节。"]
+      - ["对齐验证", "让仿真中的相机视角和真机一致，检查画面与行为是否吻合。"]
+    rigor: "<p>重建出的外观可以非常逼真，但物理属性无法从图像直接得到，通常需要估计、查表或通过与物体交互来辨识。可动物体（抽屉、门）还需要识别关节类型和转轴。</p><p>常见用途：针对特定部署场景做仿真评测（在数字孪生里先测，再上真机）；在重建场景中生成训练数据；用于策略的快速迭代调试。难点在于重建出来的几何常有噪声，作为碰撞体需要清理和简化。</p>"
+    confuse:
+      - ["现实到仿真与程序化生成", "现实到仿真复制真实存在的场景；程序化生成按规则创造新场景。"]
+      - ["数字孪生与普通仿真", "普通仿真场景可以是虚构的；数字孪生对应一个具体的真实场景，并尽量保持同步。"]
+    pits:
+      - "外观重建得很好，但物理属性随便设，交互行为不真实。"
+      - "重建网格直接当碰撞体，表面坑洼导致接触不稳定。"
+      - "真实场景已经变了（家具挪动），数字孪生没有更新。"
+    quiz:
+      - ["现实到仿真最难直接从图像获得的是？", ["质量、摩擦等物理属性", "物体颜色", "物体形状", "场景大小"], 0, "物理属性看不出来，需要估计或交互辨识。"]
+      - ["数字孪生最常见的用途之一是？", ["在上真机前，在对应真实场景的仿真里先测试", "编辑照片", "播放音乐", "设计商标"], 0, "在孪生场景里测试，结果更接近真实部署。"]
+  en:
+    analogy: "Instead of imagining a kitchen, walk around a real one with your phone, copy it into the computer and let the robot practice in the copy."
+    problem: "Hand-built sim scenes always differ from where robots actually deploy. Real-to-sim reconstructs real scenes (geometry, appearance, sometimes physics) into simulation as digital twins, bringing training and evaluation closer to deployment conditions."
+    how:
+      - ["Capture", "Scan real scenes and objects with phones, cameras or depth sensors."]
+      - ["Reconstruct", "Recover geometry and appearance via meshes, neural radiance fields or 3D Gaussian splatting."]
+      - ["Add physics", "Give reconstructed objects mass, friction, colliders and joints."]
+      - ["Align and verify", "Match sim cameras to the real robot's and check images and behavior agree."]
+    rigor: "<p>Reconstructed appearance can be very realistic, but physical properties can't be read from images; they are estimated, looked up or identified through interaction. Articulated objects such as drawers and doors also need joint types and axes.</p><p>Common uses: evaluating in a digital twin before testing on hardware, generating training data in reconstructed scenes, and fast policy debugging. Reconstructed geometry is noisy and needs cleanup and simplification before use as colliders.</p>"
+    confuse:
+      - ["Real-to-sim vs procedural generation", "Real-to-sim copies scenes that exist; procedural generation invents new ones by rules."]
+      - ["Digital twin vs ordinary simulation", "Ordinary sim scenes can be fictional; a digital twin corresponds to a specific real place and tries to stay in sync."]
+    pits:
+      - "Great appearance with arbitrary physics makes interactions unrealistic."
+      - "Using reconstructed meshes directly as colliders creates bumpy, unstable contact."
+      - "The real scene changed (furniture moved) but the twin wasn't updated."
+    quiz:
+      - ["What is hardest to get directly from images in real-to-sim?", ["Physical properties like mass and friction", "Object color", "Object shape", "Scene size"], 0, "Physics isn't visible; it must be estimated or identified."]
+      - ["A common use of digital twins?", ["Testing in a simulation of the real site before using hardware", "Photo editing", "Playing music", "Logo design"], 0, "Testing in the twin is closer to real deployment."]
+
+gaussian-splatting:
+  zh:
+    analogy: "想象用成千上万个半透明、带颜色的小“棉花团”拼出一个场景：从任何角度看过去，把这些棉花团一层层叠起来，就得到一张逼真的照片。"
+    problem: "要把真实场景快速搬进仿真或用于渲染新视角，需要一种既逼真又能实时渲染的 3D 表示。3D 高斯泼溅只需拍一组照片，几分钟到几十分钟就能重建，并能实时渲染出逼真的新视角画面。"
+    how:
+      - ["拍照", "从多个角度拍摄场景照片，估计相机位置。"]
+      - ["初始化", "用稀疏点云初始化大量 3D 高斯（位置、形状、颜色、透明度）。"]
+      - ["优化", "反复渲染并与真实照片比较，调整每个高斯的参数，必要时分裂或删除。"]
+      - ["实时渲染", "按视角把高斯投影到屏幕并混合，得到新视角图像。"]
+    rigor: "<p>3DGS（Kerbl 等，SIGGRAPH 2023）把场景表示为大量各向异性 3D 高斯，每个带有位置、协方差（形状和朝向）、不透明度和用球谐函数表示的视角相关颜色。渲染时将高斯投影为 2D 椭圆并按深度做 α 混合，整个过程可微，因此能用梯度下降直接拟合照片。</p><p>相比[[神经辐射场|NeRF]]，3DGS 训练和渲染快得多，适合机器人仿真中的视觉背景、数字孪生和数据增强。局限是高斯不是“实体表面”，用于物理碰撞时需要另外提取网格或碰撞体。</p>"
+    confuse:
+      - ["3D 高斯泼溅与 NeRF", "两者都从照片重建场景；NeRF 用神经网络隐式表示，渲染慢；3DGS 用显式高斯，渲染快。"]
+      - ["3D 高斯泼溅与网格模型", "网格是带面的实体表面，便于碰撞计算；高斯是半透明的“点云团”，便于逼真渲染但不直接用于物理。"]
+    pits:
+      - "照片覆盖角度不够，未拍到的方向会出现模糊或漂浮伪影。"
+      - "直接拿高斯当碰撞体，物理交互不可靠。"
+      - "场景中有移动物体或光照变化，重建结果会出现重影。"
+    quiz:
+      - ["3D 高斯泼溅相比 NeRF 的主要优势是？", ["训练和渲染快得多，可实时渲染", "不需要照片", "自带物理属性", "只能渲染黑白图"], 0, "显式高斯表示让渲染速度大幅提升。"]
+      - ["用 3DGS 重建的场景做物理仿真时需要注意？", ["高斯不是实体表面，需要另外提取碰撞体", "高斯自带精确质量", "不需要任何处理", "只能用于声音仿真"], 0, "它擅长外观，不直接提供碰撞几何。"]
+  en:
+    analogy: "Imagine building a scene from thousands of translucent, colored cotton puffs; from any viewpoint, stack them layer by layer and you get a realistic photo."
+    problem: "Bringing real scenes into simulation or rendering new viewpoints needs a 3D representation that is both realistic and real-time. 3D Gaussian splatting reconstructs from a set of photos in minutes to tens of minutes and renders realistic novel views in real time."
+    how:
+      - ["Take photos", "Shoot the scene from many angles and estimate camera poses."]
+      - ["Initialize", "Seed many 3D Gaussians (position, shape, color, opacity) from a sparse point cloud."]
+      - ["Optimize", "Render, compare to real photos and adjust each Gaussian, splitting or pruning as needed."]
+      - ["Render in real time", "Project Gaussians to the screen for any view and blend them."]
+    rigor: "<p>3DGS (Kerbl et al., SIGGRAPH 2023) represents a scene as many anisotropic 3D Gaussians, each with position, covariance (shape and orientation), opacity and view-dependent color via spherical harmonics. Rendering projects them to 2D ellipses and alpha-blends by depth; the process is differentiable, so it fits photos directly by gradient descent.</p><p>Compared with NeRF, 3DGS trains and renders far faster, suiting visual backgrounds, digital twins and data augmentation in robot simulation. Gaussians are not solid surfaces, so physics needs separately extracted meshes or colliders.</p>"
+    confuse:
+      - ["3DGS vs NeRF", "Both reconstruct scenes from photos; NeRF is an implicit neural representation and renders slowly; 3DGS uses explicit Gaussians and renders fast."]
+      - ["3DGS vs meshes", "Meshes are solid surfaces convenient for collision; Gaussians are translucent blobs great for realistic rendering but not directly usable for physics."]
+    pits:
+      - "Insufficient viewpoint coverage leaves blur or floating artifacts in unseen directions."
+      - "Using Gaussians as colliders makes physics unreliable."
+      - "Moving objects or changing lighting during capture cause ghosting."
+    quiz:
+      - ["Main advantage of 3DGS over NeRF?", ["Much faster training and real-time rendering", "No photos needed", "Built-in physics", "Black and white only"], 0, "Explicit Gaussians make rendering far faster."]
+      - ["When simulating physics in a 3DGS scene, remember…", ["Gaussians aren't solid surfaces; extract colliders separately", "Gaussians carry exact mass", "No processing needed", "Only for sound"], 0, "3DGS excels at appearance, not collision geometry."]
+  tl:
+    - ["2020", "NeRF", "用神经网络从照片重建场景并渲染新视角", "Neural networks reconstruct scenes from photos and render novel views"]
+    - ["2023", "3D Gaussian Splatting", "显式高斯表示实现高质量实时渲染", "Explicit Gaussians deliver high-quality real-time rendering"]
+
+# ===================== 部署 =====================
+inference-latency:
+  zh:
+    analogy: "开车时如果你的反应慢半秒，看到障碍物再踩刹车就晚了。机器人的“反应时间”就是推理延迟：从看到画面到给出动作要多久。"
+    problem: "大模型策略（如 VLA）能力强但计算量大。推理一次如果要几百毫秒，机器人在这段时间里看不到新变化，动作就会卡顿、迟钝，甚至在动态任务中失败。控制推理延迟是把大模型部署到真机的关键。"
+    how:
+      - ["测量全链路", "从相机曝光、图像传输、预处理、模型推理到指令下发，逐段计时。"]
+      - ["压缩模型", "量化、蒸馏、剪枝，减少计算量。"]
+      - ["一次多步", "用[[动作分块|Action Chunking]]一次输出多步动作，降低推理频率要求。"]
+      - ["异步执行", "推理下一段动作的同时，执行当前这一段，避免停顿。"]
+    rigor: "<p>端到端延迟 = 传感器延迟 + 传输延迟 + 推理时间 + 控制与执行器延迟。对于每秒需要几十次动作更新的任务，总延迟通常要控制在几十毫秒级。VLA 常用的做法是让大模型以较低频率（如每秒几次到十几次）输出动作块，底层控制器以高频插值执行。</p><p>[[实时分块|Real-time Chunking]]等方法在异步执行时处理新旧动作块的衔接，避免切换时出现跳变。延迟还需要在仿真中模拟，否则策略在仿真里学到的是“瞬时反应”。</p>"
+    confuse:
+      - ["推理延迟与控制频率", "推理延迟是“算一次要多久”；控制频率是“每秒发多少次指令”。推理慢不一定意味着控制频率低，可以用动作块和插值弥补。"]
+      - ["推理延迟与吞吐量", "延迟关心单次响应快不快；吞吐量关心单位时间能处理多少次。机器人控制更在乎延迟。"]
+    pits:
+      - "只测模型推理时间，忽略了图像传输和预处理，实际延迟大得多。"
+      - "仿真里没有模拟延迟，真机上动作总是“慢半拍”。"
+      - "动作块切换时没处理衔接，出现明显的顿挫。"
+    quiz:
+      - ["机器人端到端延迟包括哪些部分？", ["传感器、传输、推理、控制和执行器延迟", "只有模型推理时间", "只有网络下载时间", "只有屏幕刷新时间"], 0, "必须测量整条链路，而不仅是模型。"]
+      - ["大模型推理慢时，常用什么方法保持动作流畅？", ["动作分块加异步执行", "降低相机分辨率到 1 像素", "关闭电机", "增加训练轮数"], 0, "一次输出多步，并边算边执行。"]
+  en:
+    analogy: "If your reaction is half a second slow while driving, braking after seeing an obstacle is too late. A robot's reaction time is inference latency: how long from seeing an image to producing an action."
+    problem: "Large policies such as VLAs are capable but compute-heavy. If one inference takes hundreds of milliseconds, the robot is blind to changes meanwhile, so motion stutters, lags or fails in dynamic tasks. Controlling latency is key to deploying large models on hardware."
+    how:
+      - ["Measure the full chain", "Time camera exposure, transfer, preprocessing, inference and command dispatch."]
+      - ["Shrink the model", "Quantize, distill, prune."]
+      - ["Predict several steps", "Action chunking lowers the required inference rate."]
+      - ["Run asynchronously", "Compute the next chunk while executing the current one."]
+    rigor: "<p>End-to-end latency = sensor + transfer + inference + control and actuator latency. Tasks needing tens of action updates per second usually need totals in the tens of milliseconds. VLAs often run the large model at a lower rate (a few to a dozen-plus times per second) producing chunks that a low-level controller interpolates at high rate.</p><p>Methods such as real-time chunking handle the seam between old and new chunks during asynchronous execution to avoid jumps. Latency must also be simulated, or policies learn instant reactions in sim.</p>"
+    confuse:
+      - ["Inference latency vs control frequency", "Latency is how long one computation takes; control frequency is how many commands per second. Slow inference doesn't force a low control rate thanks to chunks and interpolation."]
+      - ["Latency vs throughput", "Latency is how fast one response is; throughput is how many per unit time. Robot control cares more about latency."]
+    pits:
+      - "Timing only model inference while ignoring transfer and preprocessing underestimates real latency."
+      - "Not simulating latency leaves the robot always half a beat late on hardware."
+      - "Unhandled chunk transitions cause visible jerks."
+    quiz:
+      - ["What makes up a robot's end-to-end latency?", ["Sensor, transfer, inference, control and actuator delays", "Only model inference", "Only download time", "Only screen refresh"], 0, "Measure the whole chain, not just the model."]
+      - ["How do slow large models keep motion smooth?", ["Action chunking plus asynchronous execution", "Cut camera resolution to one pixel", "Turn off motors", "Train more epochs"], 0, "Predict several steps and act while computing."]
+
+control-frequency:
+  zh:
+    analogy: "写字时手腕每秒做无数次微调，但脑子里决定“写哪个字”一秒可能只有一两次。机器人也分层：上层慢慢决定做什么，底层飞快地调整每个关节。"
+    problem: "不同层次的控制需要不同的更新速度：电机电流环要几千赫兹，关节位置控制几百到一千赫兹，行走策略约五十赫兹，大模型决策可能只有几赫兹。频率设计不当，机器人要么反应迟钝，要么不稳定。"
+    how:
+      - ["底层高频", "电机驱动器以极高频率控制电流和力矩。"]
+      - ["关节控制", "PD 控制器以数百到上千赫兹跟踪目标位置。"]
+      - ["策略中频", "学习到的策略（如行走策略）每秒输出几十次目标。"]
+      - ["决策低频", "大模型或规划器每秒几次给出子目标或动作块。"]
+    rigor: "<p>按采样定理，控制频率至少要高于被控动态带宽的两倍，实际工程中常取 10 倍以上。强化学习训练时的[[控制步长|Control Step]]与仿真步长通常不同：例如仿真每 5 毫秒一步、策略每 20 毫秒（50 Hz）输出一次，期间底层 PD 控制器持续运行。</p><p>部署时必须保持与训练相同的策略频率和底层控制参数，否则同样的动作会产生不同的效果。双系统架构把“慢思考”和“快执行”放在不同频率层，是协调大模型与实时控制的常用做法。</p>"
+    confuse:
+      - ["控制频率与仿真步长", "仿真步长是物理引擎计算的时间间隔；控制频率是策略发指令的频率，往往一次控制对应多次物理步。"]
+      - ["高频控制与高精度", "频率高能更快纠正误差，但精度还取决于传感器、模型和执行器，不是频率越高越准。"]
+    pits:
+      - "训练时 50 Hz、部署时 30 Hz，动作效果完全变了。"
+      - "上层频率太低又没有底层插值，动作一顿一顿的。"
+      - "在非实时操作系统上跑高频控制，周期抖动导致不稳定。"
+    quiz:
+      - ["为什么部署时要保持与训练相同的策略频率？", ["同样的动作在不同频率下效果不同", "为了节省电量", "因为相机只支持一种频率", "没有必要保持一致"], 0, "动作的含义和持续时间依赖于控制频率。"]
+      - ["“双系统架构”中两个系统的频率通常？", ["慢思考低频，快执行高频", "两者完全相同", "都只有 1 Hz", "都超过 1 MHz"], 0, "大模型慢思考，小模型快执行。"]
+  en:
+    analogy: "When writing, your wrist makes countless micro-adjustments per second, while your brain decides which character to write only once or twice a second. Robots are layered too: the top decides slowly what to do, the bottom adjusts joints rapidly."
+    problem: "Different control layers need different update rates: motor current loops at thousands of hertz, joint position control at hundreds to a thousand, locomotion policies around fifty, large-model decisions maybe a few. Poorly designed rates make robots sluggish or unstable."
+    how:
+      - ["Fast bottom layer", "Motor drivers control current and torque at very high rates."]
+      - ["Joint control", "PD controllers track targets at hundreds to a thousand hertz."]
+      - ["Mid-rate policy", "Learned policies such as walking output targets tens of times per second."]
+      - ["Slow decisions", "Large models or planners give subgoals or chunks a few times per second."]
+    rigor: "<p>By the sampling theorem the control rate must exceed twice the bandwidth of the controlled dynamics; in practice 10× or more. In RL the control step usually differs from the sim step: e.g. physics every 5 ms, policy every 20 ms (50 Hz), with a low-level PD controller running in between.</p><p>Deployment must keep the training policy rate and low-level gains, or the same actions produce different effects. Dual-system architectures put slow thinking and fast execution at different rates, a common way to reconcile large models with real-time control.</p>"
+    confuse:
+      - ["Control frequency vs sim step", "The sim step is the physics computation interval; control frequency is how often the policy commands, often spanning several physics steps."]
+      - ["High rate vs high precision", "Higher rates correct errors faster, but precision also depends on sensors, models and actuators."]
+    pits:
+      - "Training at 50 Hz and deploying at 30 Hz changes what actions do."
+      - "A slow top layer without low-level interpolation makes motion choppy."
+      - "Running high-rate control on a non-real-time OS causes jitter and instability."
+    quiz:
+      - ["Why keep the training policy rate at deployment?", ["The same actions behave differently at different rates", "To save power", "Cameras support only one rate", "No need"], 0, "An action's meaning and duration depend on the control rate."]
+      - ["In a dual-system architecture, the two rates are usually…", ["Slow thinking at low rate, fast execution at high rate", "Identical", "Both 1 Hz", "Both over 1 MHz"], 0, "The large model thinks slowly; the small one acts fast."]
+
+safety-limits:
+  zh:
+    analogy: "汽车除了司机，还有限速器、ABS 和安全气囊。不管司机怎么操作，这些装置保证车不会超出安全范围。机器人的安全限位就是这类“兜底”机制。"
+    problem: "学习到的策略可能在没见过的情况下输出离谱的动作：速度过快、力过大、伸到不该去的地方。安全限位在策略之外设置硬约束，确保模型出错时也不会伤人、伤物或损坏机器人本身。"
+    how:
+      - ["关节限位", "限制关节角度、速度、加速度和力矩不超过安全值。"]
+      - ["工作空间", "限定末端只能在指定区域内运动，划出禁区。"]
+      - ["力与碰撞检测", "检测到异常接触力或碰撞时立即减速或停止。"]
+      - ["急停与监控", "硬件急停按钮、看门狗定时器，通信中断时自动停机。"]
+    rigor: "<p>安全机制应独立于学习策略，最好在底层控制器或硬件层实现，这样即使上层模型失控也能生效。常见技术包括[[控制屏障函数|Control Barrier Function]]：在执行前对策略输出做最小修改，保证状态始终留在安全集合内；以及速度与距离监控（人靠近时自动降速）。</p><p>工业标准如 ISO 10218（工业机器人安全）和 ISO/TS 15066（协作机器人允许的接触力和压力）规定了具体要求。对人形和家用机器人，相关安全标准仍在发展中。</p>"
+    confuse:
+      - ["安全限位与失败恢复", "安全限位防止危险发生，优先级最高；失败恢复是在任务出错后想办法完成任务。"]
+      - ["软限位与硬限位", "软限位是软件中的约束，可以被修改；硬限位是机械或电气层面的物理限制，不依赖软件。"]
+    pits:
+      - "把安全逻辑写在学习策略里，模型一出错安全也失效。"
+      - "限位设得过严，机器人无法完成正常任务；过松则形同虚设。"
+      - "只在仿真里测试安全机制，没在真机上验证急停和通信中断的反应。"
+    quiz:
+      - ["安全机制最好放在哪一层实现？", ["独立于学习策略的底层控制器或硬件层", "学习策略的奖励函数里", "数据集的标注里", "网页界面里"], 0, "独立于上层模型，才能在模型失控时仍然生效。"]
+      - ["ISO/TS 15066 主要规定了什么？", ["协作机器人与人接触时允许的力和压力", "机器人的颜色", "数据集格式", "网络协议"], 0, "它为人机协作的接触安全提供了量化依据。"]
+  en:
+    analogy: "Besides the driver, cars have speed limiters, ABS and airbags that keep the car within safe bounds whatever the driver does. A robot's safety limits are that kind of backstop."
+    problem: "Learned policies can output wild actions in unfamiliar situations: too fast, too forceful, reaching where they shouldn't. Safety limits impose hard constraints outside the policy so model errors can't hurt people, objects or the robot."
+    how:
+      - ["Joint limits", "Cap joint angles, velocities, accelerations and torques."]
+      - ["Workspace limits", "Confine the end effector to allowed zones and define keep-out areas."]
+      - ["Force and collision detection", "Slow down or stop on abnormal contact force or collision."]
+      - ["E-stops and watchdogs", "Hardware emergency stops and watchdog timers that halt on communication loss."]
+    rigor: "<p>Safety should be independent of the learned policy, ideally in the low-level controller or hardware, so it works even when the upper model misbehaves. Techniques include control barrier functions, which minimally modify policy outputs before execution to keep the state in a safe set, and speed-and-separation monitoring that slows down as people approach.</p><p>Industrial standards such as ISO 10218 (industrial robot safety) and ISO/TS 15066 (permissible contact forces and pressures for collaborative robots) set concrete requirements. Standards for humanoids and home robots are still developing.</p>"
+    confuse:
+      - ["Safety limits vs failure recovery", "Safety limits prevent danger and take top priority; failure recovery tries to complete the task after an error."]
+      - ["Soft vs hard limits", "Soft limits are software constraints that can be changed; hard limits are mechanical or electrical and don't rely on software."]
+    pits:
+      - "Putting safety logic inside the learned policy means safety fails when the model does."
+      - "Limits too tight block normal tasks; too loose are pointless."
+      - "Testing safety only in sim without verifying e-stops and communication loss on hardware."
+    quiz:
+      - ["Where should safety mechanisms ideally live?", ["In a low-level controller or hardware independent of the learned policy", "In the policy's reward", "In dataset labels", "In the web UI"], 0, "Independence lets them work even when the model fails."]
+      - ["What does ISO/TS 15066 mainly specify?", ["Permissible forces and pressures when collaborative robots contact people", "Robot colors", "Dataset formats", "Network protocols"], 0, "It quantifies contact safety for human-robot collaboration."]
+
+on-device-inference:
+  zh:
+    analogy: "把一位大学教授的知识浓缩成一本随身口袋书：内容精简了，但关键时刻翻开就能用，不用每次都打电话请教。端侧推理就是让模型直接在机器人身上运行。"
+    problem: "把模型放在云端会受网络延迟、断网和隐私的影响，对需要实时反应的机器人风险很大。端侧推理让模型在机器人自带的计算平台上运行，但这些平台的算力、显存和功耗都有限，需要专门压缩和优化模型。"
+    how:
+      - ["选平台", "根据功耗和算力选择机载计算平台，如 Jetson 系列。"]
+      - ["量化", "把模型权重和计算从 32/16 位浮点降到 8 位、4 位等低精度。"]
+      - ["蒸馏与剪枝", "用大模型教小模型，或去掉不重要的参数。"]
+      - ["推理优化", "用 TensorRT 等推理引擎做算子融合和硬件专用优化。"]
+    rigor: "<p>[[量化|Quantization]]把浮点数映射到低比特整数或低精度浮点，能显著减少显存和计算量，但可能损失精度，需要校准或量化感知训练。[[知识蒸馏|Knowledge Distillation]]让小模型学习大模型的输出分布。对 VLA，常见做法是保留较大的视觉语言主干但量化，或把高频的动作部分做成轻量模型。</p><p>部署时要同时考虑功耗和散热：机器人电池有限，持续高负载会缩短续航并导致降频。常见架构是“端侧负责实时控制，云端负责不紧急的复杂推理”。</p>"
+    confuse:
+      - ["端侧推理与云端推理", "端侧在机器人本地运行，延迟低、不依赖网络，但算力有限；云端算力强，但有网络延迟和断网风险。"]
+      - ["量化与蒸馏", "量化是降低数字的精度，模型结构不变；蒸馏是训练一个更小的新模型来模仿大模型。"]
+    pits:
+      - "量化后不重新评测，精度下降导致动作出错却没发现。"
+      - "只看峰值算力，忽略了显存带宽和散热导致的降频。"
+      - "关键控制依赖云端，网络一抖动机器人就失控。"
+    quiz:
+      - ["为什么机器人的实时控制通常不放在云端？", ["网络延迟和断网风险会影响实时性和安全", "云端没有 GPU", "云端不能运行 Python", "云端太便宜"], 0, "实时控制不能依赖不稳定的网络。"]
+      - ["量化和蒸馏的区别是？", ["量化降低数值精度、结构不变；蒸馏训练更小的新模型模仿大模型", "两者完全相同", "量化会增加参数量", "蒸馏只用于图像"], 0, "一个改精度，一个换模型。"]
+  en:
+    analogy: "Condense a professor's knowledge into a pocket handbook: shorter, but there when you need it without phoning for advice every time. On-device inference runs the model on the robot itself."
+    problem: "Cloud-hosted models suffer network latency, outages and privacy issues, risky for robots that must react in real time. On-device inference runs models on the robot's own computer, whose compute, memory and power are limited, so models need compression and optimization."
+    how:
+      - ["Choose a platform", "Pick onboard compute such as the Jetson line based on power and performance."]
+      - ["Quantize", "Lower weights and computation from 32/16-bit floats to 8-bit, 4-bit and similar."]
+      - ["Distill and prune", "Have a large model teach a small one, or remove unimportant parameters."]
+      - ["Optimize inference", "Use engines such as TensorRT for kernel fusion and hardware-specific optimization."]
+    rigor: "<p>Quantization maps floats to low-bit integers or low-precision floats, cutting memory and compute but possibly accuracy, so it needs calibration or quantization-aware training. Knowledge distillation trains a small model to match a large model's outputs. For VLAs, a common approach keeps a larger vision-language backbone but quantizes it, or makes the high-rate action part a lightweight model.</p><p>Deployment must also weigh power and heat: batteries are limited, and sustained load shortens runtime and triggers throttling. A common split puts real-time control on device and non-urgent complex reasoning in the cloud.</p>"
+    confuse:
+      - ["On-device vs cloud inference", "On-device runs locally with low latency and no network dependence but limited compute; cloud has more compute but network latency and outage risk."]
+      - ["Quantization vs distillation", "Quantization lowers numeric precision with the same architecture; distillation trains a smaller new model to imitate the large one."]
+    pits:
+      - "Not re-evaluating after quantization misses accuracy drops that cause wrong actions."
+      - "Looking only at peak compute ignores memory bandwidth and thermal throttling."
+      - "Relying on the cloud for critical control: one network hiccup and the robot loses control."
+    quiz:
+      - ["Why isn't real-time control usually in the cloud?", ["Network latency and outages threaten responsiveness and safety", "Clouds have no GPUs", "Clouds can't run Python", "Clouds are too cheap"], 0, "Real-time control can't depend on an unreliable network."]
+      - ["Quantization versus distillation?", ["Quantization lowers precision, same architecture; distillation trains a smaller model to imitate", "Identical", "Quantization adds parameters", "Distillation is for images only"], 0, "One changes precision; the other changes the model."]
