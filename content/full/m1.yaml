@@ -1,0 +1,740 @@
+# M1 机器人学基础：完整版概念页。格式同 m2.yaml（自测题选项在页面上会自动打乱）。
+# 这里是经典机器人学，内容稳定；公式只写直观形式，不追求教科书级推导。
+
+# ===================== 运动学与动力学 =====================
+pose:
+  zh:
+    analogy: "告诉朋友“杯子在桌子左上角”只说了位置；还要说“杯把朝右”，他才知道怎么去拿。位置加朝向，就是位姿。"
+    problem: "机器人要抓东西、放东西、走到某处，都必须精确知道物体和自己身体各部分“在哪、朝哪”。只有位置不够：同一个位置，夹爪朝上和朝下完全是两回事。"
+    how:
+      - ["选坐标系", "先约定参考系，比如机器人底座、相机或世界坐标系。位姿永远是“相对某个坐标系”的。"]
+      - ["描述位置", "用 x、y、z 三个数表示原点平移了多少。"]
+      - ["描述朝向", "用[[旋转矩阵|Rotation Matrix]]、[[四元数|Quaternion]]或欧拉角表示转了多少，合起来共 6 个自由度。"]
+      - ["坐标变换", "用 4×4 [[齐次变换矩阵|Homogeneous Transform]]把位姿从一个坐标系换到另一个，比如把相机看到的杯子位姿换到机器人底座下。"]
+    rigor: "<p>三维空间中刚体的位姿属于特殊欧氏群 SE(3)：旋转部分属于 SO(3)，平移部分是三维向量。旋转只有 3 个自由度，但常用的表示各有取舍：欧拉角直观但有[[万向节锁|Gimbal Lock]]；旋转矩阵有 9 个数、需要保持正交；四元数用 4 个数、无奇异，插值方便，是机器人软件（如 ROS 的 tf）里的主流选择。</p><p>多个变换可以连乘，T_base_obj = T_base_cam · T_cam_obj，这是手眼标定、运动学和感知之间的共同语言。</p>"
+    confuse:
+      - ["位姿与位置", "位置只有 3 个数；位姿还包含朝向，共 6 个自由度。"]
+      - ["四元数与欧拉角", "欧拉角好理解但有万向节锁、顺序约定多；四元数无奇异、适合计算和插值，但不直观。"]
+    pits:
+      - "忘了说明位姿是相对哪个坐标系，导致结果差了一个变换。"
+      - "混用不同的欧拉角顺序（XYZ、ZYX）或四元数排列（wxyz 和 xyzw）。"
+      - "对旋转直接做线性插值，结果不再是合法旋转。"
+    quiz:
+      - ["三维空间中一个刚体的位姿有几个自由度？", ["6 个", "3 个", "9 个", "4 个"], 0, "3 个平移 + 3 个旋转。"]
+      - ["四元数相比欧拉角的主要优点是？", ["没有万向节锁，插值方便", "更直观", "只需要 3 个数", "不需要归一化"], 0, "四元数无奇异，但需要保持单位长度。"]
+  en:
+    analogy: "Saying the cup is at the top-left of the table gives its position; you also need to say the handle points right before a friend knows how to grab it. Position plus orientation is pose."
+    problem: "To grasp, place or move somewhere, a robot must know where objects and its own parts are and which way they face. Position alone is not enough: the same spot with the gripper facing up or down is a completely different situation."
+    how:
+      - ["Pick a frame", "Agree on a reference frame such as the robot base, the camera or the world. A pose is always relative to some frame."]
+      - ["Position", "Three numbers x, y, z give the translation."]
+      - ["Orientation", "A rotation matrix, quaternion or Euler angles give the rotation; together that is 6 degrees of freedom."]
+      - ["Transform", "A 4x4 homogeneous transform moves poses between frames, e.g. from the camera frame to the robot base frame."]
+    rigor: "<p>The pose of a rigid body lives in the special Euclidean group SE(3): a rotation in SO(3) plus a 3D translation. Rotation has only 3 degrees of freedom, but each representation has trade-offs: Euler angles are intuitive but suffer gimbal lock; rotation matrices use 9 numbers and must stay orthogonal; quaternions use 4 numbers, have no singularities and interpolate well, which is why robot software such as ROS tf relies on them.</p><p>Transforms chain by multiplication, T_base_obj = T_base_cam · T_cam_obj. This is the shared language of hand-eye calibration, kinematics and perception.</p>"
+    confuse:
+      - ["Pose vs position", "Position is 3 numbers; pose adds orientation for 6 degrees of freedom."]
+      - ["Quaternion vs Euler angles", "Euler angles are intuitive but have gimbal lock and many conventions; quaternions are singularity-free and good for computation, but not intuitive."]
+    pits:
+      - "Not stating which frame a pose is in, so results are off by a transform."
+      - "Mixing Euler angle orders (XYZ vs ZYX) or quaternion layouts (wxyz vs xyzw)."
+      - "Linearly interpolating rotations, which produces invalid rotations."
+    quiz:
+      - ["How many degrees of freedom does a rigid body's pose have in 3D?", ["6", "3", "9", "4"], 0, "3 translation + 3 rotation."]
+      - ["Main advantage of quaternions over Euler angles?", ["No gimbal lock, easy interpolation", "More intuitive", "Only 3 numbers", "No normalization needed"], 0, "Quaternions have no singularities but must stay unit length."]
+
+forward-kinematics:
+  zh:
+    analogy: "闭上眼睛，你也知道自己的手在哪：大脑根据肩、肘、腕各弯了多少，自动算出手的位置。正运动学就是机器人的这种“本体感觉”。"
+    problem: "机械臂的电机编码器只告诉你每个关节转了多少度，但任务关心的是末端夹爪在空间里的位姿。需要一个从关节角到末端位姿的确定计算。"
+    how:
+      - ["建立连杆模型", "把机械臂看成一串由关节连接的刚性连杆，记录每段的长度和关节轴方向，常用 [[DH 参数|Denavit-Hartenberg Parameters]]或 URDF 文件描述。"]
+      - ["每个关节一个变换", "每个关节角对应一个齐次变换矩阵。"]
+      - ["依次相乘", "从底座到末端把所有变换连乘，得到末端相对底座的位姿。"]
+    rigor: "<p>正运动学是从关节空间到任务空间的映射 x = f(q)。对串联机械臂，它总有唯一解且计算很快，是一系列矩阵乘法。实际中，URDF 描述加上 KDL、Pinocchio 等库可以自动完成。</p><p>精度取决于模型参数与真实机械是否一致：加工误差、装配误差、齿轮间隙和负载变形都会让计算出的末端位置与真实位置有偏差，所以高精度场合需要运动学标定。并联机构（如 Delta 机器人）则相反，正运动学难、逆运动学容易。</p>"
+    confuse:
+      - ["正运动学与逆运动学", "正：关节角 → 末端位姿，唯一解；逆：末端位姿 → 关节角，可能无解或多解。"]
+    pits:
+      - "URDF 里的连杆参数与实物不符，算出的末端位置系统性偏移。"
+      - "以为正运动学结果就是真实位置，忽略了负载导致的弯曲变形。"
+    quiz:
+      - ["对串联机械臂，正运动学的解通常是？", ["唯一的，且容易计算", "可能无解", "通常有无穷多解", "只能靠神经网络算"], 0, "给定关节角，末端位姿是确定的。"]
+      - ["DH 参数用来做什么？", ["用少量参数描述相邻连杆之间的几何关系", "描述电机功率", "描述相机畸变", "描述电池容量"], 0, "DH 是经典的连杆描述约定。"]
+  en:
+    analogy: "With your eyes closed you still know where your hand is: your brain works it out from how much your shoulder, elbow and wrist are bent. Forward kinematics is the robot's version of that body sense."
+    problem: "Joint encoders only say how far each joint has turned, but the task cares about the gripper's pose in space. We need a deterministic map from joint angles to end-effector pose."
+    how:
+      - ["Model the links", "Treat the arm as rigid links connected by joints, recording lengths and axis directions, usually via DH parameters or a URDF file."]
+      - ["One transform per joint", "Each joint angle gives a homogeneous transform."]
+      - ["Chain them", "Multiply the transforms from base to tip to get the end-effector pose relative to the base."]
+    rigor: "<p>Forward kinematics maps joint space to task space, x = f(q). For serial arms it always has a unique solution and is cheap, just a chain of matrix products. In practice a URDF plus libraries like KDL or Pinocchio do it automatically.</p><p>Accuracy depends on how well the model matches the hardware: machining and assembly errors, gear backlash and load deflection all offset the true tip from the computed one, so precision work needs kinematic calibration. Parallel mechanisms such as Delta robots are the opposite: forward kinematics is hard, inverse is easy.</p>"
+    confuse:
+      - ["Forward vs inverse kinematics", "Forward: joint angles to tip pose, unique. Inverse: tip pose to joint angles, may have none or many solutions."]
+    pits:
+      - "URDF link parameters that do not match the real robot, causing systematic offsets."
+      - "Treating the FK result as ground truth and ignoring deflection under load."
+    quiz:
+      - ["For a serial arm, the forward kinematics solution is usually?", ["Unique and easy to compute", "Possibly nonexistent", "Infinitely many", "Only computable with neural networks"], 0, "Given joint angles, the tip pose is determined."]
+      - ["What are DH parameters for?", ["Describing the geometry between adjacent links with few numbers", "Motor power", "Camera distortion", "Battery capacity"], 0, "DH is the classic link convention."]
+
+inverse-kinematics:
+  zh:
+    analogy: "你想摸到桌上的杯子，不会去想“肩转 30 度、肘弯 60 度”，而是想好手要到哪，身体自己配出关节角度。机器人没有这种本能，得靠逆运动学去算。"
+    problem: "任务一般用末端位姿表达（把夹爪移到杯子上方 10 厘米），但电机只能接受关节指令。必须把期望的末端位姿反算成关节角，而这个反算可能无解、有多解或在某些姿态附近非常敏感。"
+    how:
+      - ["解析解", "对结构特殊的机械臂（如腕部三轴交于一点的 6 轴臂），可以用几何方法直接求出全部解，速度快。"]
+      - ["数值解", "从当前关节角出发，用[[雅可比矩阵|Jacobian]]反复迭代，逐步减小末端误差，适合任意结构。"]
+      - ["选解", "多解时根据离当前姿态最近、避开关节极限和障碍等标准挑一个。"]
+      - ["处理冗余", "7 轴臂比任务多一个自由度，可以利用多余的自由度避障或远离奇异点。"]
+    rigor: "<p>逆运动学是求解 f(q) = x_target。6 轴臂一般最多有 8 组（甚至更多）解析解；目标在工作空间外时无解。数值方法常用阻尼最小二乘（Levenberg-Marquardt），能在[[奇异位形|Singularity]]附近保持稳定。</p><p>常用工具包括 IKFast（生成解析解代码）、TRAC-IK、KDL 以及基于优化的求解器。学习型方法也在用，但工业上仍以解析或数值方法为主，因为它们可验证。</p>"
+    confuse:
+      - ["逆运动学与运动规划", "逆运动学只求某一个目标姿态对应的关节角；运动规划要找到从起点到终点、全程不碰撞的一整条路径。"]
+      - ["逆运动学与逆动力学", "逆运动学求关节角；逆动力学求实现某个运动所需的关节力矩。"]
+    pits:
+      - "数值解陷在局部最优，报告“无解”，其实换个初值就能解出。"
+      - "不同解之间切换，导致机械臂突然大幅翻转。"
+      - "目标靠近奇异位形时，关节速度会突然变得很大。"
+    quiz:
+      - ["为什么逆运动学比正运动学难？", ["可能无解、多解，且一般是非线性方程", "需要更多传感器", "只能离线计算", "正运动学需要神经网络"], 0, "反算是非线性求解问题。"]
+      - ["7 轴机械臂相比 6 轴的好处是？", ["有冗余自由度，可以在完成任务的同时避障或避开奇异", "一定更快", "一定更便宜", "不需要逆运动学"], 0, "多一个自由度带来零空间运动。"]
+  en:
+    analogy: "To reach a cup you do not think 'shoulder 30 degrees, elbow 60'; you decide where the hand should go and your body works out the angles. Robots lack that instinct, so they compute it with inverse kinematics."
+    problem: "Tasks are stated as end-effector poses (move the gripper 10 cm above the cup), but motors take joint commands. The target pose must be converted into joint angles, and that conversion may have no solution, many solutions, or be very sensitive near certain configurations."
+    how:
+      - ["Analytic solutions", "For arms with special structure, such as a 6-axis arm with a spherical wrist, geometry gives all solutions directly and fast."]
+      - ["Numerical solutions", "Start from the current joints and iterate with the Jacobian to shrink the tip error; works for any structure."]
+      - ["Pick a solution", "With several solutions, choose by closeness to the current pose, joint limits and obstacles."]
+      - ["Use redundancy", "A 7-axis arm has one spare degree of freedom, usable for avoiding obstacles or singularities."]
+    rigor: "<p>IK solves f(q) = x_target. A 6-axis arm generally has up to 8 (sometimes more) analytic solutions, and none outside the workspace. Numerical methods often use damped least squares (Levenberg-Marquardt), which stays stable near singularities.</p><p>Common tools include IKFast (generates analytic solvers), TRAC-IK, KDL and optimization-based solvers. Learned IK exists, but industry still relies on analytic or numerical methods because they can be verified.</p>"
+    confuse:
+      - ["IK vs motion planning", "IK finds joint angles for one target pose; motion planning finds a whole collision-free path from start to goal."]
+      - ["Inverse kinematics vs inverse dynamics", "IK gives joint angles; inverse dynamics gives the joint torques needed for a motion."]
+    pits:
+      - "A numerical solver stuck in a local minimum reports no solution when another seed would succeed."
+      - "Switching between solution branches makes the arm suddenly flip."
+      - "Near singularities, joint velocities can blow up."
+    quiz:
+      - ["Why is IK harder than FK?", ["It may have no or many solutions and is generally nonlinear", "It needs more sensors", "It can only run offline", "FK needs neural networks"], 0, "Inversion is a nonlinear solve."]
+      - ["Benefit of a 7-axis arm over a 6-axis arm?", ["Redundancy lets it avoid obstacles or singularities while doing the task", "Always faster", "Always cheaper", "No IK needed"], 0, "The extra DOF gives null-space motion."]
+
+jacobian:
+  zh:
+    analogy: "开车时方向盘转一点，车头转多少，取决于车速和档位。雅可比矩阵就是机械臂的“传动比表”：此刻每个关节动一点点，末端会往哪个方向、动多快。"
+    problem: "很多控制任务关心速度和力，而不只是位置：让末端匀速画直线、让末端对桌面施加 10 牛的力。需要知道关节速度和末端速度、关节力矩和末端力之间的换算关系，而这个关系随姿态变化。"
+    how:
+      - ["对正运动学求导", "把末端位姿对每个关节角求偏导，得到一个 6×n 的矩阵 J(q)。"]
+      - ["速度映射", "末端速度 = J(q) × 关节速度。"]
+      - ["力映射", "关节力矩 = J(q) 的转置 × 末端力，力控就靠这一条。"]
+      - ["检查奇异", "J 失去秩时就是[[奇异位形|Singularity]]，末端在某个方向上动不了。"]
+    rigor: "<p>雅可比是正运动学 f(q) 的一阶导数，随 q 变化，需要实时计算。它的伪逆用于数值逆运动学和笛卡尔空间速度控制；它的转置把末端力映射成关节力矩，是[[阻抗控制|Impedance Control]]和[[全身控制|Whole-Body Control]]的基础。</p><p>可操作度（manipulability，√det(JJᵀ)）衡量当前姿态离奇异有多远。奇异位形附近，小的末端速度会要求极大的关节速度，所以规划和控制都会主动避开。</p>"
+    confuse:
+      - ["雅可比与正运动学", "正运动学给位置；雅可比给“位置对关节角的变化率”，也就是速度和力的映射。"]
+    pits:
+      - "直接对 J 求逆，在奇异附近数值爆炸；应该用阻尼伪逆。"
+      - "忘了雅可比随姿态变化，用一个固定矩阵做全程控制。"
+    quiz:
+      - ["雅可比矩阵描述的是？", ["关节速度到末端速度的映射", "电机的温度", "相机内参", "电池电压"], 0, "也可以通过转置映射力。"]
+      - ["奇异位形在雅可比上的表现是？", ["矩阵降秩，某些方向动不了", "矩阵变成单位阵", "矩阵元素全为零", "矩阵变为对称"], 0, "降秩意味着失去某个方向的运动能力。"]
+  en:
+    analogy: "How far the car's nose turns when you nudge the wheel depends on speed and gear. The Jacobian is the arm's gear table: right now, if each joint moves a little, which way and how fast does the tip move?"
+    problem: "Many tasks care about velocity and force, not just position: draw a straight line at constant speed, press on a table with 10 N. We need the conversion between joint and tip velocities, and joint torques and tip forces, and it changes with configuration."
+    how:
+      - ["Differentiate FK", "Take partial derivatives of the tip pose with respect to each joint to get a 6xn matrix J(q)."]
+      - ["Velocity map", "Tip velocity = J(q) x joint velocity."]
+      - ["Force map", "Joint torque = J(q) transpose x tip force; force control relies on this."]
+      - ["Check singularities", "When J loses rank the arm is at a singularity and cannot move the tip in some direction."]
+    rigor: "<p>The Jacobian is the first derivative of FK and changes with q, so it is computed in real time. Its pseudo-inverse drives numerical IK and Cartesian velocity control; its transpose maps tip forces to joint torques, the basis of impedance control and whole-body control.</p><p>Manipulability, √det(JJᵀ), measures distance from singularity. Near singularities a small tip velocity demands huge joint velocities, so planners and controllers steer away from them.</p>"
+    confuse:
+      - ["Jacobian vs forward kinematics", "FK gives position; the Jacobian gives its rate of change with joint angles, i.e. velocity and force maps."]
+    pits:
+      - "Inverting J directly and blowing up near singularities; use a damped pseudo-inverse."
+      - "Forgetting J depends on configuration and using one fixed matrix throughout."
+    quiz:
+      - ["What does the Jacobian describe?", ["Map from joint velocities to tip velocity", "Motor temperature", "Camera intrinsics", "Battery voltage"], 0, "Its transpose maps forces too."]
+      - ["How does a singularity show up in the Jacobian?", ["It loses rank so some directions are lost", "It becomes identity", "All entries become zero", "It becomes symmetric"], 0, "Rank loss means a lost direction of motion."]
+
+rigid-body-dynamics:
+  zh:
+    analogy: "推空购物车和推装满的购物车，用同样的力，结果完全不同。动力学回答的就是：用多大的力，会让这个东西怎么动。"
+    problem: "运动学只管几何，不管力。可真实机器人要靠电机出力：手臂越重、动作越快，需要的力矩越大；人形机器人走路时还要考虑重力和地面反作用力。不懂动力学，控制只能慢慢试，仿真也无从谈起。"
+    how:
+      - ["质量与惯量", "每个连杆有质量、质心位置和[[转动惯量|Inertia]]，记录在 URDF 里。"]
+      - ["运动方程", "M(q)·q̈ + C(q,q̇)·q̇ + g(q) = τ + 外力项：惯性力、科氏力和离心力、重力，加起来等于关节力矩。"]
+      - ["逆动力学", "已知想要的运动，算出需要的力矩，用于前馈控制。"]
+      - ["正动力学", "已知力矩，算出机器人会怎么加速，仿真器每一步都在做这个。"]
+    rigor: "<p>刚体动力学基于牛顿-欧拉方程或拉格朗日方法。对 n 个关节的机器人，递归牛顿-欧拉算法（RNEA）可以在 O(n) 时间内求逆动力学，铰接体算法（ABA）在 O(n) 时间内求正动力学；Pinocchio、RBDL、MuJoCo 都实现了这些算法。</p><p>真实系统还有摩擦、齿轮间隙、关节柔性和接触，这些都不在理想刚体模型里，是控制和仿真误差的主要来源，也是[[系统辨识|System Identification]]要估计的对象。</p>"
+    confuse:
+      - ["动力学与运动学", "运动学只描述几何和速度；动力学描述力和运动的关系。"]
+      - ["逆动力学与逆运动学", "逆动力学求力矩，逆运动学求关节角。"]
+    pits:
+      - "URDF 里的质量和惯量是随手填的，导致前馈力矩和仿真都不准。"
+      - "忽略关节摩擦，低速时控制效果很差。"
+    quiz:
+      - ["机器人运动方程中 g(q) 一项代表？", ["重力引起的关节力矩", "相机增益", "全局坐标", "关节速度"], 0, "重力项随姿态变化。"]
+      - ["仿真器每一步主要在算？", ["正动力学：给定力矩求加速度", "逆运动学", "相机标定", "路径搜索"], 0, "然后积分得到下一时刻状态。"]
+  en:
+    analogy: "Pushing an empty shopping cart and a full one with the same force gives very different results. Dynamics answers: with this much force, how will the thing move?"
+    problem: "Kinematics covers geometry, not force. Real robots move by motor torque: heavier arms and faster motions need more torque, and a walking humanoid must handle gravity and ground reaction forces. Without dynamics, control is guesswork and simulation is impossible."
+    how:
+      - ["Mass and inertia", "Each link has mass, center-of-mass and inertia, recorded in the URDF."]
+      - ["Equation of motion", "M(q)q̈ + C(q,q̇)q̇ + g(q) = τ + external terms: inertia, Coriolis/centrifugal and gravity add up to joint torque."]
+      - ["Inverse dynamics", "Given a desired motion, compute the needed torque, used for feedforward control."]
+      - ["Forward dynamics", "Given torques, compute how the robot accelerates; simulators do this every step."]
+    rigor: "<p>Rigid-body dynamics comes from Newton-Euler or Lagrangian mechanics. For n joints, the Recursive Newton-Euler Algorithm (RNEA) gives inverse dynamics in O(n) and the Articulated Body Algorithm (ABA) gives forward dynamics in O(n); Pinocchio, RBDL and MuJoCo implement them.</p><p>Real systems add friction, backlash, joint flexibility and contact, none of which are in the ideal rigid model. They are the main sources of control and simulation error and what system identification tries to estimate.</p>"
+    confuse:
+      - ["Dynamics vs kinematics", "Kinematics is geometry and velocity; dynamics relates force to motion."]
+      - ["Inverse dynamics vs inverse kinematics", "Inverse dynamics gives torques; IK gives joint angles."]
+    pits:
+      - "Guessed masses and inertias in the URDF make feedforward and simulation inaccurate."
+      - "Ignoring joint friction, which ruins low-speed control."
+    quiz:
+      - ["In the robot equation of motion, g(q) represents?", ["Joint torques due to gravity", "Camera gain", "Global coordinates", "Joint velocity"], 0, "The gravity term depends on configuration."]
+      - ["What does a simulator mainly compute each step?", ["Forward dynamics: acceleration from torques", "Inverse kinematics", "Camera calibration", "Path search"], 0, "Then it integrates to the next state."]
+
+# ===================== 控制 =====================
+pid:
+  zh:
+    analogy: "洗澡调水温：太冷就往热拧（P）；一直有点冷就多拧一点（I）；温度变化太快就先收着点（D）。这三种反应合起来就是 PID。"
+    problem: "电机收到指令后不会完美照做：有摩擦、负载、干扰。需要一个能根据“目标和实际差多少”自动修正输出的反馈控制器，而且要简单、可靠、算得快。"
+    how:
+      - ["比例 P", "误差越大，输出越大，反应快但单靠它常有残余误差。"]
+      - ["积分 I", "把过去的误差累加起来，消除稳态误差，但太大会超调和震荡。"]
+      - ["微分 D", "看误差变化的速度，提前“踩刹车”，抑制超调，但对噪声敏感。"]
+      - ["调参", "调整三个增益 Kp、Ki、Kd，在响应速度、超调和稳定之间取平衡。"]
+    rigor: "<p>PID 输出 u = Kp·e + Ki·∫e dt + Kd·de/dt。它不需要被控对象的模型，这是它被广泛使用的原因，几乎每个伺服电机驱动器里都有电流环、速度环、位置环的级联 PID。</p><p>实践中的要点：积分饱和需要[[抗积分饱和|Anti-windup]]；微分项要滤波；控制频率要足够高。对强非线性、强耦合的系统（如人形机器人全身），单靠关节 PID 不够，需要基于模型的方法如 MPC、全身控制在上层给出目标，底层仍由 PID 跟踪。学习型策略输出的关节目标，通常也由底层 PD 控制器执行。</p>"
+    confuse:
+      - ["PID 与 MPC", "PID 只看当前和过去的误差、无需模型；MPC 用模型预测未来并优化，计算量大但能处理约束。"]
+      - ["PD 控制与 PID 控制", "PD 没有积分项；强化学习策略常输出目标关节角，再由 PD 控制器跟踪。"]
+    pits:
+      - "积分项太大导致震荡，或者电机饱和时积分不断累积。"
+      - "微分项不滤波，把传感器噪声放大。"
+      - "只在一个工况下调参，换负载后效果变差。"
+    quiz:
+      - ["PID 中哪一项主要用来消除稳态误差？", ["积分项 I", "比例项 P", "微分项 D", "都不能"], 0, "积分会累积残余误差直到消除。"]
+      - ["PID 被广泛使用的主要原因之一是？", ["不需要被控对象的精确模型", "能处理任何约束", "能预测未来", "不需要调参"], 0, "简单、无模型、算得快。"]
+  en:
+    analogy: "Adjusting shower temperature: too cold, turn toward hot (P); still a bit cold for a while, turn a bit more (I); changing too fast, ease off (D). Those three reactions together are PID."
+    problem: "Motors do not follow commands perfectly: there is friction, load and disturbance. We need a feedback controller that corrects output based on the gap between target and actual, and it must be simple, reliable and fast."
+    how:
+      - ["Proportional P", "Bigger error, bigger output; fast but often leaves residual error."]
+      - ["Integral I", "Accumulates past error to remove steady-state error, but too much causes overshoot and oscillation."]
+      - ["Derivative D", "Reacts to how fast the error changes, braking early to reduce overshoot, but sensitive to noise."]
+      - ["Tuning", "Adjust Kp, Ki and Kd to balance speed, overshoot and stability."]
+    rigor: "<p>PID outputs u = Kp·e + Ki·∫e dt + Kd·de/dt. It needs no model of the plant, which is why nearly every servo drive runs cascaded current, velocity and position PID loops.</p><p>In practice: integral windup needs anti-windup; the derivative term needs filtering; the loop rate must be high enough. For strongly nonlinear, coupled systems such as a humanoid's whole body, joint PID alone is not enough: model-based methods like MPC or whole-body control set targets above, and PID tracks them below. Learned policies that output joint targets are usually executed by a low-level PD controller too.</p>"
+    confuse:
+      - ["PID vs MPC", "PID uses current and past error and no model; MPC predicts with a model and optimizes, heavier but handles constraints."]
+      - ["PD vs PID", "PD has no integral term; RL policies often output target joint angles tracked by a PD controller."]
+    pits:
+      - "Too much integral causes oscillation, or the integral keeps growing while the motor is saturated."
+      - "Unfiltered derivative amplifies sensor noise."
+      - "Tuning at one operating point only, then performance drops with a new load."
+    quiz:
+      - ["Which PID term mainly removes steady-state error?", ["Integral I", "Proportional P", "Derivative D", "None"], 0, "The integral accumulates residual error until it is gone."]
+      - ["One main reason PID is so widely used?", ["It needs no accurate plant model", "It handles any constraint", "It predicts the future", "It needs no tuning"], 0, "Simple, model-free and fast."]
+
+impedance-control:
+  zh:
+    analogy: "跟人握手时，你的手不是一块铁，对方用力你会顺着让一点，又不会完全软掉。阻抗控制让机器人的手也有这种“弹簧感”。"
+    problem: "纯位置控制的机械臂很“硬”：插孔时稍有偏差就会顶死，甚至损坏零件；和人接触时也不安全。需要让机器人在接触时表现出可调的柔顺性，在“按位置走”和“让着点”之间平衡。"
+    how:
+      - ["设定虚拟弹簧阻尼", "规定末端像一个刚度为 K、阻尼为 D 的弹簧阻尼系统，挂在期望位置上。"]
+      - ["阻抗控制", "测量末端偏离期望位置多少，算出“弹簧”该输出的力，再通过[[雅可比矩阵|Jacobian]]转置换成关节力矩。适合力矩控制型机器人。"]
+      - ["导纳控制", "反过来：用力传感器测接触力，算出末端该让开多少，再交给位置控制器执行。适合位置控制型的工业臂。"]
+      - ["按方向调刚度", "比如插孔时垂直方向软一点、水平方向硬一点。"]
+    rigor: "<p>阻抗控制由 Hogan 在 1985 年系统提出，核心思想是不单独控制位置或力，而是控制两者之间的动态关系 F = K·Δx + D·Δẋ (+ M·Δẍ)。阻抗控制需要准确的力矩控制能力（如带关节力矩传感器的协作臂）；导纳控制需要末端六维力传感器和刚性好的位置控制。</p><p>两者在稳定性上互补：阻抗控制在接触刚性环境时表现好、在自由空间精度较差；导纳控制则相反。学习型策略也越来越多地输出阻抗参数，而不只是位置目标。</p>"
+    confuse:
+      - ["阻抗控制与导纳控制", "阻抗：测位移，输出力；导纳：测力，输出位移。"]
+      - ["阻抗控制与纯力控制", "纯力控制只追踪一个力目标；阻抗控制规定的是力和位移之间的关系。"]
+    pits:
+      - "刚度设得太低，自由运动时轨迹跟踪很差。"
+      - "导纳控制接触很硬的表面时容易震荡。"
+      - "力传感器零点漂移没有校准，导致机器人自己乱动。"
+    quiz:
+      - ["阻抗控制的核心是控制什么？", ["力和位移之间的关系", "电机温度", "图像亮度", "电池电量"], 0, "让末端表现得像弹簧阻尼。"]
+      - ["没有关节力矩控制能力的传统工业臂通常用？", ["导纳控制，配合末端力传感器", "阻抗控制", "开环控制", "不能做柔顺控制"], 0, "导纳控制把力转成位置修正。"]
+  en:
+    analogy: "When shaking hands, your hand is not a steel bar: you yield a little when pushed but do not go limp. Impedance control gives a robot hand that spring-like feel."
+    problem: "Pure position control makes an arm stiff: a slight misalignment while inserting a peg jams or breaks parts, and contact with people is unsafe. Robots need adjustable compliance on contact, balancing 'follow the path' against 'give way'."
+    how:
+      - ["Virtual spring-damper", "Make the tip behave like a spring with stiffness K and damping D attached to the desired pose."]
+      - ["Impedance control", "Measure how far the tip deviates, compute the spring force, and map it to joint torques via the Jacobian transpose. Suits torque-controlled robots."]
+      - ["Admittance control", "The reverse: measure contact force with a force sensor, compute how far to yield, and send that to a position controller. Suits position-controlled industrial arms."]
+      - ["Per-axis stiffness", "E.g. soft along the insertion axis, stiff sideways."]
+    rigor: "<p>Hogan formalized impedance control in 1985: control neither position nor force alone, but the dynamic relationship between them, F = K·Δx + D·Δẋ (+ M·Δẍ). Impedance control needs good torque control, such as collaborative arms with joint torque sensors; admittance control needs a wrist 6-axis force sensor and stiff position control.</p><p>Their stability is complementary: impedance control behaves well against stiff environments but tracks less precisely in free space; admittance is the opposite. Learned policies increasingly output impedance parameters, not just positions.</p>"
+    confuse:
+      - ["Impedance vs admittance", "Impedance: measure displacement, output force. Admittance: measure force, output displacement."]
+      - ["Impedance vs pure force control", "Pure force control tracks a force target; impedance control specifies the relation between force and displacement."]
+    pits:
+      - "Stiffness too low gives poor tracking in free motion."
+      - "Admittance control can oscillate against very stiff surfaces."
+      - "Uncalibrated force sensor drift makes the robot move on its own."
+    quiz:
+      - ["What does impedance control regulate?", ["The relation between force and displacement", "Motor temperature", "Image brightness", "Battery level"], 0, "The tip acts like a spring-damper."]
+      - ["A traditional industrial arm without joint torque control usually uses?", ["Admittance control with a wrist force sensor", "Impedance control", "Open-loop control", "No compliance possible"], 0, "Admittance turns force into position corrections."]
+
+mpc:
+  zh:
+    analogy: "下棋高手每走一步都会往后想几步，选出最好的走法，但只落一子；对手走完再重新想。MPC 就是这样控制机器人的。"
+    problem: "很多任务需要“预判”：四足机器人跑步时要提前规划落脚和身体姿态；车辆转弯要提前减速。同时还有硬约束：电机力矩有上限、脚不能打滑。PID 只看眼前误差，处理不了这些。"
+    how:
+      - ["预测", "用动力学模型预测未来一小段时间（比如 0.5 秒）内，不同控制输入会让系统怎么变化。"]
+      - ["优化", "在满足约束（力矩上限、摩擦锥、避障）的前提下，求让代价最小的一串控制输入。"]
+      - ["只执行第一步", "把求出的第一步控制发给电机。"]
+      - ["滚动重算", "下一时刻用新的测量值重新求解，这叫[[滚动时域|Receding Horizon]]。"]
+    rigor: "<p>MPC 在每个控制周期求解一个有限时域最优控制问题。线性模型加二次代价时是二次规划（QP），可以在毫秒级求解；非线性 MPC（NMPC）更精确但更难实时。四足机器人常用简化的单刚体模型做 MPC 规划地面反作用力，再由全身控制分配到各关节，MIT Cheetah 系列是经典例子。</p><p>MPC 的效果受模型精度和求解速度限制。近年也有把 MPC 与学习结合的方向：用学到的模型或学到的代价函数，或者用强化学习策略取代 MPC 做运动控制。</p>"
+    confuse:
+      - ["MPC 与 PID", "PID 无模型、只看当前误差；MPC 用模型往前看、能显式处理约束。"]
+      - ["MPC 与轨迹优化", "轨迹优化通常一次性离线求整条轨迹；MPC 在线滚动、每步只执行开头。"]
+    pits:
+      - "预测时域太短，看不到即将到来的问题；太长又算不完。"
+      - "模型与实物差太多，预测失真。"
+      - "求解偶尔超时，控制周期被打乱。"
+    quiz:
+      - ["MPC 每个周期执行优化结果的哪部分？", ["只执行第一步", "执行全部", "执行最后一步", "随机一步"], 0, "然后用新测量重新优化。"]
+      - ["MPC 相比 PID 的主要优势是？", ["能预测未来并显式处理约束", "不需要模型", "计算量更小", "不需要传感器"], 0, "代价是需要模型和更多计算。"]
+  en:
+    analogy: "A chess master thinks several moves ahead, picks the best line, plays only one move, then rethinks after the opponent replies. MPC controls robots the same way."
+    problem: "Many tasks need anticipation: a running quadruped plans footholds and body motion ahead; a car slows before a turn. There are also hard constraints: torque limits, no foot slipping. PID only looks at the current error and cannot handle this."
+    how:
+      - ["Predict", "Use a dynamics model to predict how inputs will change the system over a short horizon, e.g. 0.5 s."]
+      - ["Optimize", "Find the input sequence with lowest cost while satisfying constraints such as torque limits, friction cones and obstacles."]
+      - ["Apply the first step", "Send only the first input to the motors."]
+      - ["Recompute", "Next tick, re-solve from the new measurement: the receding horizon."]
+    rigor: "<p>MPC solves a finite-horizon optimal control problem every control cycle. With a linear model and quadratic cost it is a QP solvable in milliseconds; nonlinear MPC (NMPC) is more accurate but harder in real time. Quadrupeds often run MPC on a simplified single-rigid-body model to plan ground reaction forces, then whole-body control distributes them to joints; the MIT Cheetah series is the classic example.</p><p>MPC is limited by model accuracy and solve time. Recent work combines it with learning: learned models or costs, or replacing MPC with RL policies for locomotion.</p>"
+    confuse:
+      - ["MPC vs PID", "PID is model-free and looks at current error; MPC looks ahead with a model and handles constraints explicitly."]
+      - ["MPC vs trajectory optimization", "Trajectory optimization usually solves a whole trajectory offline; MPC re-solves online and applies only the start."]
+    pits:
+      - "Horizon too short misses upcoming problems; too long cannot be solved in time."
+      - "Model too far from reality, so predictions are wrong."
+      - "Occasional solver timeouts disrupt the control loop."
+    quiz:
+      - ["Which part of the optimized plan does MPC execute each cycle?", ["Only the first step", "All of it", "The last step", "A random step"], 0, "Then it re-optimizes with fresh measurements."]
+      - ["MPC's main advantage over PID?", ["Predicts ahead and handles constraints explicitly", "Needs no model", "Less computation", "Needs no sensors"], 0, "At the cost of a model and more compute."]
+
+whole-body-control:
+  zh:
+    analogy: "端着一盘水走路时，你的腿、腰、手臂会一起悄悄配合：腿稳住重心，腰微调，手保持水平。全身控制就是给机器人做这件“同时兼顾很多事”的协调。"
+    problem: "人形和带臂四足有几十个关节，要同时满足多个目标：保持平衡、手到达目标、不超关节极限、脚不打滑。逐个关节分别控制会互相打架，需要统一协调。"
+    how:
+      - ["列出任务", "把目标写成任务：质心位置、手的位姿、躯干姿态、关节极限等。"]
+      - ["排优先级", "平衡和安全最高，手上任务次之，姿态偏好最低。"]
+      - ["统一求解", "在每个控制周期用二次规划（QP）或零空间投影求出满足约束、尽量完成所有任务的关节力矩或加速度。"]
+      - ["下发执行", "结果交给关节力矩或位置控制器。"]
+    rigor: "<p>经典全身控制以操作空间控制（Khatib）为基础，用浮动基座动力学描述有腿机器人，在约束（接触点不动、摩擦锥、力矩上限）下求解分层或加权的 QP。常见框架如 TSID、OCS2 中的 WBC 等。它通常位于 MPC 之下：MPC 规划质心和接触力，WBC 把它们落实到每个关节。</p><p>近年基于强化学习的全身控制器（如学习人体动作的人形全身跟踪策略）发展迅速，它们不显式写任务优先级，而是从大量仿真中学到协调方式，常与模型方法互补。</p>"
+    confuse:
+      - ["全身控制与 MPC", "MPC 往前看、规划简化模型的未来；WBC 只管当前时刻，把目标分配到所有关节。"]
+      - ["全身控制与运动规划", "运动规划求一条无碰路径；全身控制实时决定每个关节此刻怎么出力。"]
+    pits:
+      - "任务优先级设置不当，手上任务破坏了平衡。"
+      - "接触状态估计错误（以为脚着地实际没有），整个求解失效。"
+    quiz:
+      - ["全身控制常用什么方法求解？", ["二次规划（QP）或零空间投影", "冒泡排序", "傅里叶变换", "随机游走"], 0, "在约束下同时满足多个任务。"]
+      - ["人形机器人中，通常哪个任务优先级最高？", ["保持平衡与安全", "手的姿态", "头部朝向", "手指动作"], 0, "摔倒会让一切任务失败。"]
+  en:
+    analogy: "Walking with a tray of water, your legs, waist and arms quietly cooperate: legs keep balance, waist adjusts, hands stay level. Whole-body control does that juggling for robots."
+    problem: "Humanoids and legged manipulators have dozens of joints and many goals at once: stay balanced, reach a target, respect joint limits, keep feet from slipping. Controlling joints separately makes them fight each other; they need unified coordination."
+    how:
+      - ["List tasks", "Express goals as tasks: center of mass, hand pose, torso orientation, joint limits."]
+      - ["Prioritize", "Balance and safety first, hand tasks next, posture preferences last."]
+      - ["Solve together", "Each cycle, a QP or null-space projection finds joint torques or accelerations that respect constraints and best satisfy all tasks."]
+      - ["Execute", "Results go to joint torque or position controllers."]
+    rigor: "<p>Classic whole-body control builds on operational space control (Khatib), models legged robots with floating-base dynamics, and solves hierarchical or weighted QPs under constraints (fixed contacts, friction cones, torque limits). Frameworks include TSID and the WBC in OCS2. It usually sits below MPC: MPC plans center of mass and contact forces, WBC realizes them at each joint.</p><p>RL-based whole-body controllers, such as humanoid policies trained to track human motion, are advancing fast. They do not hand-code priorities but learn coordination from massive simulation, often complementing model-based methods.</p>"
+    confuse:
+      - ["WBC vs MPC", "MPC looks ahead on a simplified model; WBC handles the current instant and distributes goals to all joints."]
+      - ["WBC vs motion planning", "Motion planning finds a collision-free path; WBC decides each joint's effort right now."]
+    pits:
+      - "Bad priorities let a hand task break balance."
+      - "Wrong contact estimates (a foot thought to be down is not) break the whole solve."
+    quiz:
+      - ["Whole-body control is commonly solved with?", ["Quadratic programming or null-space projection", "Bubble sort", "Fourier transform", "Random walk"], 0, "It satisfies several tasks under constraints."]
+      - ["For a humanoid, which task usually has top priority?", ["Balance and safety", "Hand orientation", "Head direction", "Finger motion"], 0, "A fall fails every task."]
+
+# ===================== 感知 =====================
+camera-calibration:
+  zh:
+    analogy: "新眼镜要先验光、调好度数，戴上看东西才不变形、不偏位。相机标定就是给机器人的“眼睛”验光，再告诉它眼睛长在身体哪个位置。"
+    problem: "相机拍到的是像素，机器人需要的是米和角度。镜头有畸变，焦距每台都不完全一样，相机装在机器人哪里也会有误差。不标定，看到杯子在画面中间，也不知道它在真实空间哪里，抓取就会偏。"
+    how:
+      - ["拍标定板", "从不同角度拍一块已知尺寸的棋盘格或 ArUco/ChArUco 标定板。"]
+      - ["求内参", "算出焦距、主点和[[畸变系数|Distortion Coefficients]]，把像素和相机坐标系联系起来。"]
+      - ["求外参 / 手眼标定", "让机械臂带着标定板（或相机）走多个姿态，求出相机相对机器人底座或末端的位姿，这叫[[手眼标定|Hand-Eye Calibration]]。"]
+      - ["验证", "检查重投影误差，并用机械臂实际去点一个已知位置看偏差。"]
+    rigor: "<p>针孔相机模型：像素 = K · [R | t] · 三维点，其中 K 是内参矩阵，R、t 是外参。张正友标定法（1999）是最常用的内参标定方法，OpenCV 中可直接调用。手眼标定归结为求解 AX = XB 方程，眼在手上（eye-in-hand）和眼在手外（eye-to-hand）两种装法略有不同。</p><p>多相机系统还要标定相机之间的相对位姿；深度相机要标定深度和彩色之间的对齐。标定结果会因碰撞、温度、拆装而漂移，需要定期复查。</p>"
+    confuse:
+      - ["内参与外参", "内参是相机自身的属性（焦距、畸变）；外参是相机在外部世界中的位姿。"]
+      - ["相机标定与运动学标定", "前者校准相机模型，后者校准机械臂连杆参数。"]
+    pits:
+      - "标定板只在画面中心拍了几张，边缘畸变估计不准。"
+      - "相机被碰过却没重新标定，抓取开始系统性偏移。"
+      - "调了焦距或分辨率后继续用旧内参。"
+    quiz:
+      - ["手眼标定求的是？", ["相机与机器人之间的相对位姿", "镜头的颜色", "电机的减速比", "图像的压缩率"], 0, "让相机坐标能换算到机器人坐标。"]
+      - ["相机内参不包括？", ["相机相对机器人底座的位置", "焦距", "主点", "畸变系数"], 0, "那是外参。"]
+  en:
+    analogy: "New glasses need an eye exam so things look undistorted and in place. Camera calibration is that eye exam for a robot, plus telling it where its eyes sit on its body."
+    problem: "Cameras give pixels; robots need meters and angles. Lenses distort, every camera's focal length differs slightly, and mounting positions have errors. Without calibration, a cup centered in the image cannot be located in real space, and grasps miss."
+    how:
+      - ["Shoot a target", "Capture a known checkerboard or ArUco/ChArUco board from many angles."]
+      - ["Intrinsics", "Solve for focal length, principal point and distortion, linking pixels to the camera frame."]
+      - ["Extrinsics / hand-eye", "Move the arm with the board (or camera) through many poses to solve the camera's pose relative to the base or gripper: hand-eye calibration."]
+      - ["Verify", "Check reprojection error and have the arm touch a known point to measure the offset."]
+    rigor: "<p>Pinhole model: pixel = K · [R | t] · 3D point, with intrinsic matrix K and extrinsics R, t. Zhang's method (1999) is the standard for intrinsics and is built into OpenCV. Hand-eye calibration reduces to solving AX = XB, with slightly different setups for eye-in-hand and eye-to-hand.</p><p>Multi-camera rigs also need camera-to-camera poses; depth cameras need depth-to-color alignment. Calibration drifts after bumps, temperature changes or remounting, so it needs periodic checks.</p>"
+    confuse:
+      - ["Intrinsics vs extrinsics", "Intrinsics belong to the camera itself (focal length, distortion); extrinsics are its pose in the world."]
+      - ["Camera vs kinematic calibration", "One calibrates the camera model, the other the arm's link parameters."]
+    pits:
+      - "Only shooting the board near the image center, so edge distortion is poorly estimated."
+      - "A camera got bumped but was not recalibrated, so grasps drift."
+      - "Changing focus or resolution but keeping old intrinsics."
+    quiz:
+      - ["Hand-eye calibration solves for?", ["The relative pose between camera and robot", "Lens color", "Gear ratio", "Image compression"], 0, "So camera coordinates convert to robot coordinates."]
+      - ["Which is NOT a camera intrinsic?", ["Camera position relative to the robot base", "Focal length", "Principal point", "Distortion coefficients"], 0, "That is an extrinsic."]
+
+depth-estimation:
+  zh:
+    analogy: "闭上一只眼去穿针会很难，因为你失去了“远近感”。深度估计就是让机器人知道画面里每样东西离它有多远。"
+    problem: "普通照片是二维的，机器人要抓取、避障、走路，必须知道三维距离。不同的测距方法在精度、成本、量程和对透明、反光物体的表现上差别很大。"
+    how:
+      - ["双目立体", "两个相机像两只眼睛，同一个点在两张图里的位置差（视差）越大，离得越近。"]
+      - ["结构光 / ToF", "主动打出红外图案或测量光的飞行时间，近距离精度高，常见于 RealSense 等深度相机。"]
+      - ["激光雷达", "扫描激光测距，量程远、精度稳定，多用于移动机器人和自动驾驶。"]
+      - ["单目深度网络", "用神经网络从一张图推断深度，成本最低，但通常只有相对深度或需要额外尺度信息。"]
+    rigor: "<p>双目深度 Z = f·B/d（焦距 × 基线 / 视差），因此误差随距离平方增长，基线越长远处越准。主动传感器（结构光、ToF）在弱纹理表面效果好，但在强日光下、对透明和镜面物体容易失效，产生空洞或错误深度。</p><p>近年的单目或多视图深度基础模型（如 Depth Anything 系列）泛化能力显著提升，常被用来补全深度相机的空洞，或在只有 RGB 的机器人上提供几何信息。</p>"
+    confuse:
+      - ["深度图与点云", "深度图是每个像素一个距离值；用相机内参把它反投影就得到点云。"]
+      - ["相对深度与度量深度", "相对深度只知道谁远谁近；度量深度给出真实的米数。"]
+    pits:
+      - "直接信任深度相机在玻璃杯、金属件上的读数。"
+      - "单目网络输出的相对深度被当成真实距离使用。"
+      - "深度和彩色图没对齐，抓取点偏移。"
+    quiz:
+      - ["双目测距中，视差越大说明物体？", ["越近", "越远", "越亮", "越大"], 0, "Z = f·B/d。"]
+      - ["深度相机最容易出问题的物体是？", ["透明或镜面物体", "木块", "纸箱", "布料"], 0, "光线会穿透或反射走。"]
+  en:
+    analogy: "Threading a needle with one eye closed is hard because you lose your sense of near and far. Depth estimation tells a robot how far every point in view is."
+    problem: "Ordinary images are 2D, but grasping, obstacle avoidance and walking need 3D distance. Ranging methods differ greatly in accuracy, cost, range and how they handle transparent or shiny objects."
+    how:
+      - ["Stereo", "Two cameras like two eyes; the larger a point's disparity between images, the closer it is."]
+      - ["Structured light / ToF", "Project an infrared pattern or time the light's flight; precise at short range, common in depth cameras like RealSense."]
+      - ["LiDAR", "Scanned laser ranging; long range and stable accuracy, used on mobile robots and cars."]
+      - ["Monocular networks", "A neural net infers depth from one image; cheapest, but often only relative depth or needs extra scale."]
+    rigor: "<p>Stereo depth Z = f·B/d (focal length x baseline / disparity), so error grows with the square of distance and longer baselines help at range. Active sensors work on textureless surfaces but fail in strong sunlight and on transparent or mirror-like objects, leaving holes or wrong depth.</p><p>Recent monocular and multi-view depth foundation models, such as the Depth Anything series, generalize much better and are used to fill depth-camera holes or give geometry to RGB-only robots.</p>"
+    confuse:
+      - ["Depth map vs point cloud", "A depth map is one distance per pixel; back-projecting with intrinsics gives a point cloud."]
+      - ["Relative vs metric depth", "Relative depth only orders near and far; metric depth gives real meters."]
+    pits:
+      - "Trusting depth-camera readings on glass or polished metal."
+      - "Using a monocular net's relative depth as real distance."
+      - "Depth and color misaligned, so grasp points shift."
+    quiz:
+      - ["In stereo, larger disparity means the object is?", ["Closer", "Farther", "Brighter", "Bigger"], 0, "Z = f·B/d."]
+      - ["Which objects most often break depth cameras?", ["Transparent or mirror-like objects", "Wood blocks", "Cardboard boxes", "Cloth"], 0, "Light passes through or reflects away."]
+
+point-cloud:
+  zh:
+    analogy: "用无数颗小钉子在空中把一个杯子的表面“点”出来，远看就是一个杯子的形状。点云就是这样一堆带坐标的三维点。"
+    problem: "图像是二维像素，不直接告诉你物体的形状和尺寸；机器人抓取、避障和建图需要直接的三维几何表示，而且要能和机器人坐标系对齐。"
+    how:
+      - ["获取", "由深度相机、激光雷达或多视图重建得到，每个点有 x、y、z，可能还有颜色和法向。"]
+      - ["预处理", "降采样（体素滤波）、去噪、裁剪工作区域、去掉桌面平面。"]
+      - ["分割与识别", "把属于同一物体的点聚在一起，或用 PointNet 等网络直接处理点云。"]
+      - ["配准与使用", "用 [[ICP|Iterative Closest Point]] 把多帧拼接或与模型对齐，再计算抓取点或碰撞体积。"]
+    rigor: "<p>点云是无序、稀疏、密度不均的集合，不能像图像那样直接卷积。PointNet（2017）用对称函数处理无序性，开启了点云深度学习；之后有 PointNet++、稀疏卷积等方法。经典工具链是 PCL 和 Open3D。</p><p>在机器人学习里，点云作为策略输入的优势是与视角和光照无关、自带尺度，有利于泛化和仿真到现实迁移；缺点是噪声和缺失，以及相比 RGB 更难利用大规模互联网预训练。</p>"
+    confuse:
+      - ["点云与网格", "点云只是一堆点，没有面；网格（mesh）由顶点和三角面组成，有明确的表面。"]
+      - ["点云与深度图", "深度图仍是二维排列的像素；点云是在三维坐标系里的点集。"]
+    pits:
+      - "不降采样就直接处理，速度很慢。"
+      - "忘了把点云从相机坐标系变换到机器人坐标系。"
+      - "低估了反光、透明物体导致的点缺失。"
+    quiz:
+      - ["点云的主要特点是？", ["无序、稀疏的三维点集合", "规则的二维像素网格", "一段音频", "一组关节角"], 0, "这也是它难以直接卷积的原因。"]
+      - ["ICP 算法常用来做什么？", ["把两份点云对齐", "压缩图像", "控制电机", "识别语音"], 0, "迭代最近点配准。"]
+  en:
+    analogy: "Picture outlining a cup's surface in mid-air with countless tiny pins; from afar it looks like a cup. A point cloud is that pile of 3D points."
+    problem: "Images are 2D pixels and do not directly give shape and size. Grasping, collision avoidance and mapping need explicit 3D geometry aligned with the robot's frame."
+    how:
+      - ["Capture", "From depth cameras, LiDAR or multi-view reconstruction; each point has x, y, z and maybe color and normal."]
+      - ["Preprocess", "Downsample with voxel filters, denoise, crop the workspace, remove the table plane."]
+      - ["Segment and recognize", "Cluster points belonging to one object, or process points directly with networks like PointNet."]
+      - ["Register and use", "Align frames or models with ICP, then compute grasp points or collision volumes."]
+    rigor: "<p>Point clouds are unordered, sparse and unevenly dense, so they cannot be convolved like images. PointNet (2017) handled order with symmetric functions and started point-cloud deep learning, followed by PointNet++ and sparse convolutions. Classic toolkits are PCL and Open3D.</p><p>As policy inputs, point clouds are viewpoint- and lighting-independent and carry metric scale, which helps generalization and sim-to-real transfer. Downsides are noise, missing regions and less access to internet-scale pretraining than RGB.</p>"
+    confuse:
+      - ["Point cloud vs mesh", "A point cloud is just points; a mesh has vertices and triangles forming a surface."]
+      - ["Point cloud vs depth map", "A depth map is still a 2D pixel grid; a point cloud is a set of points in 3D."]
+    pits:
+      - "Processing without downsampling, which is very slow."
+      - "Forgetting to transform from camera frame to robot frame."
+      - "Underestimating missing points on shiny or transparent objects."
+    quiz:
+      - ["Key property of a point cloud?", ["An unordered, sparse set of 3D points", "A regular 2D pixel grid", "An audio clip", "A set of joint angles"], 0, "Which is why direct convolution is hard."]
+      - ["ICP is commonly used to?", ["Align two point clouds", "Compress images", "Drive motors", "Recognize speech"], 0, "Iterative Closest Point registration."]
+
+pose-estimation:
+  zh:
+    analogy: "要拿起倒在桌上的螺丝刀，光知道“它在那儿”不够，还得知道刀柄朝哪、刀头朝哪。6D 位姿估计就是让机器人看一眼就知道物体的位置和朝向。"
+    problem: "抓取和装配需要物体相对机器人的完整位姿（3 个平移 + 3 个旋转）。物体可能被遮挡、对称、无纹理、反光，环境光照也在变，从图像准确恢复 6D 位姿并不容易。"
+    how:
+      - ["检测", "先在图像里找到物体所在区域。"]
+      - ["对应或回归", "找出图像像素与物体三维模型上点的对应关系，或直接用网络回归旋转和平移。"]
+      - ["求解", "用 [[PnP|Perspective-n-Point]] 或点云配准算出位姿。"]
+      - ["精修与跟踪", "用渲染比较或 ICP 精修，并在视频中连续跟踪。"]
+    rigor: "<p>经典方法依赖特征点匹配和 PnP；深度学习方法如 PoseCNN、DenseFusion、以及基于渲染比较的 MegaPose、FoundationPose 等，后者支持只给 CAD 模型或少量参考图就能估计新物体，是“模型无关/新物体”方向的代表。BOP 基准是该领域常用的评测。</p><p>对称物体（如圆柱杯）在某些旋转上本质上无法区分，评测需要用对称感知的误差指标。实际系统常把位姿估计与跟踪结合，以提高稳定性。</p>"
+    confuse:
+      - ["6D 位姿估计与目标检测", "检测只给出二维框；6D 位姿给出三维位置和朝向。"]
+      - ["物体位姿估计与人体姿态估计", "前者是刚体的 6D 位姿；后者估计人体各关节的位置。"]
+    pits:
+      - "忽视对称性，把等价的位姿当成错误，或让机器人做多余的旋转。"
+      - "训练只用合成渲染数据，真实光照下效果下降。"
+    quiz:
+      - ["6D 位姿中的 6 指？", ["3 个平移 + 3 个旋转自由度", "6 个相机", "6 个物体", "6 帧图像"], 0, "即完整的刚体位姿。"]
+      - ["PnP 求解需要什么输入？", ["二维像素与三维点之间的对应关系和相机内参", "只有一张深度图", "物体颜色", "电机力矩"], 0, "Perspective-n-Point。"]
+  en:
+    analogy: "To pick up a screwdriver lying on a table you need more than 'it is there'; you need which way the handle and tip point. 6D pose estimation lets a robot see an object's position and orientation at a glance."
+    problem: "Grasping and assembly need an object's full pose relative to the robot (3 translation + 3 rotation). Occlusion, symmetry, textureless or shiny surfaces and changing light make recovering 6D pose from images hard."
+    how:
+      - ["Detect", "Find the object's region in the image."]
+      - ["Correspond or regress", "Match image pixels to points on the object's 3D model, or have a network regress rotation and translation directly."]
+      - ["Solve", "Compute the pose with PnP or point-cloud registration."]
+      - ["Refine and track", "Refine with render-and-compare or ICP and track across video."]
+    rigor: "<p>Classic methods use feature matching plus PnP. Deep methods include PoseCNN, DenseFusion and render-and-compare approaches like MegaPose and FoundationPose, which handle novel objects given only a CAD model or a few reference images. The BOP benchmark is the common evaluation.</p><p>Symmetric objects such as cylindrical cups are fundamentally ambiguous under some rotations, so evaluation uses symmetry-aware errors. Real systems often combine estimation with tracking for stability.</p>"
+    confuse:
+      - ["6D pose vs object detection", "Detection gives a 2D box; 6D pose gives 3D position and orientation."]
+      - ["Object pose vs human pose estimation", "One is a rigid body's 6D pose; the other locates human joints."]
+    pits:
+      - "Ignoring symmetry, counting equivalent poses as errors or making the robot rotate needlessly."
+      - "Training only on synthetic renders, then degrading under real lighting."
+    quiz:
+      - ["The 6 in 6D pose means?", ["3 translation + 3 rotation DOF", "6 cameras", "6 objects", "6 frames"], 0, "The full rigid-body pose."]
+      - ["What does PnP need as input?", ["2D-3D correspondences and camera intrinsics", "Only a depth map", "Object color", "Motor torque"], 0, "Perspective-n-Point."]
+
+tactile-sensing:
+  zh:
+    analogy: "在黑暗里摸口袋找钥匙，你靠的完全是手指的感觉：硬不硬、滑不滑、形状对不对。触觉感知就是给机器人的手指装上这种感觉。"
+    problem: "视觉在接触那一刻最弱：手指会挡住物体，看不出握得紧不紧、是否开始打滑。很多精细操作（拧瓶盖、插线、拿鸡蛋）靠的恰恰是接触时的力和滑动信息。"
+    how:
+      - ["压阻 / 电容阵列", "把指尖做成一格格的压力传感器，测每一点的压力分布。"]
+      - ["视触觉", "在软胶表面后放一个小相机，拍胶面形变，从图像推断接触形状和力，如 GelSight、DIGIT 一类。"]
+      - ["信号处理", "检测接触、估计力的大小和方向、识别滑动起点。"]
+      - ["用于控制或学习", "滑动时自动加大握力，或者把触觉作为策略输入的一部分。"]
+    rigor: "<p>触觉传感器在分辨率、带宽、耐用性、体积和成本之间难以兼顾。视触觉分辨率高、可以利用视觉网络处理，但较厚、帧率受相机限制；电子皮肤可以做得薄而大面积，但分辨率和一致性较难保证。</p><p>研究表明触觉对插拔、手内操作和易碎物抓取有明显帮助，但大规模触觉数据仍然稀缺，触觉仿真也比视觉仿真更难，是目前具身智能的短板之一。</p>"
+    confuse:
+      - ["触觉传感器与力矩传感器", "力矩传感器测整个关节或手腕受的合力；触觉传感器测指尖表面的接触分布。"]
+      - ["视触觉与普通视觉", "视触觉的相机朝着手指内部的胶面，不是看外部环境。"]
+    pits:
+      - "传感器表面磨损后读数漂移，没有重新校准。"
+      - "只是加装了触觉但策略并没有用上它的信息。"
+    quiz:
+      - ["为什么需要触觉而不只靠视觉？", ["接触时手指会遮挡视线，且视觉看不出力和滑动", "视觉太便宜", "触觉能看到颜色", "触觉不需要数据"], 0, "接触信息是精细操作的关键。"]
+      - ["视触觉传感器的原理是？", ["用相机拍摄软胶表面的形变", "测量电池电压", "用激光雷达扫描", "用麦克风听声音"], 0, "例如 GelSight 一类设计。"]
+  en:
+    analogy: "Finding keys in a dark pocket relies entirely on your fingertips: hard or soft, slippery or not, right shape or not. Tactile sensing gives robot fingers that sense."
+    problem: "Vision is weakest at the moment of contact: fingers hide the object and you cannot see grip tightness or the start of a slip. Delicate tasks like twisting a cap, plugging a cable or holding an egg depend on force and slip information at contact."
+    how:
+      - ["Piezoresistive / capacitive arrays", "Make the fingertip a grid of pressure cells to measure the pressure distribution."]
+      - ["Vision-based tactile", "Put a tiny camera behind a soft gel and image its deformation to infer contact shape and force, as in GelSight or DIGIT style sensors."]
+      - ["Signal processing", "Detect contact, estimate force magnitude and direction, spot the onset of slip."]
+      - ["Use in control or learning", "Tighten the grip on slip, or feed touch into a policy."]
+    rigor: "<p>Tactile sensors trade off resolution, bandwidth, durability, size and cost. Vision-based sensors have high resolution and reuse vision networks but are bulky and limited by camera frame rate; electronic skins can be thin and large but struggle with resolution and consistency.</p><p>Studies show touch clearly helps insertion, in-hand manipulation and fragile grasping, but large tactile datasets are scarce and tactile simulation is harder than visual simulation, making it a current weak spot of embodied AI.</p>"
+    confuse:
+      - ["Tactile vs torque sensors", "Torque sensors measure the net load on a joint or wrist; tactile sensors measure contact distribution on the fingertip surface."]
+      - ["Vision-based tactile vs ordinary vision", "The tactile camera looks at the gel inside the finger, not the outside world."]
+    pits:
+      - "Readings drift as the sensor surface wears, with no recalibration."
+      - "Adding touch sensors that the policy never actually uses."
+    quiz:
+      - ["Why touch and not only vision?", ["Fingers occlude the view at contact and vision cannot see force or slip", "Vision is too cheap", "Touch sees color", "Touch needs no data"], 0, "Contact information is key for fine manipulation."]
+      - ["How does a vision-based tactile sensor work?", ["A camera images the deformation of a soft gel", "Measures battery voltage", "Scans with LiDAR", "Listens with a microphone"], 0, "E.g. GelSight-style designs."]
+
+# ===================== 规划 =====================
+motion-planning:
+  zh:
+    analogy: "搬一张大沙发穿过窄门，你得先在脑子里试：先竖起来、再转一下、再斜着过。运动规划就是帮机器人在动手前想清楚这条“不撞东西的路”。"
+    problem: "机械臂从 A 姿态到 B 姿态，直接让每个关节线性转过去，很可能撞到桌子、货架或自己。需要在高维关节空间里找到一条全程无碰撞、满足关节限制的路径。"
+    how:
+      - ["建模", "描述机器人和环境的几何，用于[[碰撞检测|Collision Checking]]。"]
+      - ["在构型空间搜索", "在[[构型空间|Configuration Space]]（所有关节角组成的空间）里找路径，常用采样方法如 RRT、PRM，或搜索与优化方法。"]
+      - ["平滑与时间参数化", "把折线路径变平滑，并分配速度和加速度，使其满足电机限制。"]
+      - ["执行与重规划", "环境变了就重新规划。"]
+    rigor: "<p>运动规划在高维构型空间中一般是 PSPACE 难的，因此实践中主要用概率完备的采样方法（RRT、PRM 及其变体）或基于优化的方法（CHOMP、TrajOpt）。MoveIt 是 ROS 生态中最常用的规划框架，集成了 OMPL 采样规划库。</p><p>GPU 加速规划（如 cuRobo）把碰撞检测和优化并行化，能在几十毫秒内生成轨迹。学习型方法则尝试直接从数据生成运动，但对安全关键场景仍常与经典规划器的碰撞检查结合。</p>"
+    confuse:
+      - ["运动规划与路径规划", "路径规划常指移动机器人在二维地图上找路线；运动规划更泛指高维关节空间中的无碰运动。"]
+      - ["运动规划与逆运动学", "逆运动学只求终点关节角；运动规划求从起点到终点的全过程。"]
+    pits:
+      - "碰撞模型过于粗糙或过于精细，导致要么撞、要么规划太慢。"
+      - "只规划几何路径，没做时间参数化，执行时超出速度或加速度限制。"
+      - "环境里有没被感知到的障碍物。"
+    quiz:
+      - ["运动规划通常在什么空间里搜索？", ["构型空间（关节空间）", "颜色空间", "频率空间", "文字空间"], 0, "每个点是一组关节角。"]
+      - ["MoveIt 是什么？", ["ROS 生态中常用的运动规划框架", "一种电机", "一种相机", "一种电池"], 0, "集成了 OMPL 等规划库。"]
+  en:
+    analogy: "Moving a big sofa through a narrow door, you first rehearse it in your head: stand it up, twist, tilt it through. Motion planning lets a robot think through a collision-free route before moving."
+    problem: "Rotating each joint linearly from pose A to pose B may hit the table, a shelf or the robot itself. We need a path through high-dimensional joint space that is collision-free all the way and respects joint limits."
+    how:
+      - ["Model", "Describe robot and environment geometry for collision checking."]
+      - ["Search configuration space", "Find a path in configuration space (all joint angles), typically with sampling methods like RRT and PRM, or search and optimization."]
+      - ["Smooth and time-parameterize", "Smooth the polyline and assign velocities and accelerations within motor limits."]
+      - ["Execute and replan", "Replan if the environment changes."]
+    rigor: "<p>Motion planning in high-dimensional configuration spaces is PSPACE-hard in general, so practice relies on probabilistically complete sampling methods (RRT, PRM and variants) or optimization methods (CHOMP, TrajOpt). MoveIt is the standard planning framework in ROS and integrates the OMPL sampling library.</p><p>GPU-accelerated planners such as cuRobo parallelize collision checking and optimization, producing trajectories in tens of milliseconds. Learned methods generate motion from data, but safety-critical uses still pair them with classic collision checks.</p>"
+    confuse:
+      - ["Motion vs path planning", "Path planning often means routing a mobile robot on a 2D map; motion planning covers collision-free motion in high-dimensional joint space."]
+      - ["Motion planning vs IK", "IK finds the goal joint angles; motion planning finds the whole way there."]
+    pits:
+      - "Collision models too coarse (collisions) or too fine (slow planning)."
+      - "Planning only a geometric path without time parameterization, then exceeding velocity or acceleration limits."
+      - "Obstacles in the scene that perception missed."
+    quiz:
+      - ["Motion planning usually searches in?", ["Configuration (joint) space", "Color space", "Frequency space", "Text space"], 0, "Each point is a set of joint angles."]
+      - ["What is MoveIt?", ["A widely used motion planning framework in ROS", "A motor", "A camera", "A battery"], 0, "It integrates OMPL and other planners."]
+
+rrt:
+  zh:
+    analogy: "在陌生森林里找出口，你可以随便挑一个方向走几步，记下路线；再随便挑个方向，从离它最近的已走路线延伸过去……路线像树一样越长越大，迟早碰到出口。这就是 RRT。"
+    problem: "机械臂的关节空间有 6 到 7 维，把它划成格子逐个搜索，格子数量会爆炸。需要一种不必遍历整个空间、又能较快找到可行路径的方法。"
+    how:
+      - ["随机采样", "在构型空间里随机撒一个点。"]
+      - ["找最近节点", "在已有的树上找离这个点最近的节点。"]
+      - ["向它延伸一小步", "从最近节点朝采样点走一小段，如果这段不碰撞，就把新节点加进树里。"]
+      - ["检查目标", "新节点足够接近目标时，沿树回溯得到路径；常偶尔直接朝目标采样以加速。"]
+    rigor: "<p>RRT 由 LaValle 于 1998 年提出，具有概率完备性：只要有解，随着采样次数增加找到解的概率趋近于 1。它的偏好是快速探索大片未知区域（Voronoi 偏置）。原版 RRT 找到的路径通常曲折、不最优。</p><p>改进版本包括 RRT-Connect（从起点和终点各长一棵树，常用于机械臂）、RRT*（渐近最优，会不断重连优化路径）以及 Informed RRT* 等。窄通道是采样方法的经典难点。</p>"
+    confuse:
+      - ["RRT 与 PRM", "RRT 从起点长树，适合单次查询；PRM 先建一张路线图，可重复用于多次查询。"]
+      - ["RRT 与 RRT*", "RRT 只求可行；RRT* 持续优化，渐近收敛到最短路径。"]
+    pits:
+      - "直接执行 RRT 原始路径，动作曲折抖动，需要后处理平滑。"
+      - "步长选太大会跨过障碍物，选太小又很慢。"
+      - "窄通道场景下迟迟找不到解。"
+    quiz:
+      - ["RRT 的“完备性”属于哪一种？", ["概率完备：采样足够多时找到解的概率趋近 1", "完全完备", "不完备", "只在二维完备"], 0, "这是采样方法的典型性质。"]
+      - ["RRT* 相对 RRT 的改进是？", ["渐近最优，路径会持续优化", "不需要碰撞检测", "只能用于二维", "不需要随机采样"], 0, "通过重连树来缩短路径。"]
+  en:
+    analogy: "Lost in a forest, you pick a random direction, walk a few steps and note the route; pick another random direction and extend from the nearest route you already have... the routes grow like a tree until one reaches the exit. That is RRT."
+    problem: "An arm's joint space has 6 or 7 dimensions; gridding it and searching every cell explodes. We need a method that finds a feasible path quickly without covering the whole space."
+    how:
+      - ["Sample", "Drop a random point in configuration space."]
+      - ["Nearest node", "Find the tree node closest to it."]
+      - ["Extend a step", "Move a short step from that node toward the sample; if collision-free, add the new node."]
+      - ["Check goal", "When a node is close enough to the goal, trace back along the tree; occasionally sampling the goal directly speeds things up."]
+    rigor: "<p>RRT was introduced by LaValle in 1998. It is probabilistically complete: if a solution exists, the probability of finding it approaches 1 as samples grow. It is biased toward exploring large unexplored regions (Voronoi bias). Plain RRT paths are usually jagged and suboptimal.</p><p>Variants include RRT-Connect (trees from start and goal, common for arms), RRT* (asymptotically optimal, rewires to improve the path) and Informed RRT*. Narrow passages are a classic difficulty for sampling methods.</p>"
+    confuse:
+      - ["RRT vs PRM", "RRT grows a tree from the start for single queries; PRM builds a roadmap reusable for many queries."]
+      - ["RRT vs RRT*", "RRT only finds a feasible path; RRT* keeps improving toward the shortest one."]
+    pits:
+      - "Executing raw RRT paths, which are jerky; they need smoothing."
+      - "Step too large jumps over obstacles; too small is slow."
+      - "Struggling to find a path through narrow passages."
+    quiz:
+      - ["What kind of completeness does RRT have?", ["Probabilistic: success probability approaches 1 with enough samples", "Full completeness", "None", "Only in 2D"], 0, "Typical of sampling methods."]
+      - ["What does RRT* add over RRT?", ["Asymptotic optimality: the path keeps improving", "No collision checks", "Only works in 2D", "No random sampling"], 0, "It rewires the tree to shorten paths."]
+
+trajectory-optimization:
+  zh:
+    analogy: "开车去机场，导航不只给一条“能到”的路，还在时间、油耗、收费之间权衡出最好的那条。轨迹优化就是把机器人的整段动作当成可以反复打磨的方案，求最省力、最平滑、最安全的那条。"
+    problem: "采样规划能找到可行路径，但往往曲折、费力、不平滑；而动态任务（跳跃、投掷、高速搬运）还必须满足动力学和力矩约束。需要直接对整条轨迹做数学优化。"
+    how:
+      - ["定义变量", "把轨迹离散成若干时刻，每个时刻的关节位置、速度、力矩都是待求变量。"]
+      - ["写代价函数", "如加速度平方和（平滑）、力矩平方和（省力）、到达目标的误差。"]
+      - ["加约束", "动力学方程、关节和力矩限制、避障距离、接触条件。"]
+      - ["求解", "用非线性优化求解，比如[[直接配点法|Direct Collocation]]、[[微分动态规划|DDP / iLQR]]、序列二次规划。"]
+    rigor: "<p>轨迹优化把运动问题写成最优控制问题。打靶法（shooting）只优化控制输入、靠前向仿真得到状态；配点法（collocation）同时优化状态和输入，把动力学作为约束，更容易处理状态约束。iLQR / DDP 利用问题的时间结构高效求解，常作为 MPC 的内核。</p><p>它的主要缺点是非凸，结果依赖初值，可能陷入局部最优或不收敛。常见做法是用采样规划或学习模型给初值，再用优化精修。Boston Dynamics 等公司的动态动作大量依赖离线轨迹优化加在线 MPC。</p>"
+    confuse:
+      - ["轨迹优化与 MPC", "轨迹优化可以离线一次性求整条；MPC 是在线、短时域、反复求解的轨迹优化。"]
+      - ["轨迹优化与采样规划", "采样规划擅长找可行解，对狭窄空间更可靠；轨迹优化擅长求平滑、最优和满足动力学的解，但依赖初值。"]
+    pits:
+      - "初值太差，优化器陷入穿过障碍物的局部解。"
+      - "代价权重调不好，结果要么太慢要么太猛。"
+    quiz:
+      - ["轨迹优化的主要难点是？", ["问题非凸，依赖初值", "不能处理约束", "不需要模型", "只能用于二维"], 0, "所以常用采样规划提供初值。"]
+      - ["配点法同时优化什么？", ["状态和控制输入", "只优化颜色", "只优化时间", "只优化传感器"], 0, "动力学作为约束。"]
+  en:
+    analogy: "A navigation app does not just give a route that gets you to the airport; it trades off time, fuel and tolls for the best one. Trajectory optimization treats the robot's whole motion as a draft to polish into the smoothest, most efficient, safest one."
+    problem: "Sampling planners find feasible paths that are often jagged, effortful and rough, and dynamic tasks like jumping, throwing or fast transfer must also satisfy dynamics and torque limits. We need to optimize the whole trajectory mathematically."
+    how:
+      - ["Define variables", "Discretize time; joint positions, velocities and torques at each step become unknowns."]
+      - ["Write a cost", "E.g. sum of squared accelerations (smoothness), squared torques (effort), goal error."]
+      - ["Add constraints", "Dynamics, joint and torque limits, obstacle clearance, contact conditions."]
+      - ["Solve", "Use nonlinear optimization such as direct collocation, DDP / iLQR, or sequential quadratic programming."]
+    rigor: "<p>Trajectory optimization frames motion as optimal control. Shooting methods optimize only inputs and get states by forward simulation; collocation optimizes states and inputs together with dynamics as constraints, making state constraints easier. iLQR / DDP exploit the time structure for efficiency and often power MPC.</p><p>The main drawback is non-convexity: results depend on the initial guess and can get stuck or fail to converge. A common pattern is to seed with a sampling planner or learned model, then refine. Dynamic maneuvers at companies like Boston Dynamics rely heavily on offline trajectory optimization plus online MPC.</p>"
+    confuse:
+      - ["Trajectory optimization vs MPC", "Trajectory optimization can solve a whole trajectory offline once; MPC is online, short-horizon, repeatedly re-solved trajectory optimization."]
+      - ["Trajectory optimization vs sampling planning", "Sampling finds feasible solutions and is more reliable in tight spaces; optimization gives smooth, optimal, dynamically feasible solutions but needs a good seed."]
+    pits:
+      - "A poor initial guess leaves the optimizer in a local solution that passes through an obstacle."
+      - "Badly tuned cost weights make motions too slow or too aggressive."
+    quiz:
+      - ["Main difficulty of trajectory optimization?", ["Non-convexity and dependence on the initial guess", "Cannot handle constraints", "Needs no model", "Only works in 2D"], 0, "Hence seeding with a sampling planner."]
+      - ["Collocation optimizes what jointly?", ["States and control inputs", "Only colors", "Only time", "Only sensors"], 0, "Dynamics become constraints."]
+
+tamp:
+  zh:
+    analogy: "做一顿饭，你不仅要决定先洗菜还是先烧水（任务顺序），还要想锅放哪、手怎么伸才不碰倒油瓶（具体动作）。两者互相影响：锅放错地方，后面的步骤就做不了。TAMP 就是同时想这两件事。"
+    problem: "多步骤操作中，符号层面的计划（先拿 A 再放 B）看起来可行，但在几何上可能做不到：B 的位置被挡住、抓 A 的姿势让后面放不进去。只做任务规划或只做运动规划都不够，需要两层联合求解。"
+    how:
+      - ["符号层", "用类似 [[PDDL|Planning Domain Definition Language]] 的语言描述动作的前提和效果，搜索动作序列。"]
+      - ["几何层", "为每个动作找具体参数：抓取姿态、放置位置、无碰路径。"]
+      - ["相互反馈", "几何层失败时告诉符号层，换一个计划或参数再试。"]
+    rigor: "<p>TAMP 结合了经典人工智能规划和机器人运动规划，代表工作有 PDDLStream 等。难点在于连续参数（抓取位姿、放置位置）有无穷多种，组合爆炸严重，需要采样、约束推理或学习来引导搜索。</p><p>它的优点是可解释、可验证、对长程任务有系统性；缺点是需要人手写领域模型，面对开放世界的新物体和新任务时不灵活。大语言模型规划和视觉-语言-动作模型的兴起，部分是为了缓解这一问题，但也有工作把 LLM 与 TAMP 结合，用 LLM 生成符号计划、用 TAMP 保证几何可行。</p>"
+    confuse:
+      - ["TAMP 与大模型任务规划", "TAMP 依赖手写的符号模型并验证几何可行性；LLM 规划用常识生成步骤，更灵活但不保证可行。"]
+      - ["TAMP 与运动规划", "运动规划只解决单个动作怎么动；TAMP 还决定做哪些动作、按什么顺序。"]
+    pits:
+      - "领域模型漏写了某个前提，计划在执行时才失败。"
+      - "长序列任务求解时间过长，无法实时使用。"
+    quiz:
+      - ["TAMP 要同时解决哪两个问题？", ["做什么、按什么顺序，以及每一步具体怎么动", "电机选型与电池选型", "图像压缩与传输", "价格与销量"], 0, "符号规划 + 运动规划。"]
+      - ["TAMP 的一个主要缺点是？", ["需要人工编写领域模型，开放世界里不灵活", "完全不可解释", "不能处理多步骤任务", "不需要几何信息"], 0, "这也是 LLM 规划受关注的原因之一。"]
+  en:
+    analogy: "Cooking a meal means deciding whether to wash vegetables or boil water first (task order), and also where the pot goes and how to reach without knocking over the oil (motions). They interact: put the pot in the wrong place and later steps become impossible. TAMP thinks about both at once."
+    problem: "In multi-step manipulation, a symbolic plan (pick A, then place B) may look fine but be geometrically impossible: B's spot is blocked, or the way you grasped A makes the later placement fail. Task planning or motion planning alone is not enough; they must be solved jointly."
+    how:
+      - ["Symbolic layer", "Describe action preconditions and effects in a language like PDDL and search for an action sequence."]
+      - ["Geometric layer", "Find concrete parameters for each action: grasp poses, placements, collision-free paths."]
+      - ["Feedback", "When geometry fails, tell the symbolic layer to try another plan or parameters."]
+    rigor: "<p>TAMP merges classical AI planning with robot motion planning; PDDLStream is a representative framework. The difficulty is that continuous parameters such as grasps and placements have infinitely many choices, causing combinatorial blow-up, so sampling, constraint reasoning or learning must guide the search.</p><p>It is interpretable, verifiable and systematic for long-horizon tasks, but needs hand-written domain models and is inflexible with new objects and tasks in the open world. LLM planning and vision-language-action models partly address this, and some work combines them: the LLM proposes symbolic plans and TAMP ensures geometric feasibility.</p>"
+    confuse:
+      - ["TAMP vs LLM task planning", "TAMP relies on hand-written symbolic models and checks geometric feasibility; LLM planning uses common sense, more flexible but without guarantees."]
+      - ["TAMP vs motion planning", "Motion planning handles how to move for one action; TAMP also decides which actions and in what order."]
+    pits:
+      - "A missing precondition in the domain model makes the plan fail only at execution."
+      - "Long sequences take too long to solve for real-time use."
+    quiz:
+      - ["Which two problems does TAMP solve together?", ["What to do and in what order, and exactly how to move for each step", "Motor and battery choice", "Image compression and transmission", "Price and sales"], 0, "Symbolic planning + motion planning."]
+      - ["A main drawback of TAMP?", ["Needs hand-written domain models; inflexible in the open world", "Not interpretable at all", "Cannot do multi-step tasks", "Needs no geometry"], 0, "One reason LLM planning drew interest."]
+
+llm-planning:
+  zh:
+    analogy: "你跟新来的实习生说“把会议室收拾一下”，他会自己想到：扔垃圾、摆椅子、擦白板。大模型任务规划就是让机器人也有这种把一句模糊指令拆成具体步骤的常识。"
+    problem: "人用自然语言下达的指令往往模糊、开放（“我渴了”“收拾桌子”），而机器人底层只能执行明确的技能（抓、放、开门）。手写规则无法覆盖开放世界的各种情况，需要一个懂常识的“翻译官”。"
+    how:
+      - ["理解指令", "大语言模型或视觉语言模型结合当前场景（图像或物体列表）理解用户意图。"]
+      - ["拆解步骤", "输出一串可执行的子任务或技能调用，有时直接生成代码。"]
+      - ["可行性约束", "用技能的成功概率、可供性或环境反馈过滤不可行的步骤。"]
+      - ["执行与重规划", "每步执行后根据反馈（成功、失败、新观察）调整后续计划。"]
+    rigor: "<p>代表性工作包括 SayCan（2022，用价值函数给 LLM 的候选步骤打分）、Code as Policies（让 LLM 直接写机器人控制代码）、Inner Monologue（加入执行反馈）等。之后视觉语言模型使规划能直接基于图像。</p><p>局限包括：LLM 可能产生看似合理但物理上不可行的步骤；缺乏对几何和动力学的精确理解；推理延迟较高。因此它通常作为高层“慢系统”，与底层的 VLA 或经典控制器配合，即所谓[[双系统|Dual-System]]架构。</p>"
+    confuse:
+      - ["大模型任务规划与 VLA", "LLM 规划输出的是步骤或技能调用；VLA 直接输出电机层面的动作。"]
+      - ["大模型任务规划与 TAMP", "LLM 规划靠常识，灵活但不保证可行；TAMP 靠形式化模型，可验证但不灵活。"]
+    pits:
+      - "信任 LLM 输出的计划而不做可行性检查，导致执行中途失败。"
+      - "把 LLM 的流畅表述误认为它真的理解了物理世界。"
+    quiz:
+      - ["SayCan 的核心思想是？", ["用技能的可行性评分约束 LLM 提出的步骤", "让 LLM 直接控制电机电流", "不用语言模型", "只用规则"], 0, "LLM 说“该做什么”，价值函数说“能做什么”。"]
+      - ["LLM 规划在机器人系统中通常扮演什么角色？", ["高层“慢系统”，把指令拆成步骤", "底层电流环", "相机标定", "电池管理"], 0, "底层由 VLA 或控制器执行。"]
+  en:
+    analogy: "Tell a new intern to tidy the meeting room and they figure out: toss the trash, push in chairs, wipe the whiteboard. LLM task planning gives robots that common sense for turning a vague request into concrete steps."
+    problem: "Human instructions are often vague and open-ended ('I'm thirsty', 'clean the table'), while robots can only execute explicit skills (pick, place, open a door). Hand-written rules cannot cover the open world, so we need a translator with common sense."
+    how:
+      - ["Understand", "An LLM or VLM interprets intent using the current scene (images or an object list)."]
+      - ["Decompose", "Output a sequence of executable subtasks or skill calls, sometimes code directly."]
+      - ["Feasibility", "Filter infeasible steps using skill success estimates, affordances or environment feedback."]
+      - ["Execute and replan", "After each step, adjust the plan based on feedback: success, failure, new observations."]
+    rigor: "<p>Representative work includes SayCan (2022, scoring LLM-proposed steps with value functions), Code as Policies (LLMs writing robot control code) and Inner Monologue (adding execution feedback). Vision-language models later let planning work directly from images.</p><p>Limitations: LLMs can propose plausible but physically impossible steps, lack precise grasp of geometry and dynamics, and add latency. So they usually act as the high-level slow system paired with a low-level VLA or classic controllers, the dual-system architecture.</p>"
+    confuse:
+      - ["LLM planning vs VLA", "LLM planning outputs steps or skill calls; a VLA outputs motor-level actions directly."]
+      - ["LLM planning vs TAMP", "LLM planning uses common sense, flexible but unguaranteed; TAMP uses formal models, verifiable but rigid."]
+    pits:
+      - "Trusting an LLM's plan without feasibility checks, so execution fails midway."
+      - "Mistaking fluent language for real understanding of the physical world."
+    quiz:
+      - ["Core idea of SayCan?", ["Constrain LLM-proposed steps with skill feasibility scores", "Let the LLM drive motor current", "No language model", "Rules only"], 0, "The LLM says what to do; value functions say what can be done."]
+      - ["What role does LLM planning usually play in a robot system?", ["High-level slow system that breaks instructions into steps", "Low-level current loop", "Camera calibration", "Battery management"], 0, "A VLA or controller executes below."]

@@ -1,0 +1,309 @@
+# M8 产业与生态：完整版概念页。格式同 m2.yaml（自测题选项在页面上会自动打乱）。
+# 公司估值、出货量、价格变化很快，这里不写具体数字，只写结构、逻辑和判断方法。
+
+# ===================== 产业链 =====================
+embodied-ai:
+  zh:
+    analogy: "只读过游泳教材的人不会游泳，必须下水扑腾才行。今天的大模型像读遍了书的人；具身智能要让 AI 有身体，下水去学。"
+    problem: "大语言模型擅长文字和图像，但不懂“用多大力拧瓶盖”“地面滑不滑”。真实世界的很多智能来自身体与环境的交互：感知、动手、得到反馈、再调整。没有身体，AI 就无法直接改变物理世界，也难以学到这部分知识。"
+    how:
+      - ["感知", "用相机、触觉、力觉、本体感觉获取环境和自身状态。"]
+      - ["决策", "用模型（如 [[VLA|Vision-Language-Action]]、世界模型、强化学习策略）决定下一步动作。"]
+      - ["行动", "通过机械臂、腿、手等执行机构改变环境。"]
+      - ["学习闭环", "从真实和仿真交互的数据中持续改进。"]
+    rigor: "<p>具身智能（Embodied AI）的思想可以追溯到 1980 年代末 Rodney Brooks 等人对“无身体的符号 AI”的批评，强调智能产生于身体与环境的交互。2020 年代，随着大模型、仿真和数据采集技术成熟，它成为机器人领域的主流叙事：希望用一个“通用机器人大脑”驱动多种身体完成多种任务。</p><p>需要理性看待的是，目前通用能力仍有限：大部分真实部署集中在结构化场景，长程任务成功率、泛化、安全与成本都还是开放问题。具身智能是一个研究方向和产业愿景，而不是已经实现的能力。</p>"
+    confuse:
+      - ["具身智能与机器人学", "机器人学是研究机器人的学科，包含大量非 AI 的工程；具身智能强调用 AI 让有身体的智能体学习和泛化。"]
+      - ["具身智能与人形机器人", "人形只是具身智能的一种身体；机械臂、四足、无人车也都是具身载体。"]
+    pits:
+      - "把“具身智能”当成只指人形机器人。"
+      - "看到宣传就认为通用机器人已经到来，忽视了演示和规模化部署的差距。"
+    quiz:
+      - ["具身智能与纯语言模型最大的区别是？", ["有身体，能感知并改变物理世界，并从交互中学习", "参数更多", "只能处理文字", "不需要数据"], 0, "身体与环境交互是关键。"]
+      - ["以下哪项最准确？", ["人形机器人是具身智能的一种载体", "具身智能就是人形机器人", "具身智能不需要硬件", "具身智能只用于游戏"], 0, "载体形态有很多种。"]
+  en:
+    analogy: "Someone who only read swimming manuals cannot swim; they must get in the water. Today's large models are well-read; embodied AI gives AI a body and puts it in the water."
+    problem: "Language models excel at text and images but do not know how hard to twist a cap or whether the floor is slippery. Much real-world intelligence comes from bodily interaction: sense, act, get feedback, adjust. Without a body, AI cannot change the physical world directly or learn this kind of knowledge."
+    how:
+      - ["Perceive", "Cameras, touch, force and proprioception capture the environment and the robot's own state."]
+      - ["Decide", "Models such as VLAs, world models or RL policies choose the next action."]
+      - ["Act", "Arms, legs and hands change the environment."]
+      - ["Learn in the loop", "Keep improving from real and simulated interaction data."]
+    rigor: "<p>The idea traces back to Rodney Brooks and others in the late 1980s criticizing disembodied symbolic AI and arguing intelligence arises from body-environment interaction. In the 2020s, with large models, simulation and data collection maturing, it became robotics' main narrative: a general robot brain driving many bodies across many tasks.</p><p>Keep perspective: general capability is still limited. Most real deployments are in structured settings, and long-horizon success, generalization, safety and cost remain open. Embodied AI is a research direction and industry vision, not an achieved capability.</p>"
+    confuse:
+      - ["Embodied AI vs robotics", "Robotics is the whole discipline, including much non-AI engineering; embodied AI focuses on AI that learns and generalizes through a body."]
+      - ["Embodied AI vs humanoids", "A humanoid is one body for embodied AI; arms, quadrupeds and vehicles are others."]
+    pits:
+      - "Treating embodied AI as meaning only humanoids."
+      - "Believing general robots have arrived from marketing, ignoring the gap between demos and scaled deployment."
+    quiz:
+      - ["The biggest difference between embodied AI and a pure language model?", ["It has a body, perceives and changes the physical world, and learns from interaction", "More parameters", "Text only", "Needs no data"], 0, "Body-environment interaction is the key."]
+      - ["Which is most accurate?", ["A humanoid is one embodiment of embodied AI", "Embodied AI means humanoids", "Embodied AI needs no hardware", "Embodied AI is only for games"], 0, "There are many embodiments."]
+
+value-chain:
+  zh:
+    analogy: "一部手机背后有芯片厂、屏幕厂、组装厂、操作系统、应用商店。机器人也一样：从一颗减速器到一个能干活的解决方案，中间有一整条链。"
+    problem: "看机器人新闻时，常常分不清一家公司处在哪个位置：做零件的、造整机的、做大模型的、卖数据的、做落地集成的。不了解产业链，就很难判断一条融资或合作新闻意味着什么，也看不出利润和瓶颈在哪。"
+    how:
+      - ["上游零部件", "[[关节模组|Actuator]]、减速器、电机、传感器、芯片、电池、灵巧手。"]
+      - ["中游本体", "把零部件集成为整机：人形、四足、机械臂、移动底盘。"]
+      - ["大脑与软件", "机器人大模型、控制软件、仿真平台、操作系统。"]
+      - ["数据", "遥操作采集、数据工厂、仿真数据。"]
+      - ["下游应用与集成", "面向制造、物流、零售、家庭等场景的系统集成和运维。"]
+    rigor: "<p>在传统工业机器人里，核心零部件（减速器、伺服、控制器）占整机成本的大头，长期由少数海外厂商主导；国产替代是过去十年中国产业链的主线之一。人形机器人带来了新的零部件需求（高扭矩密度关节、行星滚柱丝杠、灵巧手、空心杯电机等），也带来新的“大脑”和数据环节。</p><p>判断一家公司的价值时，要看它在链条中的位置是否有壁垒（技术、规模、客户）以及能否获得持续收入。分工格局仍在快速变化，垂直整合和专业分工两条路线并存。</p>"
+    confuse:
+      - ["产业链与供应链", "产业链描述整个行业的分工环节；供应链更强调某家公司具体的采购和交付关系。"]
+    pits:
+      - "把零部件公司的新闻当成整机能力的突破。"
+      - "只盯本体厂商，忽略零部件和集成环节的利润与瓶颈。"
+    quiz:
+      - ["减速器、关节模组属于产业链哪一环？", ["上游零部件", "下游应用", "数据服务", "大脑公司"], 0, "它们是本体的关键部件。"]
+      - ["系统集成商主要做什么？", ["把机器人与具体场景结合，交付可用的解决方案", "生产芯片", "训练大语言模型", "开采原材料"], 0, "位于下游。"]
+  en:
+    analogy: "Behind a phone are chip makers, screen makers, assemblers, an operating system and an app store. Robots are the same: a whole chain runs from a single reducer to a working solution."
+    problem: "Robotics news often blurs where a company sits: parts, whole robots, models, data or deployment. Without the value chain, it is hard to judge what a funding round or partnership means, or where profits and bottlenecks lie."
+    how:
+      - ["Upstream components", "Actuators, reducers, motors, sensors, chips, batteries, dexterous hands."]
+      - ["Midstream bodies", "Integrating parts into humanoids, quadrupeds, arms and mobile bases."]
+      - ["Brains and software", "Robot foundation models, control software, simulation platforms, operating systems."]
+      - ["Data", "Teleoperation collection, data factories, simulated data."]
+      - ["Downstream integration", "System integration and operations for manufacturing, logistics, retail, homes."]
+    rigor: "<p>In traditional industrial robotics, core components (reducers, servos, controllers) are the largest share of cost and were long dominated by a few overseas suppliers; domestic substitution has been a main thread of China's industry over the past decade. Humanoids create new component demand (high torque-density joints, planetary roller screws, dexterous hands, coreless motors) and new brain and data links.</p><p>To judge a company, ask whether its position has moats (technology, scale, customers) and recurring revenue. The division of labor is shifting fast, with vertical integration and specialization coexisting.</p>"
+    confuse:
+      - ["Value chain vs supply chain", "The value chain describes the whole industry's division of labor; a supply chain is one company's specific purchasing and delivery relationships."]
+    pits:
+      - "Reading component-company news as a breakthrough in whole-robot capability."
+      - "Watching only robot makers and missing profits and bottlenecks in components and integration."
+    quiz:
+      - ["Reducers and actuators belong to which link?", ["Upstream components", "Downstream applications", "Data services", "Brain companies"], 0, "They are key parts of the body."]
+      - ["What does a system integrator mainly do?", ["Fit robots to a specific site and deliver a working solution", "Make chips", "Train LLMs", "Mine raw materials"], 0, "It sits downstream."]
+
+rds:
+  zh:
+    analogy: "电脑行业里，有的公司只做硬件，有的只做操作系统，苹果两者都做。机器人行业也在上演同样的分化：有人造身体，有人造大脑，有人全包。"
+    problem: "新闻里常同时出现“某公司发布人形机器人”和“某公司发布机器人基础模型”。不分清本体厂商和大脑公司，就难以理解它们为何合作、为何竞争，以及各自的风险在哪里。"
+    how:
+      - ["本体厂商", "核心能力是机械设计、驱动、量产和成本控制，自己也做运动控制。"]
+      - ["大脑公司", "核心能力是机器人基础模型和数据，目标是让模型跨多种本体通用。"]
+      - ["全栈公司", "同时做本体和模型，追求软硬件深度协同和数据闭环。"]
+      - ["合作模式", "大脑公司授权模型给本体厂商，或本体厂商采购大脑；也有平台型公司同时提供芯片、仿真和基础模型。"]
+    rigor: "<p>两种路线各有逻辑：全栈派认为只有掌握硬件才能获得高质量数据和最佳性能，类似苹果；分工派认为通用大脑应跨本体复用，类似安卓或 Windows，规模效应更大。现实中边界在移动：本体公司加大模型投入，大脑公司也可能定制或参股硬件。</p><p>评估时值得关注：模型是否真的能在多种本体上工作（跨本体泛化）、数据从哪里来、硬件是否能量产且可靠。行业格局尚未定型，不宜下绝对结论。</p>"
+    confuse:
+      - ["大脑公司与大模型公司", "通用大模型公司（做语言或多模态模型）不一定做机器人；大脑公司专注机器人动作模型，也可能基于前者。"]
+    pits:
+      - "认为“谁的模型更强谁就赢”，忽视硬件量产、成本和渠道。"
+      - "把演示中的跨本体能力当成已经大规模可用。"
+    quiz:
+      - ["“大脑公司”的核心能力通常是？", ["机器人基础模型和数据", "电机绕线", "钢材冶炼", "物流仓储"], 0, "目标是跨本体通用。"]
+      - ["全栈路线的主要论点是？", ["软硬件协同和数据闭环带来更好性能", "成本一定最低", "不需要硬件", "不需要软件"], 0, "类似苹果模式。"]
+  en:
+    analogy: "In computing, some companies make only hardware, some only the operating system, and Apple does both. Robotics is splitting the same way: some build bodies, some build brains, some do everything."
+    problem: "News mixes 'company X unveils a humanoid' with 'company Y releases a robot foundation model'. Without separating body makers from brain companies, it is hard to see why they partner or compete, and where each one's risk lies."
+    how:
+      - ["Body makers", "Core skills are mechanical design, actuation, mass production and cost, plus their own motion control."]
+      - ["Brain companies", "Core skills are robot foundation models and data, aiming for models that work across many bodies."]
+      - ["Full-stack companies", "Build both, seeking deep hardware-software co-design and a data flywheel."]
+      - ["Partnerships", "Brain companies license models to body makers or body makers buy brains; platform companies may also supply chips, simulation and base models."]
+    rigor: "<p>Each path has its logic: full-stack advocates say only owning hardware yields the best data and performance, Apple-style; specialists argue a general brain should be reused across bodies, Android- or Windows-style, for bigger scale effects. Lines are shifting: body makers invest in models, and brain companies may customize or invest in hardware.</p><p>Worth watching: does a model truly work across embodiments, where does the data come from, and can the hardware be mass-produced reliably. The landscape is unsettled, so avoid absolute conclusions.</p>"
+    confuse:
+      - ["Brain company vs foundation model company", "General model companies (language or multimodal) may not do robots; robot brain companies focus on action models, possibly built on the former."]
+    pits:
+      - "Assuming the strongest model wins, ignoring manufacturing, cost and distribution."
+      - "Treating cross-embodiment demos as capability available at scale."
+    quiz:
+      - ["A brain company's core capability is usually?", ["Robot foundation models and data", "Motor winding", "Steel smelting", "Warehousing"], 0, "Aiming to generalize across bodies."]
+      - ["The main argument for the full-stack path?", ["Hardware-software co-design and a data flywheel give better performance", "Always lowest cost", "No hardware needed", "No software needed"], 0, "The Apple model."]
+
+# ===================== 商业模式 =====================
+sell-hardware:
+  zh:
+    analogy: "就像卖汽车：一手交钱一手交车，之后保养另算。卖本体是机器人行业最传统、最直接的赚钱方式。"
+    problem: "机器人公司需要收入来覆盖高昂的研发和制造成本。直接卖硬件能一次性回款，但客户要承担高额前期投入和使用风险，也让公司收入随销量起伏。"
+    how:
+      - ["定价", "按整机或配置定价，教育科研、工业、消费各有不同价位。"]
+      - ["渠道", "直销大客户，或通过代理商、系统集成商销售。"]
+      - ["附加收入", "维保合同、备件、软件升级、培训。"]
+      - ["规模化降本", "提高产量摊薄研发和模具成本，改进供应链。"]
+    rigor: "<p>硬件销售的关键指标是毛利率、出货量和客户复购。传统工业机器人主要靠这一模式，配合集成商完成落地。新一代人形机器人目前很多销往科研、教育和展示用途，真正进入生产线的规模还小，所以“出货量”需要看清口径：是订单、意向还是实际交付、交付给谁。</p><p>纯硬件模式面临价格竞争和同质化压力，越来越多公司叠加软件订阅、模型授权或服务，让收入更持续。</p>"
+    confuse:
+      - ["卖本体与 RaaS", "卖本体是客户一次性买断；RaaS 是客户按时间或工作量付费，所有权常留在厂商。"]
+      - ["订单与交付", "订单或意向协议不等于已交付并在使用。"]
+    pits:
+      - "把框架协议或意向订单当成实际出货。"
+      - "只看售价不看毛利和售后成本。"
+    quiz:
+      - ["看到“获得上千台订单”的新闻，最应该追问的是？", ["是意向还是正式订单、交付时间、客户用途", "机器人颜色", "发布会地点", "CEO 年龄"], 0, "口径决定含义。"]
+      - ["纯硬件销售的主要挑战之一是？", ["价格竞争和收入不够持续", "不能收钱", "法律禁止", "不需要研发"], 0, "因此常叠加软件或服务收入。"]
+  en:
+    analogy: "Like selling cars: pay, drive away, service billed separately. Selling robots outright is the most traditional and direct way robotics makes money."
+    problem: "Robot companies need revenue to cover heavy R&D and manufacturing costs. Hardware sales bring cash up front, but customers carry big upfront cost and adoption risk, and company revenue swings with volume."
+    how:
+      - ["Pricing", "Per unit or configuration, with different tiers for research and education, industry and consumers."]
+      - ["Channels", "Direct sales to key accounts, or via distributors and system integrators."]
+      - ["Add-ons", "Maintenance contracts, spare parts, software upgrades, training."]
+      - ["Scale down costs", "Higher volume spreads R&D and tooling; improve the supply chain."]
+    rigor: "<p>Key metrics are gross margin, shipments and repeat customers. Traditional industrial robots run on this model with integrators handling deployment. Many new humanoids currently go to research, education and showcases, with small volumes on real production lines, so check what 'shipments' means: orders, intents or actual deliveries, and to whom.</p><p>Pure hardware faces price competition and commoditization, so more companies add software subscriptions, model licensing or services for recurring revenue.</p>"
+    confuse:
+      - ["Hardware sales vs RaaS", "Hardware sales are a one-time purchase; RaaS charges by time or work, often with the vendor keeping ownership."]
+      - ["Orders vs deliveries", "An order or letter of intent is not a delivered robot in use."]
+    pits:
+      - "Treating framework agreements or intent orders as shipments."
+      - "Looking at price, not margin and after-sales cost."
+    quiz:
+      - ["Seeing 'orders for thousands of units', what should you ask first?", ["Intent or firm order, delivery timing, customer use", "Robot color", "Launch venue", "CEO's age"], 0, "The definition determines the meaning."]
+      - ["A main challenge of pure hardware sales?", ["Price competition and non-recurring revenue", "Cannot charge money", "Illegal", "No R&D needed"], 0, "Hence adding software or service revenue."]
+
+raas:
+  zh:
+    analogy: "很多公司不买复印机，而是租，按印了多少张付钱，坏了厂家来修。机器人即服务就是把机器人也“租”出去。"
+    problem: "一台机器人的前期价格对很多中小企业太高，而且它们担心买来用不好、过时或者维护不了。RaaS 把一次性大支出变成按需付费，降低了尝试门槛。"
+    how:
+      - ["计费方式", "按月或按年订阅，或者按工作量计费，如每次拣选、每小时、每平方米。"]
+      - ["厂商负责", "部署、维护、软件升级、远程监控，常常保留设备所有权。"]
+      - ["客户获益", "前期投入低、风险低，可以随需求扩缩数量。"]
+      - ["厂商获益", "获得持续收入和现场运行数据，用来改进产品。"]
+    rigor: "<p>RaaS 在仓储物流（如移动机器人拣选）、清洁、安防等领域已有较多实践。它让客户的支出从资本支出转为运营支出，便于决策。但对厂商来说，需要较强的资金支撑（设备先垫钱）、运维网络和较高的设备利用率才能盈利，单位经济模型是关键。</p><p>RaaS 也意味着厂商要为结果负责，因此可靠性、远程运维能力和服务覆盖范围直接决定成败。</p>"
+    confuse:
+      - ["RaaS 与融资租赁", "融资租赁主要是金融安排，客户最终拥有设备、自己负责使用；RaaS 通常包含运维和服务，按使用或结果付费。"]
+      - ["RaaS 与卖本体", "前者是持续订阅，后者是一次性买断。"]
+    pits:
+      - "厂商只看签约数，忽视了设备闲置导致的亏损。"
+      - "低估了运维和现场服务的成本。"
+    quiz:
+      - ["RaaS 对客户最大的好处是？", ["降低前期投入和试用风险", "机器人一定更快", "不需要电", "永远免费"], 0, "从买断变为按需付费。"]
+      - ["RaaS 厂商盈利的关键之一是？", ["设备利用率高、运维成本可控", "机器人越重越好", "不做维护", "不收集数据"], 0, "单位经济模型决定成败。"]
+  en:
+    analogy: "Many offices do not buy copiers; they lease them, pay per page, and the vendor fixes them. Robots-as-a-Service rents out robots the same way."
+    problem: "A robot's upfront price is too high for many small and mid-sized firms, and they worry about poor results, obsolescence or maintenance. RaaS turns a big one-time outlay into pay-as-you-go, lowering the barrier to try."
+    how:
+      - ["Billing", "Monthly or yearly subscription, or per unit of work such as per pick, per hour or per square meter."]
+      - ["Vendor responsibilities", "Deployment, maintenance, software updates, remote monitoring; often keeps ownership."]
+      - ["Customer gains", "Low upfront cost and risk, scale fleet size with demand."]
+      - ["Vendor gains", "Recurring revenue and field data to improve the product."]
+    rigor: "<p>RaaS is common in warehouse logistics (e.g. mobile picking robots), cleaning and security. It shifts customer spending from capex to opex, easing decisions. For vendors it needs capital (they fund the hardware), a service network and high utilization to be profitable; unit economics are decisive.</p><p>RaaS also makes the vendor accountable for outcomes, so reliability, remote operations and service coverage determine success.</p>"
+    confuse:
+      - ["RaaS vs finance lease", "A finance lease is a financing arrangement where the customer eventually owns and runs the equipment; RaaS usually bundles operations and service and charges by use or outcome."]
+      - ["RaaS vs hardware sales", "Ongoing subscription vs one-time purchase."]
+    pits:
+      - "Counting signed contracts while idle robots lose money."
+      - "Underestimating maintenance and field service costs."
+    quiz:
+      - ["Biggest benefit of RaaS for customers?", ["Lower upfront cost and trial risk", "Robots are always faster", "No electricity needed", "Free forever"], 0, "From purchase to pay-as-you-go."]
+      - ["A key to RaaS vendor profitability?", ["High utilization and controlled service costs", "Heavier robots", "No maintenance", "No data collection"], 0, "Unit economics decide it."]
+
+model-licensing:
+  zh:
+    analogy: "手机厂商不必自己写操作系统，可以用授权的安卓。模型授权就是机器人大脑公司把模型“授权”给造身体的厂商用。"
+    problem: "训练一个好用的机器人基础模型需要大量数据、算力和人才，多数本体厂商难以独立完成；而大脑公司如果不造硬件，就需要通过别人的机器人来落地和赚钱。"
+    how:
+      - ["适配", "把模型适配到客户的本体：动作空间、传感器配置、控制频率。"]
+      - ["微调", "用客户场景的数据对模型做后训练，提高特定任务成功率。"]
+      - ["部署方式", "云端调用或在机器人端侧运行。"]
+      - ["收费", "按台数、按调用量、按年订阅或一次性授权费。"]
+    rigor: "<p>这一模式类似软件和芯片 IP 授权，边际成本低、可扩展性强，但前提是模型能真正跨本体泛化，并且客户认为它比自研或开源更值。开源模型（如部分 VLA、预训练权重）的出现会压低授权价格，也推动商业模型转向提供数据、微调和服务。</p><p>值得关注的风险：适配成本若太高，模式就退化为项目制；数据归属和使用权（客户数据能否用于改进通用模型）往往是谈判焦点。</p>"
+    confuse:
+      - ["模型授权与开源模型", "开源模型可免费获取权重；授权模型需付费，通常带支持和更新。"]
+      - ["模型授权与 RaaS", "模型授权卖的是“大脑”软件；RaaS 卖的是整套机器人服务。"]
+    pits:
+      - "以为拿到模型就能直接用，忽视了适配和微调的工作量。"
+      - "忽视数据归属条款。"
+    quiz:
+      - ["模型授权模式成立的关键前提是？", ["模型能在多种本体上泛化，且比自研或开源更划算", "模型必须开源", "本体必须是人形", "不需要任何适配"], 0, "否则会退化成项目制。"]
+      - ["模型授权谈判中经常的焦点是？", ["数据归属和使用权", "机器人颜色", "包装设计", "发布会时间"], 0, "客户数据能否用于改进通用模型。"]
+  en:
+    analogy: "Phone makers need not write their own OS; they license Android. Model licensing is a robot-brain company licensing its model to body makers."
+    problem: "Training a useful robot foundation model takes lots of data, compute and talent that most body makers lack; brain companies without hardware need other people's robots to deploy and earn money."
+    how:
+      - ["Adapt", "Fit the model to the customer's body: action space, sensor setup, control rate."]
+      - ["Fine-tune", "Post-train on the customer's task data to raise success rates."]
+      - ["Deploy", "Cloud calls or on-robot inference."]
+      - ["Charge", "Per robot, per call, annual subscription or one-time license fee."]
+    rigor: "<p>This resembles software or chip IP licensing: low marginal cost and scalable, but only if the model truly generalizes across embodiments and customers find it worth more than building their own or using open source. Open models (some VLAs and pretrained weights) push license prices down and shift business toward data, fine-tuning and services.</p><p>Risks: if adaptation costs are high, the model degrades into project work; data ownership and usage rights (can customer data improve the general model?) are often the sticking point.</p>"
+    confuse:
+      - ["Licensed vs open models", "Open models give free weights; licensed models are paid, usually with support and updates."]
+      - ["Model licensing vs RaaS", "Licensing sells brain software; RaaS sells a full robot service."]
+    pits:
+      - "Assuming a model works out of the box, ignoring adaptation and fine-tuning effort."
+      - "Overlooking data ownership terms."
+    quiz:
+      - ["The key precondition for model licensing?", ["The model generalizes across bodies and beats building or open source on value", "The model must be open source", "The body must be humanoid", "No adaptation needed"], 0, "Otherwise it becomes project work."]
+      - ["A frequent sticking point in licensing deals?", ["Data ownership and usage rights", "Robot color", "Packaging", "Launch date"], 0, "Whether customer data can improve the general model."]
+
+daas:
+  zh:
+    analogy: "自动驾驶兴起时催生了一批专门标注道路图片的公司。机器人也一样：大家都缺“动手”的数据，于是出现了专门生产、出售这些数据的生意。"
+    problem: "机器人模型最缺的是高质量的真实操作数据，而采集它需要机器人、遥操作设备、场地和大量人工，单家公司很难高效完成。数据服务公司把这件事做成专门的业务。"
+    how:
+      - ["采集", "建设[[数据工厂|Data Factory]]，由操作员通过[[遥操作|Teleoperation]]或穿戴设备采集示范数据。"]
+      - ["清洗与标注", "过滤失败片段、对齐多传感器时间戳、标注任务和语言描述。"]
+      - ["交付", "按小时数、条数或定制任务出售数据集，或提供采集平台和工具。"]
+      - ["合成数据", "用仿真或生成模型扩增数据。"]
+    rigor: "<p>数据的价值取决于多样性（场景、物体、任务、本体）、质量（成功率、动作平滑、标注准确）和与目标机器人的匹配程度。不同本体之间的数据迁移仍不完美，所以“通用数据”的价值和“定制数据”的价值需要分别看待。</p><p>该领域面临的问题包括：成本高、规模化难；数据格式不统一；隐私与授权（尤其在家庭场景采集）；以及仿真数据和人类视频数据带来的替代竞争。</p>"
+    confuse:
+      - ["数据服务与数据标注", "传统数据标注主要是给已有图片或文本打标签；机器人数据服务还包括采集真实操作数据本身。"]
+      - ["真实数据与仿真数据", "真实数据贵但可信；仿真数据便宜、可大规模生成，但有仿真到现实的差距。"]
+    pits:
+      - "只看数据时长，不看多样性和质量。"
+      - "忽视数据与目标本体不匹配的问题。"
+    quiz:
+      - ["评估机器人数据集价值时，最不重要的是？", ["数据文件的命名风格", "多样性", "质量", "与目标本体的匹配度"], 0, "前三者决定数据能否用。"]
+      - ["机器人数据服务相比传统标注多了什么？", ["采集真实操作数据本身", "只做图片分类", "只做翻译", "只做音频转写"], 0, "采集是最贵的环节。"]
+  en:
+    analogy: "Self-driving spawned companies that just labeled road images. Robotics is similar: everyone lacks hands-on data, so a business arose to produce and sell it."
+    problem: "Robot models most lack high-quality real manipulation data, which needs robots, teleoperation rigs, space and lots of labor; few companies can do it efficiently alone. Data service companies make it their specialty."
+    how:
+      - ["Collect", "Build data factories where operators record demonstrations via teleoperation or wearables."]
+      - ["Clean and label", "Filter failures, sync sensor timestamps, annotate tasks and language."]
+      - ["Deliver", "Sell datasets by hours, episodes or custom tasks, or provide collection platforms and tools."]
+      - ["Synthesize", "Augment with simulation or generative models."]
+    rigor: "<p>Data value depends on diversity (scenes, objects, tasks, embodiments), quality (success, smooth actions, accurate labels) and match to the target robot. Cross-embodiment transfer is still imperfect, so generic and custom data must be valued separately.</p><p>Challenges include high cost and hard scaling, inconsistent formats, privacy and consent (especially in homes), and competition from simulated data and human video.</p>"
+    confuse:
+      - ["Data services vs data labeling", "Traditional labeling tags existing images or text; robot data services also collect the real manipulation data itself."]
+      - ["Real vs simulated data", "Real data is costly but trustworthy; simulated data is cheap and scalable but has a sim-to-real gap."]
+    pits:
+      - "Judging by hours of data, not diversity and quality."
+      - "Ignoring mismatch between data and the target robot."
+    quiz:
+      - ["Which matters least when valuing a robot dataset?", ["File naming style", "Diversity", "Quality", "Match to the target body"], 0, "The other three decide usefulness."]
+      - ["What do robot data services add over traditional labeling?", ["Collecting the real manipulation data itself", "Only image classification", "Only translation", "Only transcription"], 0, "Collection is the costliest part."]
+
+# ===================== 场景 =====================
+use-cases:
+  zh:
+    analogy: "洗衣机先进了家庭，是因为洗衣服这件事流程固定、重复；而“帮我收拾房间”至今还没有机器能做好。机器人落地也一样：越固定、越重复的场景越先成熟。"
+    problem: "新闻里机器人似乎什么都能做，但真正规模化部署的场景有限。判断一个场景是否适合机器人，需要看任务的结构化程度、经济账和安全要求，而不是只看演示。"
+    how:
+      - ["制造", "焊接、喷涂、搬运、上下料、装配，工业机器人最成熟的领域；人形机器人在部分工厂做试点。"]
+      - ["物流", "仓储搬运、分拣、拣选，移动机器人已大规模应用。"]
+      - ["商业服务", "配送、清洁、导览、零售补货。"]
+      - ["家庭", "扫地机器人已普及；通用家务机器人仍在研发和早期阶段。"]
+      - ["科研教育", "目前不少新型机器人（含人形）的主要买家之一。"]
+    rigor: "<p>落地顺序大致符合：环境越结构化、任务越重复、容错越高、单位经济越清楚，就越早落地。可以用几个问题评估：是否能节省人工或提高质量？投资回收期多长？失败代价多大？需要改造现场吗？</p><p>通用机器人的愿景是用同一种机器覆盖多种场景，降低每个场景的开发成本；但目前大多数商业成功仍来自专用机器人。评估通用机器人新闻时，要区分演示、试点和规模化部署三个阶段。</p>"
+    confuse:
+      - ["试点与规模化部署", "试点是几台在受控条件下试用；规模化是大量设备在日常生产中长期运行。"]
+      - ["结构化与非结构化环境", "结构化环境固定可控（如产线）；非结构化环境变化多（如家庭）。"]
+    pits:
+      - "看到一个场景演示就认为该场景已经落地。"
+      - "忽视经济账：机器人能做到不等于比人更划算。"
+    quiz:
+      - ["以下哪个场景通常最早适合机器人落地？", ["结构化、重复的工厂搬运", "整理杂乱的家庭卧室", "照顾婴儿", "野外救援"], 0, "环境越可控越容易。"]
+      - ["评估一条“机器人进厂”新闻时最应该区分的是？", ["演示、试点还是规模化部署", "机器人的名字", "工厂的颜色", "发布的时间"], 0, "三个阶段含义差别很大。"]
+  en:
+    analogy: "Washing machines entered homes because laundry is fixed and repetitive, while no machine can yet 'tidy my room' well. Robot adoption follows the same logic: the more fixed and repetitive the setting, the sooner it matures."
+    problem: "News makes robots look capable of anything, but scaled deployments are limited. Judging whether a setting suits robots means looking at task structure, economics and safety, not demos."
+    how:
+      - ["Manufacturing", "Welding, painting, handling, machine tending, assembly: the most mature domain for industrial robots; humanoids are in pilots at some factories."]
+      - ["Logistics", "Warehouse transport, sorting and picking, where mobile robots are deployed at scale."]
+      - ["Commercial services", "Delivery, cleaning, guiding, retail restocking."]
+      - ["Home", "Robot vacuums are mainstream; general household robots are still in R&D and early stages."]
+      - ["Research and education", "Currently a major buyer of new robots, humanoids included."]
+    rigor: "<p>Adoption roughly follows: more structured environment, more repetitive task, higher error tolerance and clearer unit economics mean earlier deployment. Useful questions: does it save labor or improve quality? What is the payback period? What does failure cost? Does the site need modification?</p><p>The vision of general-purpose robots is one machine across many settings, cutting per-setting development cost, but most commercial success still comes from specialized robots. When reading general-robot news, separate demo, pilot and scaled deployment.</p>"
+    confuse:
+      - ["Pilot vs scaled deployment", "A pilot is a few units under controlled conditions; scale means many units running long-term in daily operations."]
+      - ["Structured vs unstructured environments", "Structured settings are fixed and controlled (a production line); unstructured ones vary a lot (a home)."]
+    pits:
+      - "Assuming a setting is solved after one demo."
+      - "Ignoring economics: being able to do a task is not the same as being cheaper than people."
+    quiz:
+      - ["Which setting usually suits robots earliest?", ["Structured, repetitive factory handling", "Tidying a messy bedroom", "Caring for a baby", "Wilderness rescue"], 0, "The more controllable, the easier."]
+      - ["Reading 'robots enter the factory' news, what matters most to distinguish?", ["Demo, pilot or scaled deployment", "The robot's name", "Factory color", "Release time"], 0, "The three stages mean very different things."]
