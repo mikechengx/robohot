@@ -1,0 +1,494 @@
+# M6 数据：完整版概念页。格式同 m2.yaml（自测题选项在页面上会自动打乱）。
+
+# ===================== 采集 =====================
+teleop:
+  zh:
+    analogy: "像操控提线木偶：人在这头动，机器人在那头跟着做。动作做完了，机器人“看到了什么、做了什么”也都录了下来，成为它以后自己做事的教材。"
+    problem: "模仿学习和 VLA 都需要大量“机器人视角”的示范数据。遥操作让人直接操控真实机器人完成任务，录下的画面和动作天然对应机器人自己的身体和传感器，是目前最主要的数据来源。"
+    how:
+      - ["选设备", "VR 头显和手柄、主从臂、手套、手机或空间鼠标等。"]
+      - ["映射动作", "把人的手部或手柄运动实时转换成机器人末端或关节指令。"]
+      - ["提供反馈", "操作员通过机器人相机画面（有时还有力反馈）判断操作效果。"]
+      - ["同步记录", "同时录下多路相机、关节状态、动作指令和时间戳。"]
+    rigor: "<p>映射方式主要有两种：[[关节空间映射|Joint-space Mapping]]（主从臂结构相同，关节一一对应，直观、低延迟）和[[任务空间映射|Task-space Mapping]]（跟踪人手位姿，经逆运动学转换为机器人关节，设备更通用，但可能遇到奇异和关节限位问题）。</p><p>数据质量取决于延迟、视角和操作员技能：延迟过高会让动作犹豫、不连贯；没有力反馈时，接触丰富的任务（插拔、擦拭）很难演示好。规模化采集时，单个操作员每小时的有效数据量、设备成本和疲劳度是关键成本指标。</p>"
+    confuse:
+      - ["遥操作与远程控制", "远程控制只关心把事办成；遥操作采集还要求动作规范、数据完整同步，以便用于训练。"]
+      - ["遥操作数据与人类视频", "遥操作数据有机器人自己的动作标签，贵、量小；人类视频没有机器人动作，便宜、量大。"]
+    pits:
+      - "延迟太高，操作员动作断断续续，策略学到犹豫和停顿。"
+      - "相机画面和录制画面不一致（操作员看的视角与训练用视角不同）。"
+      - "操作员太少，数据风格单一；太多又不统一，需要培训和规范。"
+    quiz:
+      - ["遥操作数据相比人类视频最大的优势是？", ["自带机器人自己的动作标签和传感器视角", "成本更低", "数量更多", "不需要机器人"], 0, "数据直接对应机器人身体，训练时无需再转换。"]
+      - ["没有力反馈时，哪类任务最难用遥操作演示好？", ["插拔、擦拭等接触丰富的任务", "在空中挥手", "原地站立", "拍照"], 0, "看不到接触力，操作员很难把握力度。"]
+  en:
+    analogy: "Like a marionette: the person moves on one end, the robot follows on the other, and everything the robot saw and did is recorded as its future textbook."
+    problem: "Imitation learning and VLAs need lots of demonstrations from the robot's point of view. Teleoperation has people drive real robots through tasks, so recorded images and actions match the robot's own body and sensors; it is the main data source today."
+    how:
+      - ["Pick a device", "VR headsets and controllers, leader arms, gloves, phones or space mice."]
+      - ["Map motion", "Convert hand or controller motion into robot end-effector or joint commands in real time."]
+      - ["Give feedback", "Operators watch robot camera feeds, sometimes with force feedback."]
+      - ["Record in sync", "Capture cameras, joint states, commands and timestamps together."]
+    rigor: "<p>Two main mappings: joint-space mapping (leader and follower share structure, joints map one to one, intuitive and low-latency) and task-space mapping (track hand pose and convert through IK, more general devices but subject to singularities and joint limits).</p><p>Quality depends on latency, viewpoint and operator skill: high latency makes motions hesitant; without force feedback, contact-rich tasks such as insertion and wiping are hard to demonstrate. At scale, useful data per operator-hour, device cost and fatigue are the key cost metrics.</p>"
+    confuse:
+      - ["Teleop for data vs remote control", "Remote control just gets the job done; teleop for data also requires consistent motions and complete synchronized recordings for training."]
+      - ["Teleop data vs human video", "Teleop data has the robot's own action labels but is costly and small; human video lacks robot actions but is cheap and large."]
+    pits:
+      - "High latency makes operators stop and start, teaching the policy hesitation."
+      - "The operator's view differs from the recorded training view."
+      - "Too few operators gives monotonous style; too many without training gives inconsistency."
+    quiz:
+      - ["Teleop data's biggest advantage over human video?", ["It carries the robot's own action labels and sensor viewpoint", "Lower cost", "More volume", "No robot needed"], 0, "The data matches the robot's body directly."]
+      - ["Without force feedback, which tasks are hardest to demonstrate?", ["Contact-rich ones like insertion and wiping", "Waving in the air", "Standing still", "Taking photos"], 0, "Operators can't sense contact force."]
+
+leader-follower:
+  zh:
+    analogy: "像双人舞里的领舞和跟舞：人拖动一只小号的“领舞臂”，真机器人的“跟舞臂”同步照着做。动作一一对应，不用复杂换算。"
+    problem: "VR 等设备需要逆运动学换算，容易遇到奇异、关节超限、动作不自然。主从臂让主臂和从臂结构相同，关节直接对应，便宜、直观、延迟低，特别适合双臂精细操作的数据采集。"
+    how:
+      - ["做一套主臂", "结构与机器人相同或按比例缩小，关节装上角度传感器。"]
+      - ["读取关节角", "高频读取人拖动主臂时每个关节的角度。"]
+      - ["从臂跟随", "把这些角度直接作为机器人从臂的目标位置。"]
+      - ["记录", "同步保存关节角、夹爪开合和多路相机画面。"]
+    rigor: "<p>ALOHA（2023）用两对低成本主从臂完成精细双臂操作采集，推动了 ACT 等方法的发展；Mobile ALOHA 把它装在移动底座上。GELLO 提供了为不同商用机械臂定制低成本主臂的方案；LeRobot 社区的 SO-100 / SO-101 进一步把整套主从臂成本降到很低，方便个人和小团队采集数据。</p><p>局限：主臂通常没有力反馈，操作员感觉不到接触力；只适用于与主臂结构对应的机器人，换机器人往往要换主臂。</p>"
+    confuse:
+      - ["主从臂与 VR 遥操作", "主从臂按关节一一对应，直观、低延迟；VR 跟踪手的位姿再换算，设备通用但换算更复杂。"]
+      - ["主从臂与示教拖动", "示教拖动是直接用手拖真机器人记录轨迹；主从臂是拖一只单独的主臂，真机器人在旁边同步动作。"]
+    pits:
+      - "主臂与从臂关节零位没校准，动作会整体偏移。"
+      - "主臂太轻、没有阻尼，操作员动作过快，从臂跟不上。"
+      - "以为主从臂能采所有任务，强接触任务没有力反馈很难做好。"
+    quiz:
+      - ["主从臂采集的主要优势是？", ["关节一一对应，直观、便宜、低延迟", "自带力反馈", "可以控制任意机器人", "不需要相机"], 0, "结构相同，无需复杂的逆运动学换算。"]
+      - ["主从臂的一个局限是？", ["通常没有力反馈，且只适用于结构对应的机器人", "成本极高", "延迟很大", "只能单臂"], 0, "感觉不到接触力，换机器人还得换主臂。"]
+  en:
+    analogy: "Like lead and follow in a dance: a person moves a small leader arm and the real follower arm mirrors it, joint for joint, with no complex conversion."
+    problem: "VR devices need inverse kinematics and run into singularities, joint limits and unnatural motion. Leader-follower arms share structure so joints map directly: cheap, intuitive and low-latency, ideal for fine bimanual data collection."
+    how:
+      - ["Build a leader", "Same structure as the robot or scaled down, with angle sensors on each joint."]
+      - ["Read joint angles", "Sample the leader's joints at high rate as the person moves it."]
+      - ["Follow", "Send the angles directly as targets to the follower arm."]
+      - ["Record", "Save joint angles, gripper state and camera feeds in sync."]
+    rigor: "<p>ALOHA (2023) used two pairs of low-cost leader-follower arms for fine bimanual collection, driving methods like ACT; Mobile ALOHA put it on a mobile base. GELLO offers low-cost leaders for various commercial arms, and the LeRobot community's SO-100 / SO-101 brought the whole setup to very low cost for individuals and small teams.</p><p>Limits: leaders usually lack force feedback, so operators can't feel contact, and they only fit robots with matching structure.</p>"
+    confuse:
+      - ["Leader-follower vs VR teleop", "Leader-follower maps joint to joint, intuitive and low-latency; VR tracks hand pose and converts, more general but more complex."]
+      - ["Leader-follower vs kinesthetic teaching", "Kinesthetic teaching drags the real robot by hand; leader-follower moves a separate arm while the real robot mirrors it."]
+    pits:
+      - "Uncalibrated joint zeros offset every motion."
+      - "A light, undamped leader lets operators move faster than the follower can track."
+      - "Assuming it suits every task; contact-heavy tasks are hard without force feedback."
+    quiz:
+      - ["Main advantage of leader-follower collection?", ["Joint-to-joint mapping: intuitive, cheap, low latency", "Built-in force feedback", "Controls any robot", "No cameras needed"], 0, "Matching structure avoids complex IK."]
+      - ["One limitation of leader-follower arms?", ["Usually no force feedback and only fit matching robots", "Very expensive", "High latency", "Single arm only"], 0, "No contact feel, and a different robot needs a different leader."]
+  tl:
+    - ["2023", "ALOHA · GELLO", "低成本双臂主从系统与通用主臂方案", "Low-cost bimanual leader-follower systems and general leader designs"]
+    - ["2024", "Mobile ALOHA · SO-100", "主从臂上移动底座；开源低成本套件普及", "Leader-follower on mobile bases; open low-cost kits spread"]
+
+umi:
+  zh:
+    analogy: "与其把机器人搬到每户人家去录数据，不如给人一把“和机器人夹爪一样的手持夹子”，让人拿着它在任何地方干活，录下来的就是机器人能直接学的数据。"
+    problem: "遥操作需要机器人在场，采集地点受限、成本高。UMI 是一个手持的、带相机的夹爪，人拿着它在真实环境中直接操作，采集到的画面和夹爪动作与机器人上的一致，可以在任何地方、低成本地采数据。"
+    how:
+      - ["手持采集", "人握着带相机的夹爪完成任务，比如在厨房、餐厅里操作。"]
+      - ["估计轨迹", "用相机画面做视觉定位（SLAM），算出夹爪的 6D 运动轨迹。"]
+      - ["记录开合", "同时记录夹爪张开和闭合。"]
+      - ["机器人复现", "在机器人腕部装同样的相机和夹爪，用这些数据训练的策略直接部署。"]
+    rigor: "<p>UMI（Chi 等，2024）的关键设计：腕部鱼眼相机提供宽视野；相机两侧的镜子提供立体视觉线索；用视觉惯性 SLAM 恢复夹爪轨迹；训练和部署使用同样的腕部视角，从而降低本体差异。策略以相对动作（相对于当前夹爪位姿的位移）表示，不依赖特定机器人的基座坐标。</p><p>局限：只记录夹爪本身，不包含机器人手臂的关节约束，采到的动作有时机器人够不到；只适合平行夹爪类任务，对灵巧手和全身任务需要其他方案。</p>"
+    confuse:
+      - ["UMI 与遥操作", "遥操作需要真机在场；UMI 不需要机器人，人手持设备在任何地方采集。"]
+      - ["UMI 与人类视频", "人类视频是人手，没有机器人动作；UMI 用的是和机器人一样的夹爪和相机，数据可以直接训练机器人。"]
+    pits:
+      - "采集时动作超出机器人手臂的可达范围，部署时无法执行。"
+      - "SLAM 跟踪丢失（画面太暗、纹理太少），轨迹出错。"
+      - "部署机器人上的相机位置、夹爪尺寸与采集设备不一致。"
+    quiz:
+      - ["UMI 最大的特点是？", ["不需要机器人在场，手持夹爪在任何地方采集", "必须有主从臂", "只能在仿真里用", "不需要相机"], 0, "这让数据采集可以走出实验室。"]
+      - ["UMI 如何得到夹爪的运动轨迹？", ["用腕部相机画面做视觉 SLAM", "用 GPS", "人工手写", "用麦克风"], 0, "视觉定位从画面恢复 6D 轨迹。"]
+  en:
+    analogy: "Instead of hauling a robot into every home to record data, give people a handheld gripper that matches the robot's. Whatever they do with it anywhere becomes data the robot can learn from directly."
+    problem: "Teleoperation needs a robot on site, limiting where and how cheaply data is collected. UMI is a handheld, camera-equipped gripper people use directly in real environments; its images and gripper motion match the robot's, so data can be collected anywhere at low cost."
+    how:
+      - ["Collect by hand", "People hold the camera gripper and do tasks in kitchens, restaurants and elsewhere."]
+      - ["Estimate trajectories", "Visual SLAM from the camera recovers the gripper's 6D motion."]
+      - ["Record gripper state", "Capture opening and closing alongside."]
+      - ["Reproduce on robots", "Mount the same camera and gripper on the robot wrist and deploy policies trained on the data."]
+    rigor: "<p>UMI (Chi et al., 2024) key designs: a wide-view fisheye wrist camera; side mirrors adding stereo cues; visual-inertial SLAM for gripper trajectories; and the same wrist view in training and deployment to shrink the embodiment gap. Policies use relative actions (displacements from the current gripper pose), independent of a robot's base frame.</p><p>Limits: it records only the gripper, without arm kinematic constraints, so some motions are unreachable for robots; it suits parallel-gripper tasks, while dexterous hands and whole-body tasks need other approaches.</p>"
+    confuse:
+      - ["UMI vs teleoperation", "Teleop needs a robot present; UMI needs no robot and works anywhere by hand."]
+      - ["UMI vs human video", "Human video shows bare hands with no robot actions; UMI uses the robot's gripper and camera, so data trains robots directly."]
+    pits:
+      - "Collected motions exceed the robot arm's reach and can't be executed."
+      - "SLAM tracking loss in dark or textureless scenes corrupts trajectories."
+      - "Camera placement or gripper size on the robot differs from the collection device."
+    quiz:
+      - ["UMI's defining feature?", ["No robot needed; collect anywhere with a handheld gripper", "Requires leader arms", "Simulation only", "No camera"], 0, "Data collection leaves the lab."]
+      - ["How does UMI get gripper trajectories?", ["Visual SLAM from the wrist camera", "GPS", "Hand-written", "A microphone"], 0, "Visual localization recovers 6D motion from images."]
+
+motion-capture:
+  zh:
+    analogy: "拍电影时演员穿上贴满小球的紧身衣，电脑就能把他的每个动作精确复制到动画角色身上。动作捕捉对机器人的作用一样：把人的全身或手部动作精确记下来，交给机器人学。"
+    problem: "人形机器人和灵巧手的动作自由度多、协调复杂，很难用手柄或主从臂操控。动作捕捉能精确记录人的全身和手指运动，为人形运动控制、全身遥操作和灵巧手学习提供高质量数据。"
+    how:
+      - ["光学捕捉", "多台红外相机追踪身上的反光标记点，精度高，需要专门场地。"]
+      - ["惯性捕捉", "身上佩戴 IMU 传感器，便携、可在户外使用，但会有漂移。"]
+      - ["手部捕捉", "数据手套或视觉手部追踪记录手指关节角度。"]
+      - ["重定向", "把人的骨骼运动转换到机器人身上，再用于训练或实时遥操作。"]
+    rigor: "<p>光学系统（如 Vicon、OptiTrack 类）通过多视角三角测量得到毫米级标记点位置，再拟合人体骨骼；惯性系统通过姿态解算和人体模型估计全身姿态，长时间会累积误差。视觉无标记捕捉（单目或多目相机 + 人体姿态估计）成本最低，但精度和稳定性较差。</p><p>动作捕捉数据经[[动作重定向|Motion Retargeting]]后，可用于训练人形的动作跟踪策略（让机器人模仿舞蹈、行走等），或实时驱动机器人做全身遥操作。公开的人体动作数据集（如 AMASS）也常被用作人形运动的参考动作库。</p>"
+    confuse:
+      - ["光学动捕与惯性动捕", "光学精度高但要专门场地；惯性便携但有漂移。"]
+      - ["动作捕捉与遥操作", "动作捕捉记录人的动作；把它实时映射给机器人执行，就成了一种全身遥操作。"]
+    pits:
+      - "标记点被遮挡，数据出现跳变或缺失。"
+      - "惯性捕捉长时间使用不校准，位置严重漂移。"
+      - "人的动作超出机器人的关节范围或力量，重定向后无法执行。"
+    quiz:
+      - ["惯性动作捕捉的主要缺点是？", ["长时间会累积漂移", "必须在专门的场地", "完全无法记录手部", "比光学系统更贵"], 0, "IMU 积分误差会随时间累积。"]
+      - ["动作捕捉数据用于人形机器人前通常需要？", ["动作重定向，把人的动作转换到机器人身上", "直接复制关节角就行", "转换成音频", "压缩成图片"], 0, "人和机器人身体不同，需要重定向。"]
+  en:
+    analogy: "Film actors wear suits covered in little balls so computers can copy every move onto animated characters. Motion capture does the same for robots: it records human body and hand motion precisely for robots to learn from."
+    problem: "Humanoids and dexterous hands have many coordinated degrees of freedom that are hard to drive with controllers or leader arms. Motion capture records full-body and finger motion precisely, providing high-quality data for humanoid control, whole-body teleoperation and dexterous learning."
+    how:
+      - ["Optical capture", "Infrared cameras track reflective markers; precise but needs a dedicated space."]
+      - ["Inertial capture", "Wearable IMUs; portable and usable outdoors, but drift."]
+      - ["Hand capture", "Data gloves or visual hand tracking record finger joints."]
+      - ["Retarget", "Convert human skeleton motion to the robot for training or live teleoperation."]
+    rigor: "<p>Optical systems (Vicon- or OptiTrack-style) triangulate markers to millimeter accuracy and fit a skeleton; inertial systems estimate posture from orientation and a body model and accumulate error over time. Markerless visual capture (cameras plus pose estimation) is cheapest but less precise and stable.</p><p>After retargeting, mocap trains humanoid motion-tracking policies (imitating dance or walking) or drives whole-body teleoperation live. Public human motion datasets such as AMASS also serve as reference motion libraries for humanoids.</p>"
+    confuse:
+      - ["Optical vs inertial mocap", "Optical is precise but needs a dedicated space; inertial is portable but drifts."]
+      - ["Motion capture vs teleoperation", "Mocap records human motion; mapping it live to a robot becomes a form of whole-body teleoperation."]
+    pits:
+      - "Occluded markers cause jumps or gaps."
+      - "Long inertial sessions without recalibration drift badly."
+      - "Human motion beyond robot joint ranges or strength can't be executed after retargeting."
+    quiz:
+      - ["The main drawback of inertial mocap?", ["Drift accumulates over time", "Needs a dedicated space", "Can't record hands at all", "Costs more than optical"], 0, "IMU integration errors build up."]
+      - ["Before using mocap for humanoids you usually need…", ["Motion retargeting to the robot's body", "Copying joint angles directly", "Conversion to audio", "Compression into images"], 0, "Human and robot bodies differ."]
+
+# ===================== 数据集 =====================
+open-x:
+  zh:
+    analogy: "像各个学校把自己的习题汇编成一本大题库，让学生做过各种风格的题。Open X-Embodiment 把几十个实验室、二十多种机器人的数据汇在一起，让模型见过各种机器人。"
+    problem: "单个实验室的数据往往只有一种机器人、少数场景，训练出的模型难以泛化。Open X-Embodiment 汇集了多家机构的真机数据，推动了“一个模型跨多种机器人”的研究，也成为许多开源 VLA 的预训练数据。"
+    how:
+      - ["汇集", "多个机构贡献各自已有的机器人数据集。"]
+      - ["统一格式", "转换为统一的数据格式（RLDS），包含图像、动作和语言指令。"]
+      - ["联合训练", "在混合数据上训练跨本体模型，如 RT-1-X、RT-2-X。"]
+      - ["开放使用", "数据公开，供社区训练 Octo、OpenVLA 等模型。"]
+    rigor: "<p>Open X-Embodiment 于 2023 年由谷歌 DeepMind 联合二十多家机构发布，包含来自 22 种机器人的上百万条真实轨迹。论文显示，在混合数据上训练的 RT-1-X、RT-2-X 在多个机器人上的表现优于只用各自数据训练的模型，说明跨本体数据存在正迁移。</p><p>局限：各子数据集的动作空间、控制频率、相机视角、质量差异很大，部分数据集规模小或标注粗糙；直接全部混合效果未必最好，需要[[数据配比|Data Mixture]]和清洗。</p>"
+    confuse:
+      - ["Open X-Embodiment 与 RT-X", "Open X-Embodiment 是数据集；RT-1-X、RT-2-X 是用它训练的模型。"]
+      - ["Open X-Embodiment 与 DROID", "OXE 是多机器人汇总，覆盖面广但质量不一；DROID 是统一采集的单一机器人平台数据，场景多样、格式一致。"]
+    pits:
+      - "不做筛选就全部混合，质量差的子集拖累整体效果。"
+      - "忽略不同子集的动作定义差异（绝对 / 增量、关节 / 末端）。"
+      - "以为数据量大就够，实际上很多任务和场景仍未覆盖。"
+    quiz:
+      - ["Open X-Embodiment 的主要意义是？", ["汇集多种机器人的数据，推动跨本体模型训练", "提供仿真引擎", "设计新的机器人硬件", "制定安全标准"], 0, "它是跨本体研究的重要数据基础。"]
+      - ["直接混合 OXE 所有子数据集可能有什么问题？", ["子集间动作定义、质量差异大，需要配比和清洗", "数据太少", "没有图像", "不能下载"], 0, "数据异质性要专门处理。"]
+  en:
+    analogy: "Like schools pooling their exercises into one big question bank so students see many styles. Open X-Embodiment pools data from dozens of labs and over twenty robot types so models see many robots."
+    problem: "A single lab's data usually covers one robot and few scenes, so models generalize poorly. Open X-Embodiment pools real-robot data across institutions, advancing one-model-many-robots research and serving as pretraining data for many open VLAs."
+    how:
+      - ["Pool", "Institutions contribute their existing robot datasets."]
+      - ["Standardize", "Convert to a common format (RLDS) with images, actions and language."]
+      - ["Co-train", "Train cross-embodiment models such as RT-1-X and RT-2-X on the mix."]
+      - ["Open up", "Release publicly for models like Octo and OpenVLA."]
+    rigor: "<p>Open X-Embodiment was released in 2023 by Google DeepMind with over twenty institutions, containing over a million real trajectories from 22 robot types. RT-1-X and RT-2-X trained on the mixture outperformed models trained only on each robot's own data, showing positive transfer across embodiments.</p><p>Limits: sub-datasets differ widely in action spaces, control rates, camera views and quality, and some are small or coarsely labeled; mixing everything is not necessarily best, so mixtures and curation are needed.</p>"
+    confuse:
+      - ["Open X-Embodiment vs RT-X", "Open X-Embodiment is the dataset; RT-1-X and RT-2-X are models trained on it."]
+      - ["Open X-Embodiment vs DROID", "OXE aggregates many robots, broad but uneven; DROID is collected uniformly on one platform, diverse in scenes and consistent in format."]
+    pits:
+      - "Mixing everything unfiltered lets weak subsets drag down results."
+      - "Ignoring differing action definitions (absolute/delta, joint/end-effector)."
+      - "Assuming size is enough; many tasks and scenes remain uncovered."
+    quiz:
+      - ["Open X-Embodiment's main significance?", ["Pooling multi-robot data to advance cross-embodiment training", "Providing a physics engine", "Designing new hardware", "Setting safety standards"], 0, "It is a key data foundation for cross-embodiment research."]
+      - ["A problem with mixing all OXE subsets directly?", ["Subsets differ in action definitions and quality, needing mixtures and cleaning", "Too little data", "No images", "Can't download"], 0, "Heterogeneity must be handled deliberately."]
+  tl:
+    - ["2023", "Open X-Embodiment · RT-X", "多机构汇集跨本体数据集，并训练 RT-1-X、RT-2-X", "A multi-institution cross-embodiment dataset and the RT-1-X / RT-2-X models"]
+    - ["2024", "Octo · OpenVLA", "开源通用策略在 OXE 上预训练", "Open generalist policies pretrained on OXE"]
+
+droid:
+  zh:
+    analogy: "如果 Open X-Embodiment 是各校习题的大杂烩，DROID 就是同一套教材、同一种题型，但出题人跑遍了几百个不同的地方，题目场景五花八门。"
+    problem: "很多机器人数据集只在一两个实验室里采集，场景单一，模型换个环境就不灵。DROID 用同一种机器人平台，在大量不同的真实场景中统一采集，专门提升场景多样性。"
+    how:
+      - ["统一平台", "各采集点使用相同的机械臂、相机和遥操作设置。"]
+      - ["分布式采集", "多个机构、多个国家的采集员在大量真实环境中采集。"]
+      - ["多视角记录", "多路相机（含腕部相机）、深度、语言指令。"]
+      - ["统一发布", "以一致的格式公开，供预训练和微调使用。"]
+    rigor: "<p>DROID（2024）由多家机构合作，基于 Franka Panda 平台，在数百个场景中采集了约 7.6 万条轨迹，覆盖家庭、办公室、实验室等多种环境。研究显示，用 DROID 联合训练的策略在新场景中的表现和鲁棒性有明显提升。</p><p>它说明了一个重要观点：在固定数据量下，场景和环境的多样性比同一场景中的重复次数更有价值。代价是分布式采集的协调和质量控制成本很高。</p>"
+    confuse:
+      - ["DROID 与 Open X-Embodiment", "DROID 是单一平台、统一采集、场景多样；OXE 是多平台汇总、格式与质量不一。"]
+      - ["场景多样性与任务多样性", "场景多样是同一类任务在不同环境中做；任务多样是做很多种不同的事。DROID 主要强调前者。"]
+    pits:
+      - "只用 DROID 训练，换成其他机械臂时仍需要适配。"
+      - "忽略不同采集员的风格差异，造成动作不一致。"
+      - "以为场景多就能泛化到任何任务，任务覆盖仍然有限。"
+    quiz:
+      - ["DROID 最强调的是？", ["同一平台下在大量真实场景中采集，提升场景多样性", "支持最多种机器人", "完全来自仿真", "只用人类视频"], 0, "场景多样是它的核心价值。"]
+      - ["DROID 支持的一个重要观点是？", ["场景多样性常比同一场景的重复次数更有价值", "数据越少越好", "仿真数据不需要真实数据", "只需要一个场景"], 0, "多样性提升泛化。"]
+  en:
+    analogy: "If Open X-Embodiment is a mixed bag of every school's exercises, DROID is one textbook and one question style, but the authors traveled to hundreds of different places, so the settings vary enormously."
+    problem: "Many robot datasets come from one or two labs with narrow scenes, so models break in new environments. DROID collects uniformly on one robot platform across many real scenes to boost scene diversity."
+    how:
+      - ["One platform", "Every site uses the same arm, cameras and teleop setup."]
+      - ["Distributed collection", "Collectors across institutions and countries record in many real environments."]
+      - ["Multi-view recording", "Multiple cameras including wrist, depth and language instructions."]
+      - ["Unified release", "Published in one consistent format for pretraining and fine-tuning."]
+    rigor: "<p>DROID (2024), a multi-institution effort on the Franka Panda, collected about 76,000 trajectories across hundreds of scenes in homes, offices and labs. Policies co-trained with DROID showed clearly better performance and robustness in new scenes.</p><p>It supports an important point: for a fixed data budget, diversity of scenes beats repetition in one scene. The price is high coordination and quality-control cost for distributed collection.</p>"
+    confuse:
+      - ["DROID vs Open X-Embodiment", "DROID is one platform, uniform collection, diverse scenes; OXE is a multi-platform aggregate with uneven format and quality."]
+      - ["Scene diversity vs task diversity", "Scene diversity is the same kind of task in many environments; task diversity is many different tasks. DROID emphasizes the former."]
+    pits:
+      - "Training only on DROID still needs adaptation for other arms."
+      - "Ignoring style differences among collectors causes inconsistent motions."
+      - "Assuming many scenes generalize to any task; task coverage is still limited."
+    quiz:
+      - ["What does DROID emphasize most?", ["Many real scenes on one platform for scene diversity", "Most robot types", "Pure simulation", "Only human video"], 0, "Scene diversity is its core value."]
+      - ["An important point DROID supports?", ["Scene diversity often beats repetition in one scene", "Less data is better", "Sim data needs no real data", "One scene suffices"], 0, "Diversity improves generalization."]
+
+agibot-world:
+  zh:
+    analogy: "像一家公司建了一座“机器人训练营”：在仿照真实家庭、超市、工厂的场地里，让很多台机器人每天按标准流程练习、记录，产出大规模、质量统一的数据。"
+    problem: "学术数据集多来自机械臂和实验室场景，缺少人形和双臂机器人在真实应用场景中的大规模数据。AgiBot World 由智元机器人发布，在专门搭建的采集场地中用多台机器人大规模采集，覆盖家居、零售、工业等场景。"
+    how:
+      - ["搭建场地", "建设模拟真实环境的采集基地：家庭、超市、餐厅、工厂工位等。"]
+      - ["标准化采集", "多台双臂机器人在统一流程下由操作员遥操作采集。"]
+      - ["质检标注", "人工检查、标注任务步骤和成功与否。"]
+      - ["开放发布", "分版本逐步开放数据，供研究和模型训练使用。"]
+    rigor: "<p>AgiBot World 自 2024 年底起分版本发布，强调长程任务、双臂协作和灵巧操作，数据规模随版本持续扩大；智元也基于这些数据训练并发布了自己的通用操作模型。</p><p>这类“采集工厂”模式代表了一个趋势：机器人数据从各实验室零散积累，转向企业化、规模化、标准化生产。优点是质量和一致性高；局限是场景来自搭建的场地，与真实家庭、门店仍有差别，且以特定机器人平台为主。</p>"
+    confuse:
+      - ["AgiBot World 与 DROID", "两者都追求统一采集；AgiBot World 以人形 / 双臂和应用场景为主，DROID 以单臂和多样真实场景为主。"]
+      - ["采集基地与真实部署环境", "采集基地是仿照真实环境搭建的场地，可控、可重复；真实部署环境更杂乱、更难预测。"]
+    pits:
+      - "直接用于其他机器人平台，动作空间和本体差异需要额外适配。"
+      - "以为搭建的场地等同于真实环境，部署时仍会遇到没见过的情况。"
+      - "不同版本数据格式和标注规范有变化，混用前要统一。"
+    quiz:
+      - ["AgiBot World 的数据主要来自？", ["专门搭建的、仿照真实场景的采集基地", "互联网视频", "纯仿真", "手机拍照"], 0, "在可控场地中规模化、标准化采集。"]
+      - ["“采集工厂”模式的主要优点是？", ["数据质量和一致性高、规模化", "完全不需要人", "覆盖所有真实家庭", "不需要机器人"], 0, "标准化流程保证了质量和规模。"]
+  en:
+    analogy: "Like a company building a robot boot camp: many robots practice daily under standard procedures in sites modeled on real homes, stores and factories, producing large, consistent data."
+    problem: "Academic datasets mostly come from arms in lab scenes and lack large-scale humanoid and bimanual data in real application settings. AgiBot World, released by AgiBot, collects at scale with many robots in purpose-built sites covering home, retail and industrial scenarios."
+    how:
+      - ["Build sites", "Collection bases modeled on homes, supermarkets, restaurants and factory stations."]
+      - ["Standardize collection", "Operators teleoperate many bimanual robots under one protocol."]
+      - ["Check and label", "Human review and labeling of task steps and success."]
+      - ["Release openly", "Open the data in successive versions for research and model training."]
+    rigor: "<p>AgiBot World has been released in versions since late 2024, emphasizing long-horizon tasks, bimanual coordination and dexterous manipulation, with scale growing across versions; AgiBot has also trained and released its own general manipulation model on it.</p><p>This data-factory model reflects a trend from scattered lab collection toward industrial, standardized production. Quality and consistency are high, but scenes are built sites that still differ from real homes and stores, and the data centers on specific robot platforms.</p>"
+    confuse:
+      - ["AgiBot World vs DROID", "Both collect uniformly; AgiBot World focuses on humanoid/bimanual robots and application scenes, DROID on single arms and diverse real scenes."]
+      - ["Collection sites vs real deployment", "Sites are controlled, repeatable replicas; real deployments are messier and less predictable."]
+    pits:
+      - "Using it for other robot platforms needs adaptation for action spaces and embodiment."
+      - "Treating built sites as real environments; deployment still brings surprises."
+      - "Formats and labeling conventions change across versions; unify before mixing."
+    quiz:
+      - ["Where does AgiBot World data mainly come from?", ["Purpose-built collection sites modeled on real scenes", "Internet video", "Pure simulation", "Phone photos"], 0, "Standardized collection at scale in controlled sites."]
+      - ["The main advantage of the data-factory model?", ["High quality, consistency and scale", "No people needed", "Covers every real home", "No robots needed"], 0, "Standard procedures deliver quality and scale."]
+
+data-mixture:
+  zh:
+    analogy: "像调配营养餐：蛋白质、碳水、蔬菜各放多少，直接决定效果。训练机器人模型也一样，各来源数据放多少比例，常常比总量更影响结果。"
+    problem: "现代机器人模型同时使用多种数据：不同机器人的真机数据、仿真数据、人类视频、互联网图文。直接按原始规模混合，大数据集会淹没小而重要的数据。数据配比决定模型最终学到什么、擅长什么。"
+    how:
+      - ["盘点来源", "列出各数据集的规模、质量、机器人类型、任务覆盖。"]
+      - ["设定权重", "为每个来源设定采样比例，而不是按原始大小混合。"]
+      - ["实验调整", "在下游评测上比较不同配比，找出更优组合。"]
+      - ["分阶段", "预训练用宽泛混合，微调阶段提高目标机器人和任务的比例。"]
+    rigor: "<p>采样权重 w<sub>i</sub> 决定每个批次中来自数据集 i 的比例。常见经验：对高质量、与目标相关的数据上采样；对规模大但质量一般的数据下采样；联合训练时保留一定比例的互联网图文数据，防止模型丢失语言和视觉常识。</p><p>也有自动化方法：根据模型在各数据集上的损失或对下游性能的贡献动态调整权重。配比的效果高度依赖目标任务，没有通用的最优答案，需要针对评测基准实验。</p>"
+    confuse:
+      - ["数据配比与数据量", "数据量是总共有多少；配比是训练时各来源各占多少。同样的数据，不同配比结果可能差很多。"]
+      - ["配比与清洗", "清洗是去掉坏数据；配比是决定好数据各用多少。"]
+    pits:
+      - "按原始大小混合，大而杂的数据集主导训练。"
+      - "去掉互联网图文数据后，模型的语言理解能力明显下降。"
+      - "只在一个评测上调配比，其他任务的表现被牺牲。"
+    quiz:
+      - ["为什么不直接按各数据集原始大小混合？", ["大数据集会淹没小而重要的数据", "这样训练更快", "因为文件格式不同", "没有区别"], 0, "配比要反映价值，而不只是规模。"]
+      - ["训练 VLA 时混入一部分互联网图文数据的目的通常是？", ["防止模型丢失语言和视觉常识", "让模型学会打字", "减少显存", "提高帧率"], 0, "只用机器人数据训练容易灾难性遗忘。"]
+  en:
+    analogy: "Like planning a nutritious meal: how much protein, carbs and vegetables decides the result. For robot models, how much of each data source you use often matters more than the total."
+    problem: "Modern robot models use many data types at once: real data from various robots, sim data, human video, internet image-text. Mixing by raw size lets big datasets drown small, important ones. The mixture decides what the model learns and excels at."
+    how:
+      - ["Inventory sources", "List each dataset's size, quality, robot type and task coverage."]
+      - ["Set weights", "Assign sampling ratios instead of mixing by raw size."]
+      - ["Experiment", "Compare mixtures on downstream evaluations."]
+      - ["Stage it", "Broad mixtures for pretraining; more target robot and task data for fine-tuning."]
+    rigor: "<p>Sampling weights w<sub>i</sub> set each dataset's share of every batch. Rules of thumb: upsample high-quality, target-relevant data; downsample large but mediocre data; keep some internet image-text in co-training so the model retains language and visual common sense.</p><p>Automated methods adjust weights by per-dataset loss or contribution to downstream performance. The best mixture depends heavily on the target task; there is no universal answer, so experiment against your benchmarks.</p>"
+    confuse:
+      - ["Mixture vs volume", "Volume is how much you have; mixture is each source's share in training. The same data with different mixtures can yield very different results."]
+      - ["Mixture vs curation", "Curation removes bad data; mixture decides how much of the good data to use."]
+    pits:
+      - "Mixing by raw size lets large, noisy datasets dominate."
+      - "Dropping internet image-text noticeably weakens language understanding."
+      - "Tuning the mixture on one benchmark sacrifices other tasks."
+    quiz:
+      - ["Why not mix datasets by raw size?", ["Large datasets drown small, important ones", "It trains faster", "File formats differ", "No difference"], 0, "Mixtures should reflect value, not just size."]
+      - ["Why mix some internet image-text into VLA training?", ["To keep language and visual common sense", "To teach typing", "To save memory", "To raise frame rate"], 0, "Training only on robot data risks catastrophic forgetting."]
+
+# ===================== 合成数据 =====================
+synthetic-data:
+  zh:
+    analogy: "老师只出了几道例题，助教照着例题的思路改数字、换场景，一下变出几千道练习题。仿真生成数据就是这样把少量人类示范“扩写”成大量训练数据。"
+    problem: "真机示范昂贵且难以覆盖各种物体摆放和场景。仿真可以低成本地自动生成大量示范：既可以完全由程序或规划器生成，也可以从少量人类示范出发自动扩增，用来大幅降低对人工采集的依赖。"
+    how:
+      - ["少量种子示范", "人在仿真或真机上演示少量任务。"]
+      - ["拆分片段", "把示范按“接近物体、抓取、搬运”等以物体为中心的片段拆开。"]
+      - ["变换重组", "在新的物体位置和场景中，把片段按物体相对位姿变换后重新拼接。"]
+      - ["仿真验证", "在仿真中执行生成的轨迹，只保留成功的数据。"]
+    rigor: "<p>MimicGen（2023）从约 200 条人类示范出发，自动生成了数万条示范，覆盖新的物体位置、物体和机械臂；DexMimicGen 将其扩展到双臂灵巧手。另一类方法使用运动规划器或特权信息策略（在仿真中“开天眼”的专家策略）直接生成示范。</p><p>合成数据的价值受仿真真实度限制：仿真中可行的轨迹在真机上未必可行，视觉外观也存在差距。常见做法是合成数据与少量真机数据联合训练，或配合视觉增强和域随机化。</p>"
+    confuse:
+      - ["仿真生成数据与视频生成扩增", "仿真生成依赖物理仿真，动作与物理一致；视频生成扩增用生成模型改变画面外观，通常不改变动作。"]
+      - ["合成数据与强化学习", "合成数据生成示范，用于模仿学习；强化学习让策略自己在仿真中试错。"]
+    pits:
+      - "只用合成数据训练，真机上遇到视觉和物理差距而失败。"
+      - "生成时不做成功验证，混入大量失败轨迹。"
+      - "种子示范太少、太单一，扩增出来的数据也缺乏多样性。"
+    quiz:
+      - ["MimicGen 类方法的核心思路是？", ["把少量人类示范按物体相对位姿变换、重组，自动生成大量新示范", "完全不需要人类示范", "只生成图片", "直接在真机上随机运动"], 0, "以物体为中心的片段变换是关键。"]
+      - ["为什么生成的轨迹要在仿真中验证？", ["只保留真正成功的数据", "为了更好看", "节省磁盘", "加快下载"], 0, "变换拼接后的轨迹不一定能成功完成任务。"]
+  en:
+    analogy: "A teacher writes a few example problems and a TA changes the numbers and settings to produce thousands of exercises. Sim-generated data expands a few human demos into lots of training data the same way."
+    problem: "Real demonstrations are expensive and can't cover every object layout and scene. Simulation can generate many demos cheaply, either entirely by programs or planners, or by expanding a few human demos, greatly reducing reliance on manual collection."
+    how:
+      - ["Seed demos", "A person demonstrates a few tasks in sim or on hardware."]
+      - ["Segment", "Split demos into object-centric segments such as approach, grasp, transport."]
+      - ["Transform and recombine", "Re-stitch segments in new layouts, transformed by object-relative poses."]
+      - ["Verify in sim", "Execute generated trajectories and keep only successes."]
+    rigor: "<p>MimicGen (2023) generated tens of thousands of demos from about 200 human ones, covering new object poses, objects and arms; DexMimicGen extended it to bimanual dexterous hands. Other approaches generate demos with motion planners or privileged-information expert policies in sim.</p><p>The value is limited by sim fidelity: trajectories feasible in sim may not be on hardware, and appearance differs. Common practice co-trains synthetic with some real data, or adds visual augmentation and domain randomization.</p>"
+    confuse:
+      - ["Sim-generated data vs generative augmentation", "Sim generation relies on physics, so actions are physically consistent; generative augmentation changes appearance with generative models, usually leaving actions unchanged."]
+      - ["Synthetic data vs RL", "Synthetic data produces demonstrations for imitation learning; RL lets the policy learn by trial in sim."]
+    pits:
+      - "Training only on synthetic data fails on hardware due to visual and physics gaps."
+      - "Skipping success verification mixes in many failed trajectories."
+      - "Too few or monotonous seed demos produce equally monotonous generated data."
+    quiz:
+      - ["The core idea of MimicGen-style methods?", ["Transform and recombine a few human demos by object-relative poses to generate many new ones", "No human demos at all", "Images only", "Random motion on hardware"], 0, "Object-centric segment transformation is the key."]
+      - ["Why verify generated trajectories in sim?", ["To keep only successful data", "To look nicer", "To save disk", "Faster downloads"], 0, "Re-stitched trajectories don't always succeed."]
+  tl:
+    - ["2023", "MimicGen", "从少量人类示范自动生成大量仿真示范", "Automatically generates many sim demos from a few human ones"]
+    - ["2024", "DexMimicGen", "扩展到双臂灵巧手操作", "Extends to bimanual dexterous manipulation"]
+
+generative-augmentation:
+  zh:
+    analogy: "同一段做菜视频，用修图软件把厨房换成十种不同装修、换成白天和夜晚、换成不同颜色的锅。动作没变，但画面一下多了十倍。"
+    problem: "机器人数据的场景、光照、背景往往单一，策略换个环境就认不出来。生成式扩增用图像或视频生成模型，在保持动作和关键物体不变的前提下改变画面外观，低成本地提高视觉多样性。"
+    how:
+      - ["选择原始数据", "真机或仿真采集的示范。"]
+      - ["分割关键部分", "识别机器人、目标物体等需要保持不变的区域。"]
+      - ["生成新外观", "用生成模型替换背景、改变光照、材质、干扰物。"]
+      - ["与原数据混合", "把扩增数据和原数据一起训练。"]
+    rigor: "<p>做法从早期的图像修补（inpainting，只改背景或物体纹理），发展到用可控视频生成模型（如以分割图、深度图为条件的 Cosmos Transfer 类方法）对整段视频做风格和场景转换，同时保持几何和运动一致。仿真渲染的视频也可以通过这类模型“真实化”，缩小视觉差距。</p><p>关键约束是时间一致性和物理一致性：逐帧独立修改会闪烁；如果生成模型改变了物体的位置或形状，就和原动作对不上，反而产生错误标签。</p>"
+    confuse:
+      - ["生成式扩增与传统数据增强", "传统增强是裁剪、调色、加噪等简单变换；生成式扩增能换背景、换物体外观、改光照，变化更大更真实。"]
+      - ["生成式扩增与世界模型", "扩增只改外观，动作来自原数据；世界模型要根据动作预测未来，二者用途不同。"]
+    pits:
+      - "逐帧生成导致画面闪烁、物体时有时无。"
+      - "生成模型改动了目标物体的位置或形状，动作标签变得错误。"
+      - "只做视觉扩增，以为能解决物理差距。"
+    quiz:
+      - ["生成式扩增主要提升的是？", ["视觉多样性（背景、光照、外观）", "电机力矩", "控制频率", "电池续航"], 0, "它改变画面外观，帮助策略适应新环境。"]
+      - ["生成式扩增最需要保证的是？", ["时间一致性，以及关键物体位置形状不变", "画面越花哨越好", "每帧完全随机", "去掉机器人"], 0, "否则动作标签与画面对不上。"]
+  en:
+    analogy: "Take one cooking video and use editing tools to give the kitchen ten different looks, day and night, different colored pots. The actions stay the same, but the footage multiplies tenfold."
+    problem: "Robot data often has one scene, lighting and background, so policies fail in new surroundings. Generative augmentation uses image or video generation to change appearance while keeping actions and key objects fixed, cheaply raising visual diversity."
+    how:
+      - ["Start from real data", "Demos from hardware or simulation."]
+      - ["Segment what must stay", "Identify the robot and target objects to preserve."]
+      - ["Generate new looks", "Replace backgrounds and change lighting, materials and distractors."]
+      - ["Mix with originals", "Train on augmented and original data together."]
+    rigor: "<p>Methods evolved from image inpainting (changing only backgrounds or textures) to controllable video generation (e.g. Cosmos Transfer-style models conditioned on segmentation or depth) that restyles whole clips while preserving geometry and motion. Rendered sim video can also be made to look real this way, shrinking the visual gap.</p><p>The key constraints are temporal and physical consistency: independent per-frame edits flicker, and if generation moves or reshapes objects, actions no longer match and labels become wrong.</p>"
+    confuse:
+      - ["Generative vs classic augmentation", "Classic augmentation is crops, color jitter and noise; generative augmentation swaps backgrounds, object looks and lighting for bigger, more realistic changes."]
+      - ["Generative augmentation vs world models", "Augmentation changes only appearance with actions from the original data; world models predict the future from actions."]
+    pits:
+      - "Per-frame generation flickers and makes objects pop in and out."
+      - "Generation that moves or reshapes target objects corrupts action labels."
+      - "Expecting visual augmentation to fix physics gaps."
+    quiz:
+      - ["What does generative augmentation mainly improve?", ["Visual diversity (background, lighting, appearance)", "Motor torque", "Control rate", "Battery life"], 0, "It changes appearance so policies adapt to new environments."]
+      - ["What must generative augmentation preserve?", ["Temporal consistency and the position and shape of key objects", "Maximum visual flair", "Fully random frames", "Removing the robot"], 0, "Otherwise actions no longer match the images."]
+
+# ===================== 工具与格式 =====================
+lerobot-dataset:
+  zh:
+    analogy: "像统一了快递箱的尺寸和标签：不管哪家寄来的数据，都装在同样格式的箱子里，拿到就能直接用，还能在网上一键分享。"
+    problem: "机器人数据格式五花八门，分享和复用困难，每次都要写转换代码。Hugging Face 的 LeRobot 项目提供统一的数据格式、加载工具和训练代码，并依托 Hugging Face Hub 分享数据和模型，降低了机器人学习的入门门槛。"
+    how:
+      - ["采集或转换", "用 LeRobot 的采集脚本录制数据，或把已有数据转换为 LeRobotDataset 格式。"]
+      - ["存储", "关节状态、动作等表格数据和相机视频分开高效存储。"]
+      - ["上传分享", "一行命令上传到 Hugging Face Hub，附带可视化预览。"]
+      - ["加载训练", "直接加载数据，训练 ACT、扩散策略、SmolVLA 等模型。"]
+    rigor: "<p>LeRobotDataset 将低维数据（状态、动作、时间戳、索引）以表格文件（Parquet）存储，相机画面以压缩视频（MP4）存储，按时间戳对齐读取，兼顾存储效率和随机访问。元数据记录特征定义、帧率、机器人类型等。</p><p>LeRobot 于 2024 年开源，同时提供低成本硬件（如 SO-100 / SO-101 机械臂）支持和多种策略实现，社区上传了大量数据集。使用时需要注意版本：数据格式在不同版本间有过升级，旧数据可能需要转换。</p>"
+    confuse:
+      - ["LeRobot 与 LeRobotDataset", "LeRobot 是整个开源项目（数据、模型、硬件、训练代码）；LeRobotDataset 是其中的数据格式和工具。"]
+      - ["LeRobotDataset 与 RLDS", "两者都是机器人数据格式；RLDS 被 Open X-Embodiment 等使用，LeRobotDataset 以表格加视频的方式存储，并与 Hugging Face Hub 紧密集成。"]
+    pits:
+      - "数据集版本和 LeRobot 代码版本不匹配，加载失败。"
+      - "上传前没检查帧率和时间戳对齐，训练时画面和动作错位。"
+      - "社区数据质量参差不齐，直接混用前要筛选。"
+    quiz:
+      - ["LeRobotDataset 如何存储相机画面？", ["压缩视频（MP4），与表格数据按时间戳对齐", "每帧存成文本", "只存第一帧", "不存储画面"], 0, "视频压缩节省空间，时间戳保证对齐。"]
+      - ["使用社区上传的 LeRobot 数据集时要注意？", ["格式版本兼容和数据质量", "颜色主题", "文件名长度", "上传者头像"], 0, "版本不匹配会加载失败，质量不一需要筛选。"]
+  en:
+    analogy: "Like standardizing shipping boxes and labels: whoever sends the data, it arrives in the same box format, ready to use and shareable online in one click."
+    problem: "Robot data formats vary wildly, making sharing and reuse painful with conversion code every time. Hugging Face's LeRobot project provides a unified format, loaders and training code, with sharing through the Hugging Face Hub, lowering the barrier to robot learning."
+    how:
+      - ["Collect or convert", "Record with LeRobot scripts or convert existing data to LeRobotDataset."]
+      - ["Store", "Tabular data (states, actions) and camera video stored separately and efficiently."]
+      - ["Share", "Upload to the Hub in one command, with a visual preview."]
+      - ["Train", "Load directly to train ACT, diffusion policies, SmolVLA and more."]
+    rigor: "<p>LeRobotDataset stores low-dimensional data (states, actions, timestamps, indices) as Parquet tables and camera frames as compressed MP4 video, aligned by timestamp on read, balancing storage efficiency and random access. Metadata records feature definitions, frame rate and robot type.</p><p>LeRobot was open-sourced in 2024 with support for low-cost hardware such as SO-100 / SO-101 arms and many policy implementations, and the community has uploaded many datasets. Watch versions: the format has been upgraded and older data may need conversion.</p>"
+    confuse:
+      - ["LeRobot vs LeRobotDataset", "LeRobot is the whole open project (data, models, hardware, training code); LeRobotDataset is its data format and tools."]
+      - ["LeRobotDataset vs RLDS", "Both are robot data formats; RLDS is used by Open X-Embodiment and others, LeRobotDataset stores tables plus video and integrates tightly with the Hub."]
+    pits:
+      - "Mismatched dataset and code versions fail to load."
+      - "Unchecked frame rates and timestamps misalign images and actions in training."
+      - "Community data quality varies; filter before mixing."
+    quiz:
+      - ["How does LeRobotDataset store camera frames?", ["As compressed MP4 video aligned to tabular data by timestamp", "As text per frame", "Only the first frame", "Not at all"], 0, "Video saves space; timestamps keep alignment."]
+      - ["What to watch when using community LeRobot datasets?", ["Format version compatibility and data quality", "Color themes", "File name length", "Uploader avatars"], 0, "Version mismatches fail to load; quality varies."]
+
+data-curation:
+  zh:
+    analogy: "做菜前要择菜洗菜：烂叶子挑掉、泥沙洗净、大小切匀。数据也一样，原始数据直接下锅，做出来的“菜”（模型）就会有怪味。"
+    problem: "原始采集数据常有失败片段、操作员犹豫、时间不同步、标定错误、重复和标注错误。这些问题会被模型照单全收。数据清洗把坏数据挑出来、把格式统一，往往比单纯增加数据量更能提升效果。"
+    how:
+      - ["自动检查", "检测时间戳不连续、画面丢帧、关节越界、动作突变。"]
+      - ["筛选质量", "剔除失败、过长停顿、明显异常的示范，必要时只保留成功部分。"]
+      - ["统一规范", "统一坐标系、单位、动作定义、帧率和语言指令写法。"]
+      - ["去重与平衡", "去掉重复数据，平衡不同任务、场景的数量。"]
+    rigor: "<p>清洗可以基于规则（阈值检查），也可以基于模型：例如用训练好的策略或评分模型识别“难以学习”或“与多数示范不一致”的样本；用视觉语言模型自动核对语言指令与画面内容是否匹配；用聚类发现重复或近似重复的片段。</p><p>研究表明，在示范中去掉低质量片段、保留风格一致的数据，常能在数据量减少的情况下提升成功率。但过度清洗会去掉有价值的纠错片段，需要区分“坏数据”和“包含恢复过程的好数据”。</p>"
+    confuse:
+      - ["数据清洗与数据配比", "清洗决定哪些数据能用；配比决定可用的数据各用多少。"]
+      - ["失败示范与纠错示范", "失败示范最终没完成任务，通常应剔除；纠错示范中途出错但被纠正并完成，往往很有价值。"]
+    pits:
+      - "把所有出过错的示范都删掉，连有价值的纠错过程也丢了。"
+      - "只看任务是否成功，不检查时间同步和标定，数据仍然不可用。"
+      - "语言指令写法不统一（同一任务十种说法但不覆盖），模型学不好指令理解。"
+    quiz:
+      - ["为什么数据清洗常常比单纯增加数据量更有效？", ["坏数据会被模型照单全收，降低效果", "因为数据越少训练越慢", "清洗能增加数据量", "没有区别"], 0, "去掉噪声和错误能让模型学到更一致的行为。"]
+      - ["清洗时应注意保留哪类数据？", ["中途出错但被纠正并完成的纠错示范", "完全失败的示范", "时间戳错乱的数据", "重复数据"], 0, "纠错过程能教会策略如何恢复。"]
+  en:
+    analogy: "Before cooking you pick out bad leaves, wash off dirt and cut evenly. Data is the same: throw raw data straight into the pot and the dish (the model) tastes off."
+    problem: "Raw data often contains failed segments, hesitant operators, unsynchronized timestamps, calibration errors, duplicates and mislabels, all of which models absorb. Curation removes bad data and unifies formats, often helping more than simply adding data."
+    how:
+      - ["Check automatically", "Detect timestamp gaps, dropped frames, joint limit violations and action jumps."]
+      - ["Filter for quality", "Drop failures, long pauses and anomalies; keep only successful parts when needed."]
+      - ["Standardize", "Unify frames, units, action definitions, frame rates and instruction phrasing."]
+      - ["Deduplicate and balance", "Remove duplicates and balance tasks and scenes."]
+    rigor: "<p>Curation can be rule-based (threshold checks) or model-based: use trained policies or scoring models to flag samples that are hard to learn or inconsistent with most demos; use vision-language models to check that instructions match the footage; cluster to find duplicates or near-duplicates.</p><p>Studies show that removing low-quality segments and keeping stylistically consistent data often raises success even with less data. Over-cleaning can remove valuable recovery segments, so distinguish bad data from good data that includes recoveries.</p>"
+    confuse:
+      - ["Curation vs mixture", "Curation decides which data is usable; mixture decides how much of each usable source to use."]
+      - ["Failed demos vs recovery demos", "Failed demos never complete the task and are usually removed; recovery demos err midway but correct and finish, and are often valuable."]
+    pits:
+      - "Deleting every demo with a mistake also loses valuable recoveries."
+      - "Checking only task success without time sync and calibration leaves data unusable."
+      - "Inconsistent instruction phrasing (many ways to say a task without good coverage) hurts instruction following."
+    quiz:
+      - ["Why does curation often beat simply adding data?", ["Models absorb bad data, hurting performance", "Less data trains slower", "Curation adds data", "No difference"], 0, "Removing noise and errors yields more consistent behavior."]
+      - ["Which data should curation keep?", ["Recovery demos that err midway but correct and finish", "Complete failures", "Data with broken timestamps", "Duplicates"], 0, "Recoveries teach the policy how to recover."]
