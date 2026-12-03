@@ -1,7 +1,7 @@
 # RoboHot 信源配置（v2）
 #
 # 字段说明
-#   type   rss | arxiv | github_releases | html_list | hn | reddit | hf_papers | github_search
+#   type   rss | arxiv | crossref | github_releases | html_list | hn | reddit | hf_papers | github_search
 #   lane   robotics：机器人专门信源；tech：综合科技信源（由 AI 判断是机器人相关，还是值得收录的科技要闻）
 #   filter true：先用关键词粗筛（适合量大、主题杂的信源）
 #   weight 信源权重，影响热度；first_party 一手信源
@@ -42,6 +42,12 @@ sources:
   - {name: arXiv cs.RO, type: arxiv, lane: robotics, url: "https://rss.arxiv.org/rss/cs.RO", lang: en, weight: 0.8, max_items: 150}
   - {name: arXiv 具身关键词, type: arxiv, lane: robotics, url: "https://export.arxiv.org/api/query?search_query=abs:%22vision-language-action%22+OR+abs:%22embodied%22+OR+abs:%22humanoid%22&sortBy=submittedDate&sortOrder=descending&max_results=80", lang: en, weight: 0.8}
   - {name: Hugging Face Daily Papers, type: hf_papers, lane: robotics, url: "https://huggingface.co/api/daily_papers", lang: en, weight: 1.0, filter: true}
+
+  # ================= 机器人：正式期刊（Crossref DOI 元数据） =================
+  - {name: Science Robotics, type: crossref, lane: journal, url: "https://api.crossref.org/journals/2470-9476/works", lang: en, weight: 1.4, first_party: true}
+  - {name: IEEE Transactions on Robotics, type: crossref, lane: journal, url: "https://api.crossref.org/journals/1941-0468/works", lang: en, weight: 1.3, first_party: true}
+  - {name: IEEE Robotics and Automation Letters, type: crossref, lane: journal, url: "https://api.crossref.org/journals/2377-3766/works", lang: en, weight: 1.2, first_party: true}
+  - {name: Nature Machine Intelligence, type: crossref, lane: journal, url: "https://api.crossref.org/journals/2522-5839/works", lang: en, weight: 1.3, first_party: true, filter: true}
 
   # ================= 机器人：垂直媒体 =================
   - {name: Humanoids Daily, type: rss, lane: robotics, url: "https://www.humanoidsdaily.com/feed.xml", lang: en, weight: 1.2}

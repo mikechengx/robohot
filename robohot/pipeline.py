@@ -7,7 +7,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
 
-from . import llm
+from . import llm, rules
 
 
 def _days_ago(n: int) -> str:
@@ -21,14 +21,19 @@ def run_triage(store, days: int = 7, batch: int = 25, max_rounds: int | None = N
         max_rounds = 1 if llm.mode() != "rules" else 20
     total = 0
     for _ in range(max_rounds):
-        rows = store.untriaged(_days_ago(days))
+        rows = store.untriaged(_days_ago(days), journal_since=_days_ago(max(days, 14)))
         if not rows:
             break
         done = 0
         for i in range(0, len(rows), batch):
             chunk = rows[i:i + batch]
             try:
-                for t in llm.triage(chunk):
+                journal = [r for r in chunk if r["lane"] == "journal"]
+                news = [r for r in chunk if r["lane"] != "journal"]
+                results = rules.triage(journal)
+                if news:
+                    results.extend(llm.triage(news))
+                for t in results:
                     store.set_triage(t["id"], t)
                     done += 1
             except Exception as exc:
@@ -185,8 +190,13 @@ def export_items(store, days: int = 14) -> list[dict]:
             continue
         members = store.members(c["id"])
         d["id"] = f"c{c['id']}"
-        d["date"] = min(m["published"] for m in members)[:10]
+        d["published"] = min(m["published"] for m in members)
+        d["date"] = d["published"][:10]
         d["sources"] = [{"name": m["source"], "url": m["url"]} for m in members]
+        journals = [m["source"] for m in members if m["lane"] == "journal"]
+        if journals:
+            d["cat"] = "academic"
+            d["journals"] = list(dict.fromkeys(journals))
         img = next((m["image"] for m in members if (m["image"] or "") not in ("", "-")), "")
         if img:
             d["image"] = img

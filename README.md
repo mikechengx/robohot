@@ -43,7 +43,7 @@ robohot/pipeline.py   初筛、聚类、富化、导出
 robohot/build.py      把数据注入 site/template.html
 data/seed.json        2026-11-20 人工核对的种子数据（46 条）
 Dockerfile / docker-compose.yml / scripts/loop.sh   自有服务器部署
-.github/workflows/    GitHub Actions：每 30 分钟抓取并发布到 GitHub Pages
+.github/workflows/    GitHub Actions：每小时抓取并发布到 GitHub Pages
 ```
 
 ## 加信源
@@ -56,7 +56,7 @@ Dockerfile / docker-compose.yml / scripts/loop.sh   自有服务器部署
 
 ## 成本参考
 
-每 30 分钟一轮、每天约 3,000 条原始条目时：初筛按 25 条一批送 Haiku 级模型，富化只对达到阈值的事件调用 Sonnet 级模型。如需进一步省钱，可把 triage 改为 Message Batches 接口，并对固定的系统提示词开启 prompt caching。具体价格以 https://docs.claude.com 为准。
+每小时一轮、每天约 3,000 条原始条目时：初筛按 25 条一批送 Haiku 级模型，富化只对达到阈值的事件调用 Sonnet 级模型。如需进一步省钱，可把 triage 改为 Message Batches 接口，并对固定的系统提示词开启 prompt caching。具体价格以 https://docs.claude.com 为准。
 
 ## 合规原则
 

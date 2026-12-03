@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 MARK = "/*RH_DATA*/"
 KB_MARK = "/*RH_KB*/"
@@ -20,7 +21,15 @@ def _inject(template: str, mark: str, payload, out: str) -> str:
     if mark not in html:
         raise ValueError(f"{template} is missing {mark}")
     data = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
-    Path(out).write_text(html.replace(mark, data), encoding="utf-8")
+    target = Path(out)
+    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent, delete=False) as temp:
+        staged = Path(temp.name)
+        temp.write(html.replace(mark, data))
+    try:
+        staged.chmod(0o644)
+        staged.replace(target)
+    finally:
+        staged.unlink(missing_ok=True)
     return out
 
 

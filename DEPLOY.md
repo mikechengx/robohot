@@ -4,14 +4,14 @@
 
 ## 方案 A：GitHub Pages（推荐先用，免服务器）
 
-1. 在 GitHub 新建仓库（公开仓库的 Actions 分钟数不限；私有仓库建议把频率改成每小时）。
-2. 把本项目全部文件推送到仓库。
+1. 在 GitHub 新建 `robohot` 仓库。用公开仓库可让读者免登录访问 GitHub Pages。
+2. 推送项目的 Git 跟踪文件到仓库的 `main` 分支。
 3. 仓库 Settings → Secrets and variables → Actions：
-   - Secrets 新建 `ANTHROPIC_API_KEY`
-   - Variables 新建 `RH_USER_AGENT`（填你的网站和联系邮箱）；有 RSSHub 时再建 `RSSHUB_BASE`
+   - 可选：把 `ANTHROPIC_API_KEY` 加入 Secrets 以启用模型摘要。默认使用规则筛选。
+   - 可选：设置 `RH_USER_AGENT` 和 `RSSHUB_BASE`。
 4. Settings → Pages → Source 选择 **GitHub Actions**。
-5. Actions 页面打开 `robohot` 工作流，点 **Run workflow** 手动跑第一次。
-6. 成功后页面地址形如 `https://<用户名>.github.io/<仓库名>/`，之后每 30 分钟自动更新。
+5. Actions 页面打开 `robohot` 工作流，点 **Run workflow** 发布首版。
+6. 在运行记录中打开发布链接。之后每小时抓取并重新发布，GitHub 排队可能推迟开始时间。
 
 > 第一轮数据库是空的，页面条目会偏少；跑满一两天后，过去 7 天的事件会补齐。
 > 想上线前先看效果，可在本地运行 `python run.py seed`。

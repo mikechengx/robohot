@@ -49,10 +49,11 @@ class Store:
         self.db.commit()
         return n
 
-    def untriaged(self, since: str, limit: int = 400):
+    def untriaged(self, since: str, limit: int = 400, *, journal_since: str | None = None):
         return self.db.execute(
-            "SELECT * FROM raw WHERE triage IS NULL AND published >= ? ORDER BY published DESC LIMIT ?",
-            (since, limit)).fetchall()
+            "SELECT * FROM raw WHERE triage IS NULL AND "
+            "(published >= ? OR (lane = 'journal' AND published >= ?)) ORDER BY published DESC LIMIT ?",
+            (since, journal_since or since, limit)).fetchall()
 
     def set_triage(self, rid: str, triage: dict):
         self.db.execute("UPDATE raw SET triage=?, event_key=? WHERE id=?",

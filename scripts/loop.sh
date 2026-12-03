@@ -1,6 +1,6 @@
 #!/bin/sh
 # 方案 B：自有服务器常驻运行，每 INTERVAL 秒跑一轮
-INTERVAL="${INTERVAL:-1800}"
+INTERVAL="${INTERVAL:-3600}"
 mkdir -p data site/public
 while true; do
   echo "[$(date -u +%FT%TZ)] robohot run"

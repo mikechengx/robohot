@@ -68,6 +68,8 @@ def cmd_check(cfg):
 def cmd_fetch(cfg, store):
     from robohot import fetch
     items = fetch.fetch_all(cfg["sources"], cfg.get("keywords", {}))
+    if not items:
+        raise SystemExit("本轮没有抓取到可用条目，保留上次生成的页面。")
     print(f"new raw items: {store.add_raw(items)} / fetched {len(items)}")
 
 

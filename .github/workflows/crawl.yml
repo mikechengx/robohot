@@ -2,8 +2,10 @@
 name: robohot
 
 on:
+  push:
+    branches: [main]
   schedule:
-    - cron: "*/30 * * * *"     # 每 30 分钟；私有仓库免费额度有限时可改成 "0 * * * *"
+    - cron: "11 * * * *"    # 每小时一次，避开 GitHub Actions 整点高峰
   workflow_dispatch:            # 也可以在 Actions 页面手动运行
 
 permissions:
@@ -24,6 +26,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/configure-pages@v5
 
       - uses: actions/setup-python@v5
         with:
@@ -60,7 +64,7 @@ jobs:
           mkdir -p _site
           cp site/index.html _site/index.html
           cp site/knowledge.html _site/knowledge.html
-          cp data/items.json _site/items.json
+          touch _site/.nojekyll
 
       - uses: actions/upload-pages-artifact@v3
         with:

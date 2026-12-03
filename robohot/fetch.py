@@ -131,6 +131,34 @@ def fetch_feed(client, src: dict, url: str) -> list[RawItem]:
     return items
 
 
+def fetch_crossref(client, src: dict, url: str) -> list[RawItem]:
+    """已出版的期刊论文以 DOI 去重，日期优先采用在线发表日。"""
+    since = (datetime.now(timezone.utc) - timedelta(days=14)).date()
+    query = urlencode({
+        "filter": f"type:journal-article,from-pub-date:{since}",
+        "sort": "published",
+        "order": "desc",
+        "rows": 40,
+        "select": "DOI,title,abstract,published-online,published-print,published",
+    })
+    works = _get(client, f"{url}?{query}").json()["message"]["items"]
+    items = []
+    for work in works:
+        doi = work.get("DOI")
+        titles = work.get("title") or []
+        date = work.get("published-online") or work.get("published-print") or work.get("published") or {}
+        parts = (date.get("date-parts") or [[]])[0]
+        if not doi or not titles or len(parts) != 3:
+            continue
+        try:
+            published = datetime(*parts, tzinfo=timezone.utc)
+        except (TypeError, ValueError):
+            continue
+        items.append(_base(src, url=f"https://doi.org/{doi.lower()}", title=clean_text(titles[0], 300),
+                           summary=clean_text(work.get("abstract", "")), published=published))
+    return items
+
+
 def fetch_hn(client, src: dict, url: str) -> list[RawItem]:
     """Hacker News（Algolia 官方搜索 API）。"""
     out = []
@@ -194,7 +222,7 @@ def fetch_html_list(client, src: dict, url: str) -> list[RawItem]:
     return items
 
 
-FETCHERS = {"rss": fetch_feed, "arxiv": fetch_feed, "github_releases": fetch_feed, "hn": fetch_hn,
+FETCHERS = {"rss": fetch_feed, "arxiv": fetch_feed, "crossref": fetch_crossref, "github_releases": fetch_feed, "hn": fetch_hn,
             "reddit": fetch_reddit, "hf_papers": fetch_hf_papers, "github_search": fetch_github_search,
             "html_list": fetch_html_list}
 
@@ -216,7 +244,8 @@ def fetch_all(sources: list[dict], keywords: dict, polite_delay: float = 1.0, ma
                 continue
             try:
                 got = FETCHERS[src["type"]](client, src, url)
-                got = [i for i in got if i.url and i.title and i.published >= cutoff]
+                source_cutoff = cutoff if src["type"] != "crossref" else datetime.now(timezone.utc) - timedelta(days=14)
+                got = [i for i in got if i.url.startswith(("https://", "http://")) and i.title and i.published >= source_cutoff]
                 if src.get("filter"):
                     got = [i for i in got if keyword_hit(i, keywords)]
                 got = got[: int(src.get("max_items", 100))]

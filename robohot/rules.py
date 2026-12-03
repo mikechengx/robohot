@@ -81,6 +81,10 @@ def _eng_bonus(engagement: int) -> float:
 def triage(rows) -> list[dict]:
     out = []
     for r in rows:
+        if r["lane"] == "journal":
+            out.append({"id": r["id"], "relevant": True, "cat": "academic", "event_key": "",
+                        "quick_score": 70, "mode": "rules"})
+            continue
         head = f"{r['title']} {(r['summary'] or '')[:HEAD]}"
         if NOISE.search(head):
             out.append({"id": r["id"], "relevant": False, "cat": "tech", "event_key": "", "quick_score": 0})
