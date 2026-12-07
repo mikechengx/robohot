@@ -135,6 +135,7 @@ ul.pits li{margin-bottom:6px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend svg{width:14px;height:14px}
 .graph-svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.graph-hint{display:none}
 .gnode{cursor:pointer}
 .gnode text{font-family:var(--font);fill:var(--ink)}
 .gnode:focus{outline:none}
@@ -194,6 +195,9 @@ ul.pits li{margin-bottom:6px}
   .menu-btn{display:inline-block}
   aside.side{position:fixed;top:calc(env(safe-area-inset-top,0px) + var(--header-h));left:0;bottom:0;height:auto;width:min(300px,86vw);background:var(--bg);z-index:15;transform:translateX(-102%);transition:transform .2s ease;border-right:1px solid var(--line)}
   body.nav-open aside.side{transform:none}
+  body.nav-open{overflow:hidden}
+  aside.side{visibility:hidden;overscroll-behavior:contain}
+  body.nav-open aside.side{visibility:visible}
   body.nav-open .scrim{display:block;position:fixed;inset:0;z-index:14;background:rgba(0,0,0,.3)}
   ol.steps{grid-template-columns:1fr}
   ol.steps li{border-right:0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:30px 1fr;column-gap:8px}
@@ -217,7 +221,7 @@ ul.pits li{margin-bottom:6px}
   .seg button[aria-pressed="true"]{display:none}
   .seg button{padding:0 6px;min-height:42px}
   .iconbtn{height:44px;min-width:44px;padding:0 6px}
-  .chip{min-height:32px}
+  .chip{min-height:44px;display:inline-flex;align-items:center}
   main{padding:22px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px))}
   .lead{font-size:18px}
   h2{margin-top:40px}
@@ -237,6 +241,22 @@ ul.news .news-meta{font-size:12px;color:var(--muted)}
 @media (max-width:360px){
   .brand-mark{display:none}
   .topnav a{padding-inline:4px}
+}
+@media (max-width:600px){
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  .topnav{position:fixed;inset:auto 0 0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;height:calc(64px + env(safe-area-inset-bottom,0px));padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:var(--surface);border-top:1px solid var(--line)}
+  .topnav a{display:grid;place-items:center;min-height:48px;padding:8px 12px;font-size:15px;font-weight:600}
+  aside.side{bottom:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:24px}
+  .tree .mod{padding:0}
+  .tree .mod a{min-height:44px;align-items:center;padding:8px 10px}
+  .tbl-wrap{max-width:100%;overscroll-behavior-x:contain}
+  .tbl-wrap table{min-width:440px}
+  .pager a{min-height:48px;min-width:0}
+  h2{flex-wrap:wrap;gap:2px 8px}
+  .ov-hero,.ov-group,.graph-box,.rels>*{min-width:0}
+  .gwrap{overflow-x:auto;overscroll-behavior-x:contain}
+  .gwrap .graph-svg{min-width:var(--graph-width);max-width:none}
+  .graph-hint{display:block;margin:0;padding:8px 14px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
 }
 </style>
 </head>
@@ -652,7 +672,18 @@ function applyTheme(){
 document.getElementById('themeBtn').onclick=()=>{THEME={auto:'light',light:'dark',dark:'auto'}[THEME];try{localStorage.setItem('rh-theme',THEME)}catch(e){};applyTheme()};
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{LANG=b.dataset.lang;try{localStorage.setItem('rh-lang',LANG)}catch(e){};renderAll()});
 const menuBtn=document.getElementById('menuBtn');
-function setNav(open){document.body.classList.toggle('nav-open',open);menuBtn.setAttribute('aria-expanded',open)}
+const navMedia=window.matchMedia('(max-width:900px)'),side=document.getElementById('side');
+function setNav(open){
+  open=Boolean(open&&navMedia.matches);
+  document.body.classList.toggle('nav-open',open);
+  menuBtn.setAttribute('aria-expanded',String(open));
+  side.inert=navMedia.matches&&!open;
+  document.getElementById('main').inert=open;
+  if(open)side.querySelector('input').focus({preventScroll:true});
+  else if(navMedia.matches&&side.contains(document.activeElement))menuBtn.focus({preventScroll:true});
+}
+navMedia.addEventListener('change',()=>setNav(false));
+setNav(false);
 menuBtn.onclick=()=>setNav(!document.body.classList.contains('nav-open'));
 document.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&document.body.classList.contains('nav-open')){
@@ -732,7 +763,7 @@ function drawGraph(el,center,ring1,ring2,edges,opt){
       if(!moved)break}
     items.forEach(o=>{pos[o.n.id]={x:cx+r2*Math.cos(o.a),y:cy+r2*Math.sin(o.a),a:o.a}});
   }
-  let s=`<svg class="graph-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T().graph)}"><defs>`;
+  let s=`<svg class="graph-svg" style="--graph-width:${W}px" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T().graph)}"><defs>`;
   ['prereq','part','evolve','contrast','enable','require','debate'].forEach(r=>{const [c]=edgeStyle(r);s+=`<marker id="ar-${r}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="${c}"/></marker>`});
   s+='</defs>';
   edges.forEach(e=>{
@@ -757,6 +788,13 @@ function drawGraph(el,center,ring1,ring2,edges,opt){
   });
   s+='</svg>';
   el.innerHTML=s;
+  let hint=el.previousElementSibling;
+  if(!hint?.classList.contains('graph-hint')){
+    hint=document.createElement('p');hint.className='graph-hint';el.before(hint);
+  }
+  hint.textContent=LANG==='zh'?'左右滑动查看全图，点选节点了解详情':'Swipe to explore the map; tap a node for details';
+  el.tabIndex=0;el.setAttribute('role','region');el.setAttribute('aria-label',T().graph);
+  el.scrollLeft=(el.scrollWidth-el.clientWidth)/2;
 }
 function legendHTML(){
   const items=[['concept',T().types.concept],['ext',T().types.ext],['capability',T().types.capability],['skill',T().types.skill],['viewpoint',T().types.viewpoint]];
@@ -954,7 +992,7 @@ function renderAll(){
   const name=byId[r]?byId[r][LANG].name:(r==='glossary'?T().glossary:(isMod?modName(r):T().homeTitle));
   document.title=`${name} · RoboHot`;
 }
-window.addEventListener('hashchange',()=>{selected=null;renderAll();window.scrollTo(0,0);document.getElementById('main').focus({preventScroll:true})});
+window.addEventListener('hashchange',()=>{setNav(false);selected=null;renderAll();window.scrollTo(0,0);document.getElementById('main').focus({preventScroll:true})});
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const r=route();const box=document.getElementById('gbox');if(!box)return;if(byId[r]&&!byId[r].light)conceptGraph(box,r);else if(r==='m3')overviewGraph(box)},150)});
 renderAll();
 </script>
