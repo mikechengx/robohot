@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "11,41 * * * *" # 主触发 + 补偿触发；50 分钟内已发布则跳过重复抓取
+    - cron: "23,53 * * * *" # 主触发 + 补偿触发；50 分钟内已发布则跳过重复抓取
   workflow_dispatch:            # 也可以在 Actions 页面手动运行
 
 permissions:
