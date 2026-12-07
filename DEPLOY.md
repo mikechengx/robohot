@@ -11,7 +11,7 @@
    - 可选：设置 `RH_USER_AGENT` 和 `RSSHUB_BASE`。
 4. Settings → Pages → Source 选择 **GitHub Actions**。
 5. Actions 页面打开 `robohot` 工作流，点 **Run workflow** 发布首版。
-6. 在运行记录中打开发布链接。之后每小时抓取并重新发布，GitHub 排队可能推迟开始时间。
+6. 在运行记录中打开发布链接。之后每小时第 11 分钟触发抓取，第 41 分钟补偿检查；最近 50 分钟已成功发布时跳过重复抓取。抓取失败自动重试一次，持续失败则保留线上旧版。GitHub 调度可能延迟或丢弃任务，不能承诺严格的每小时 SLA。
 
 > 第一轮数据库是空的，页面条目会偏少；跑满一两天后，过去 7 天的事件会补齐。
 > 想上线前先看效果，可在本地运行 `python run.py seed`。
@@ -36,3 +36,14 @@ docker compose logs -f crawler
 - [ ] `RH_USER_AGENT` 已填写联系方式
 - [ ] 前几天每天抽查评分 80 以上的条目，校准提示词
 - [ ] 观察 API 用量，必要时提高 `min_quick_tech` 门槛或降低频率
+
+## 项目入口与更新状态 / Links and update status
+
+- 源码 / Source: https://github.com/mikechengx/robohot
+- 公开网站 / Public site: https://mikechengx.github.io/robohot/
+- Sites 网站 / Sites edition: https://robohot-radar.nvidia.chatgpt.site
+- 抓取记录 / Update runs: https://github.com/mikechengx/robohot/actions/workflows/crawl.yml
+
+每轮成功发布同时生成 `feed.json` 和 `status.json`，供 Sites 同步以及核对真实更新时间、条目数和运行链接。页面超过两小时未更新会提示查看运行记录。Sites 同步 GitHub 的发布数据，不依赖已暂停的 ChatGPT 抓取任务。
+
+Successful editions publish `feed.json` and `status.json` for the Sites mirror and update verification. A backup schedule checks freshness before crawling, and failed crawls retry once without replacing the live edition. GitHub schedules may be delayed or dropped; strict hourly execution requires an independent scheduler.

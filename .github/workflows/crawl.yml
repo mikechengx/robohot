@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "11 * * * *"    # 每小时一次，避开 GitHub Actions 整点高峰
+    - cron: "11,41 * * * *" # 主触发 + 补偿触发；50 分钟内已发布则跳过重复抓取
   workflow_dispatch:            # 也可以在 Actions 页面手动运行
 
 permissions:
@@ -27,17 +27,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check publication freshness
+        id: freshness
+        run: python3 scripts/publish_snapshot.py --check
+
       - uses: actions/configure-pages@v5
+        if: steps.freshness.outputs.needed == 'true'
 
       - uses: actions/setup-python@v5
+        if: steps.freshness.outputs.needed == 'true'
         with:
           python-version: "3.12"
           cache: pip
 
       - run: pip install -r requirements.txt
+        if: steps.freshness.outputs.needed == 'true'
 
       # 数据库跨次运行保留（去重、聚类、热度累积都依赖它）
       - name: Restore database
+        if: steps.freshness.outputs.needed == 'true'
         uses: actions/cache/restore@v4
         with:
           path: data/robohot.db
@@ -45,7 +53,13 @@ jobs:
           restore-keys: robohot-db-
 
       - name: Crawl, process and build
-        run: python run.py all
+        if: steps.freshness.outputs.needed == 'true'
+        run: |
+          for attempt in 1 2; do
+            if timeout 600 python run.py all; then exit 0; fi
+            if [ "$attempt" -eq 2 ]; then exit 1; fi
+            sleep 20
+          done
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -53,22 +67,21 @@ jobs:
           RH_USER_AGENT: ${{ vars.RH_USER_AGENT }}
 
       - name: Save database
-        if: always()
+        if: always() && steps.freshness.outputs.needed == 'true'
         uses: actions/cache/save@v4
         with:
           path: data/robohot.db
           key: robohot-db-${{ github.run_id }}
 
-      - name: Prepare site
-        run: |
-          mkdir -p _site
-          cp site/index.html _site/index.html
-          cp site/knowledge.html _site/knowledge.html
-          touch _site/.nojekyll
+      - name: Validate and prepare shared edition
+        if: steps.freshness.outputs.needed == 'true'
+        run: python scripts/publish_snapshot.py
 
       - uses: actions/upload-pages-artifact@v3
+        if: steps.freshness.outputs.needed == 'true'
         with:
           path: _site
 
       - id: deploy
+        if: steps.freshness.outputs.needed == 'true'
         uses: actions/deploy-pages@v4

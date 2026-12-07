@@ -222,6 +222,7 @@ ol.hot a:hover{text-decoration:underline}
 <main class="wrap" id="main">
   <section aria-labelledby="heroTitle">
     <div class="hero-head"><h1 id="heroTitle"></h1><span class="updated" id="updated"></span></div>
+    <p class="updated" id="freshness" role="status"></p>
     <div class="lenses" id="lenses"></div>
   </section>
   <div class="cols">
@@ -240,6 +241,7 @@ ol.hot a:hover{text-decoration:underline}
       <div class="panel"><h2><span id="hotTitle"></span><small id="hotSub"></small></h2><ol class="hot" id="hot"></ol></div>
       <div class="panel mix"><h2><span id="mixTitle"></span><small id="mixSub"></small></h2><div class="bars" id="bars"></div></div>
       <div class="panel know"><h2><span id="knowTitle"></span></h2><div id="know"></div></div>
+      <div class="panel"><h2>项目入口 / Project links</h2><p><a href="https://github.com/mikechengx/robohot" target="_blank" rel="noopener">GitHub</a> · <a href="https://mikechengx.github.io/robohot/" target="_blank" rel="noopener">公开网站 / Public site</a></p><p><a href="https://robohot-radar.nvidia.chatgpt.site" target="_blank" rel="noopener">Sites 网站 / Sites edition</a> · <a href="https://github.com/mikechengx/robohot/actions/workflows/crawl.yml" target="_blank" rel="noopener">抓取记录 / Update runs</a></p></div>
       <div class="panel src"><h2><span id="aboutTitle"></span></h2><p class="note" id="about"></p></div>
     </aside>
   </div>
@@ -453,6 +455,8 @@ function renderAll(){
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===LANG)));
   document.getElementById('navNews').textContent=t.news;document.getElementById('navKnow').textContent=t.know;
   document.getElementById('heroTitle').textContent=t.hero;
+  const stale = !Number.isFinite(Date.parse(DATA.updated)) || Date.now() - Date.parse(DATA.updated) > 2*60*60*1000;
+  document.getElementById('freshness').textContent = LANG==='zh' ? (stale ? '更新已超过 2 小时，请查看抓取记录。' : '每小时自动抓取；最近一轮已发布。') : (stale ? 'Last update is over 2 hours old. Check update runs.' : 'Hourly automatic updates; latest edition published.');
   document.getElementById('updated').textContent=`${t.updated} ${fmtUpdated()}`;
   const q=document.getElementById('q');q.placeholder=t.search;q.setAttribute('aria-label',t.search);
   document.getElementById('fpLabel').textContent=t.fp;document.getElementById('pickLabel').textContent=t.pick;
