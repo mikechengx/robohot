@@ -98,9 +98,9 @@ button{font:inherit;color:inherit}
 .card h3 a{text-decoration:none;overflow-wrap:anywhere}
 .card h3 a:hover{text-decoration:underline;text-underline-offset:3px}
 .card p{margin:0 0 8px}
-.card.has-img{display:grid;grid-template-columns:minmax(0,1fr) 168px;column-gap:18px}
-.card.has-img>.body{min-width:0}
-.thumb{display:block;width:168px;aspect-ratio:16/10;margin-top:28px;border-radius:6px;overflow:hidden;background:var(--line)}
+.card>.body{min-width:0;overflow-wrap:anywhere}
+.story-detail{display:flow-root}
+.thumb{float:right;display:block;width:168px;aspect-ratio:16/10;margin:4px 0 12px 18px;border-radius:6px;overflow:hidden;background:var(--line)}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .orig{font-size:13px;color:var(--muted);margin:-2px 0 8px;line-height:1.4}
 .mt{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 4px;margin-left:6px;vertical-align:2px;font-weight:400}
@@ -154,7 +154,7 @@ ol.hot a:hover{text-decoration:underline}
 }
 @media (max-width: 1020px){
   .cols{grid-template-columns:minmax(0,1fr)}
-  .rail{position:static;order:-1;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .rail{position:static;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
   .rail .panel.src,.rail .panel.know{display:none}
 }
 @media (max-width: 760px){
@@ -174,8 +174,7 @@ ol.hot a:hover{text-decoration:underline}
   .lens{padding:14px}
   .lens-text{font-size:13px}
   .card h3{font-size:17px}
-  .card.has-img{grid-template-columns:minmax(0,1fr) 96px;column-gap:12px}
-  .thumb{width:96px;aspect-ratio:1;margin-top:30px}
+  .thumb{width:88px;aspect-ratio:1;margin:4px 0 10px 12px}
   /* 手机：顶栏只留“切到另一种语言”的一个按钮，避免挤出屏幕 */
   .top{padding:0 max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px))}
   .brand{font-size:15px}
@@ -184,8 +183,7 @@ ol.hot a:hover{text-decoration:underline}
   .seg button{padding:0 8px;min-height:42px}
   .iconbtn{height:44px;min-width:44px}
   /* 手机：类别卡片收成一行可横滑的小卡，新闻在第一屏就能看到 */
-  .lenses{display:flex;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-  .lenses::-webkit-scrollbar{display:none}
+  .lenses{display:flex;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
   .lens{flex:0 0 auto;min-width:108px;padding:12px 14px;scroll-snap-align:start}
   .lens:last-child{grid-column:auto}
   .lens-text{display:none}
@@ -194,13 +192,29 @@ ol.hot a:hover{text-decoration:underline}
   .tabs{max-width:100%;flex-wrap:nowrap;overflow:auto;scrollbar-width:thin}
   .tab{min-height:44px;flex:0 0 auto;padding:4px 9px;white-space:nowrap}
   .search{flex:1 0 100%;font-size:16px;min-height:44px}
-  .chk{min-height:36px}
-  .more{min-height:32px}
+  .chk{min-height:44px;flex:1;justify-content:center;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+  .chk:has(input:checked){border-color:var(--accent-ink);background:var(--accent-wash);color:var(--ink)}
+  .chk input{width:16px;height:16px;margin:0;flex-shrink:0}
+  .more{min-height:44px;padding-inline:4px}
   .score{margin-left:0}
 }
 @media (max-width:360px){
   .top{gap:4px;padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px))}
   .brand-mark{display:none}
+}
+/* Keep phone navigation within thumb reach and leave room for the home indicator. */
+@media (max-width:600px){
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  .topnav{position:fixed;inset:auto 0 0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;height:calc(64px + env(safe-area-inset-bottom,0px));padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:var(--surface);border-top:1px solid var(--line)}
+  .topnav a{display:grid;place-items:center;min-height:48px;padding:8px 12px;font-size:15px;font-weight:600}
+  .hero-head{align-items:flex-start;gap:8px}
+  .hero-head .updated{flex-basis:100%}
+  .hero-head h1{font-size:26px}
+  .wrap,.cols>section{min-width:0}
+  .search{min-width:0}
+  .meta{gap:5px 10px;line-height:1.5}
+  .card{padding-block:20px}
+  .card h3{font-size:18px;line-height:1.55;margin-block:10px}
 }
 </style>
 </head>
@@ -361,13 +375,16 @@ function card(i){
      <span class="score${i.score>=80?' hi':''}">${i.mode!=='anthropic'?(LANG==='zh'?'评分':'Score'):T().score}<b>${i.score}</b></span></div>
    <h3><a href="${safeUrl(first.url)}" target="_blank" rel="noopener">${esc(L(i.title))}</a>${LANG==='zh'&&i.translated?'<span class="mt" title="免费机器翻译，可能有误">机翻</span>':''}</h3>
    ${showOrig?`<p class="orig" lang="en">${esc(i.orig)}</p>`:''}
+   <div class="story-detail">
+   ${i.image?`<a class="thumb" href="${safeUrl(first.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${safeUrl(i.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="const a=this.closest('.card');a.classList.remove('has-img');this.parentNode.remove()"></a>`:''}
    ${L(i.summary)?`<p>${esc(L(i.summary))}</p>`:''}
    ${L(i.reason)?`<p class="reason"><b>${T().reason}</b>${esc(L(i.reason))}</p>`:''}
+   </div>
    <div class="foot">${(i.tags||[]).map(t=>`<span class="tag">${esc(tagL(t))}</span>`).join('')}
      ${src.length>1?`<button type="button" class="more" data-id="${i.id}" aria-expanded="${isOpen}">${isOpen?T().hideSrc:T().moreSrc(src.length-1)}</button>`:''}
      <span class="num">${T().heat} ${i.heat.toLocaleString()}</span></div>
    ${isOpen?`<ul class="srcs">${src.map(s=>`<li><a href="${safeUrl(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></li>`).join('')}</ul>`:''}
-  </div>${i.image?`<a class="thumb" href="${safeUrl(first.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${safeUrl(i.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="const a=this.closest('.card');a.classList.remove('has-img');this.parentNode.remove()"></a>`:''}
+  </div>
   </article>`;
 }
 /* 模糊搜索：忽略大小写 / 空格 / 标点，允许打错字（4–7 个字符容 1 处、8 个以上容 2 处），多个词同时满足 */
