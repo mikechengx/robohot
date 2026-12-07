@@ -1,5 +1,7 @@
 # RoboHot
 
+[公开网站 / Public site](https://mikechengx.github.io/robohot/) · [Sites 版 / Sites edition](https://robohot-radar.nvidia.chatgpt.site) · [每小时更新记录 / Hourly runs](https://github.com/mikechengx/robohot/actions/workflows/hourly-news.yml)
+
 机器人 / 具身智能的新闻热点与知识平台。用 Claude Code 开发时，项目说明在 CLAUDE.md，路线图在 docs/ROADMAP.md。
 
 ## 爬虫
