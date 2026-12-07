@@ -42,8 +42,12 @@ docker compose logs -f crawler
 - 源码 / Source: https://github.com/mikechengx/robohot
 - 公开网站 / Public site: https://mikechengx.github.io/robohot/
 - Sites 网站 / Sites edition: https://robohot-radar.nvidia.chatgpt.site
-- 抓取记录 / Update runs: https://github.com/mikechengx/robohot/actions/workflows/crawl.yml
+- 抓取记录 / Update runs: https://github.com/mikechengx/robohot/actions/workflows/hourly-news.yml
 
 每轮成功发布同时生成 `feed.json` 和 `status.json`，供 Sites 同步以及核对真实更新时间、条目数和运行链接。页面超过两小时未更新会提示查看运行记录。Sites 同步 GitHub 的发布数据，不依赖已暂停的 ChatGPT 抓取任务。
 
 Successful editions publish `feed.json` and `status.json` for the Sites mirror and update verification. A backup schedule checks freshness before crawling, and failed crawls retry once without replacing the live edition. GitHub schedules may be delayed or dropped; strict hourly execution requires an independent scheduler.
+
+定时入口为 `.github/workflows/hourly-news.yml`，它复用 `crawl.yml` 的抓取与发布步骤；后者仍可手动运行。两者权限相同，没有新增工作流管理权限。
+
+The hourly timer calls the existing crawler as a reusable workflow. The crawler also remains available for manual runs, with the same execution permissions.
