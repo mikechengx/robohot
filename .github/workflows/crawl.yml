@@ -4,9 +4,13 @@ name: robohot
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: "23,53 * * * *" # 主触发 + 补偿触发；50 分钟内已发布则跳过重复抓取
+    paths-ignore:
+      - .github/workflows/**
   workflow_dispatch:            # 也可以在 Actions 页面手动运行
+  workflow_call:
+    secrets:
+      ANTHROPIC_API_KEY:
+        required: false
 
 permissions:
   actions: read
