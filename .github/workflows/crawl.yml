@@ -26,6 +26,9 @@ jobs:
   crawl-and-deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      # A re-run retains artifacts from earlier attempts of the same run.
+      PAGES_ARTIFACT: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
     environment:
       name: github-pages
       url: ${{ steps.deploy_retry.outputs.page_url || steps.deploy.outputs.page_url }}
@@ -85,6 +88,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         if: steps.freshness.outputs.needed == 'true'
         with:
+          name: ${{ env.PAGES_ARTIFACT }}
           path: _site
 
       - name: Publish edition
@@ -92,6 +96,8 @@ jobs:
         continue-on-error: true
         if: steps.freshness.outputs.needed == 'true'
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT }}
 
       - name: Wait before retrying publication
         if: steps.deploy.outcome == 'failure'
@@ -101,4 +107,6 @@ jobs:
         id: deploy_retry
         if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT }}
 
